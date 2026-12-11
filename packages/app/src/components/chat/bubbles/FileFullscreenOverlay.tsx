@@ -13,16 +13,17 @@
  * Native: not rendered (mobile uses the window manager's full-width tab —
  * ux.md §8 — so the overlay is web-only).
  */
-import React, { useEffect } from "react"
-import { Platform } from "react-native"
-// @ts-ignore - react-dom types not available but package is present
+import type React from "react"
+import { useEffect } from "react"
+// @ts-expect-error - react-dom types not available but package is present
 import { createPortal } from "react-dom"
 import { useTranslation } from "react-i18next"
+import { Platform } from "react-native"
 import { useColors, useMcaTheme } from "../../mca/primitives/useColors"
 import { Ph } from "../../ui/ds"
 import { FileTypeBody } from "./FileTypeBody"
-import { UniversalFileActions } from "./UniversalFileActions"
 import type { FileRenderKind } from "./fileRenderers"
+import { UniversalFileActions } from "./UniversalFileActions"
 
 export interface FileFullscreenOverlayProps {
   open: boolean
@@ -91,7 +92,7 @@ export function FileFullscreenOverlay({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: isDark ? "rgba(32, 28, 39, 0.96)" : "rgba(250, 249, 252, 0.98)",
+        backgroundColor: isDark ? "rgba(20, 20, 20, 0.96)" : "rgba(250, 248, 245, 0.98)",
         zIndex: 99999,
         display: "flex",
         flexDirection: "column",

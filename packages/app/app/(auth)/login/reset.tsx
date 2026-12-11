@@ -30,6 +30,7 @@ import {
   secondsUntilNextCodeRequest,
 } from "../../../src/services/passwordResetThrottleLogic"
 import { getTerosClient } from "../../../src/services/terosClientSingleton"
+import { authErrorMessage } from "../../../src/i18n/authErrors"
 import { useAuthStore } from "../../../src/store/authStore"
 
 export default function ResetPasswordCode() {
@@ -139,7 +140,7 @@ export default function ResetPasswordCode() {
         setPendingPasswordReset({ ...pending, code: digits })
         router.push("/(auth)/login/new-password")
       },
-      (err) => rejectCode(String(err || "") || t("auth.invalidCode")),
+      (err) => rejectCode(authErrorMessage(err, t("auth.invalidCode"))),
     )
   }
 
@@ -155,14 +156,20 @@ export default function ResetPasswordCode() {
     void sendAuth(
       () => client.resendPasswordReset(pending.challengeToken),
       (data) => {
-        setPendingPasswordReset({ ...pending, challengeToken: data.challengeToken, code: undefined })
-        setNotice(t("auth.codeResent", { defaultValue: "We sent you a new code." }))
+        setPendingPasswordReset({
+          ...pending,
+          challengeToken: data.challengeToken,
+          code: undefined,
+        })
+        setNotice(t("auth.codeResent", { defaultValue: "Te hemos enviado un código nuevo." }))
         codeInput.current?.focus()
       },
       (err) =>
         setError(
-          String(err || "") ||
-            t("auth.couldNotResendCode", { defaultValue: "Could not send a new code" }),
+          authErrorMessage(
+            err,
+            t("auth.couldNotResendCode", { defaultValue: "No se pudo enviar un código nuevo" }),
+          ),
         ),
     )
   }
@@ -265,13 +272,13 @@ export default function ResetPasswordCode() {
           ) : cooldown > 0 ? (
             <T step="sm" tone="text2" testID="reset-password-cooldown">
               {t("auth.resendCodeIn", {
-                defaultValue: "You can request another code in {{seconds}}s",
+                defaultValue: "Puedes solicitar otro código en {{seconds}} s",
                 seconds: cooldown,
               })}
             </T>
           ) : (
             <AuthLink onPress={handleResend} testID="reset-password-resend">
-              {t("auth.resendCode", { defaultValue: "Send a new code" })}
+              {t("auth.resendCode", { defaultValue: "Enviar un código nuevo" })}
             </AuthLink>
           )}
         </View>

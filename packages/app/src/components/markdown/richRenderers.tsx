@@ -13,12 +13,11 @@
  */
 import React from "react"
 import { Platform } from "react-native"
-
+import { buildTypeInRenderers } from "../chat/bubbles/TypeIn"
 import { FONT_MONO } from "../mca/primitives/fonts"
 import { useColors } from "../mca/primitives/useColors"
-import { buildTypeInRenderers } from "../chat/bubbles/TypeIn"
 
-const GRAD_MONO = "linear-gradient(135deg, #6F27FF 0%, #9C6BFF 100%)"
+const GRAD_MONO = "linear-gradient(135deg, #D42129 0%, #D99726 100%)"
 
 type Colors = ReturnType<typeof useColors>
 
@@ -109,7 +108,10 @@ const NATIVE = nativeTable ? { table: nativeTable.TableRenderer } : {}
 
 /** Renderer maps — module-level constants, picked by (prose?) only. */
 export const RENDERERS: { prose: any; other: any } = {
-  prose: { ...(Platform.OS === "web" ? { ...WEB, blockquote: BlockquoteRenderer } : NATIVE), ...TYPEIN },
+  prose: {
+    ...(Platform.OS === "web" ? { ...WEB, blockquote: BlockquoteRenderer } : NATIVE),
+    ...TYPEIN,
+  },
   other: { ...(Platform.OS === "web" ? WEB : NATIVE), ...TYPEIN },
 }
 
@@ -143,7 +145,12 @@ export function buildRenderersProps(c: Colors, isDark: boolean, prose: boolean) 
       ? {
           ul: { markerTextStyle: { color: c.accent }, markerBoxStyle: { paddingRight: 8 } },
           ol: {
-            markerTextStyle: { color: c.accent, fontFamily: FONT_MONO, fontSize: 11, lineHeight: 20 },
+            markerTextStyle: {
+              color: c.accent,
+              fontFamily: FONT_MONO,
+              fontSize: 11,
+              lineHeight: 20,
+            },
             markerBoxStyle: {
               backgroundColor: c.navActive,
               borderRadius: 6,

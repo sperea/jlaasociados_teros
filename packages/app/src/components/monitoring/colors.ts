@@ -32,12 +32,12 @@ export type StatusKind =
   | "running"
 
 export const tokens = {
-  accent: "#6F27FF",
-  accentPress: "#9C6BFF",
+  accent: "#D42129",
+  accentPress: "#BB1B36",
 
   text: "#E4E4E7",
   textSecondary: "#D4D4D8",
-  textTertiary: "#968FA7",
+  textTertiary: "#666666",
   textMuted: "#52525B",
 
   bg: "#0A0A0F",
@@ -51,7 +51,7 @@ export const tokens = {
 
   border: "rgba(255,255,255,0.04)",
   borderHover: "rgba(255,255,255,0.08)",
-  borderFocus: "#6F27FF",
+  borderFocus: "#D42129",
 
   success: "#1CA24D",
   warning: "#F59E0B",

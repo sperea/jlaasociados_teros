@@ -4,8 +4,8 @@
  * both surfaces render the same color system in light AND dark.
  */
 
-import { useColors } from "../mca/primitives/useColors"
 import { colors as semanticColors, surface } from "../mca/primitives/colors"
+import type { useColors } from "../mca/primitives/useColors"
 
 // Adaptive tab colors — built from theme tokens
 /**
@@ -15,12 +15,16 @@ import { colors as semanticColors, surface } from "../mca/primitives/colors"
 export function compositeOver(rgba: string, bg: string): string {
   const m = rgba.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/)
   if (!m) return rgba
-  const r = Number(m[1]), g = Number(m[2]), b = Number(m[3])
+  const r = Number(m[1]),
+    g = Number(m[2]),
+    b = Number(m[3])
   const a = m[4] !== undefined ? Number(m[4]) : 1
   if (a >= 1) return rgba
   const bm = bg.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)
   if (!bm) return rgba
-  const br = parseInt(bm[1], 16), bg2 = parseInt(bm[2], 16), bb = parseInt(bm[3], 16)
+  const br = parseInt(bm[1], 16),
+    bg2 = parseInt(bm[2], 16),
+    bb = parseInt(bm[3], 16)
   const rr = Math.round(r * a + br * (1 - a))
   const rg = Math.round(g * a + bg2 * (1 - a))
   const rb = Math.round(b * a + bb * (1 - a))
@@ -45,7 +49,7 @@ export function buildTabColors(c: ReturnType<typeof useColors>) {
     },
     // Dormant container: its CONTENT stays one fill step below the card —
     // in light that's bgSurface (Main/100, already distinct from the white
-    // card); in dark bgSurface EQUALS the card (#342F3D), so the dormant
+    // card); in dark bgSurface EQUALS the card (#2F2F41), so the dormant
     // pane must drop a veil below the card instead. Quiet text until
     // focus; the active/dormant difference lives in the fill step and the
     // text step, not in the pane shape.
@@ -62,7 +66,7 @@ export function buildTabColors(c: ReturnType<typeof useColors>) {
     // so the same perceptual hair needs 0.25 (≈ +5/channel). 0.015 was
     // invisible in both.
     inactiveTab: compositeOver(
-      isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.25)',
+      isDark ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.25)",
       tabBar,
     ),
     inactiveTabText: c.text3,
@@ -91,12 +95,12 @@ export function buildTabColors(c: ReturnType<typeof useColors>) {
     ghostBorder: c.border,
     ghostText: c.text,
     // Drop zone accent — Purple/300 with its own alpha steps (was cyan
-    // #06B6D4, then the pre-relaja indigo #5E6AD2 whose rgba literals
+    // #06B6D4, then the pre-relaja indigo #D42129 whose rgba literals
     // outlived the fill they were meant to match)
     dropAccent: semanticColors.purple300,
     dropAccentBg: semanticColors.purpleGlow,
-    dropAccentBgSubtle: 'rgba(111,39,255,0.10)',
-    dropAccentBorder: 'rgba(111,39,255,0.5)',
+    dropAccentBgSubtle: "rgba(212,33,41,0.10)",
+    dropAccentBorder: "rgba(212,33,41,0.5)",
     // Tab-strip loading dot — the theme's accent role (Purple/200 dark /
     // Purple/300 light). `dropAccent` stays Purple/300 for the DROP ZONE
     // (deliberate), but the strip's spinner rides the recess in both themes

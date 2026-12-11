@@ -34,22 +34,22 @@ export type McaStatusType =
 // status ramps below (green/amber/red off-palette on purpose, info = purple).
 const semantic = {
   // ── Main ramp — the neutral spine ──
-  main100: "#FAF9FC",
-  main200: "#F2F0F7",
-  main300: "#E5DFEF",
-  main400: "#CFC5E2",
-  main500: "#968FA7",
-  main600: "#797386",
-  main700: "#575263",
-  main800: "#342F3D",
-  main900: "#201C27",
+  main100: "#FAF8F5",
+  main200: "#F5F5F7",
+  main300: "#E6E6E6",
+  main400: "#C9C9CE",
+  main500: "#666666",
+  main600: "#666666",
+  main700: "#2F2F41",
+  main800: "#2F2F41",
+  main900: "#141414",
 
-  // ── Purple — the accent ramp ──
-  purple100: "#E7DCFF",
-  purple200: "#9C6BFF",
-  purple300: "#6F27FF",
-  purple500: "#1C0252",
-  purpleGlow: "rgba(111,39,255,0.15)",
+  // ── JLA — red primary, garnet pressed and gold details ──
+  purple100: "#FCE9E9",
+  purple200: "#D99726",
+  purple300: "#D42129",
+  purple500: "#BB1B36",
+  purpleGlow: "rgba(212,33,41,0.15)",
 
   // ── Mint ──
   mint100: "#B9FFF0",
@@ -74,7 +74,7 @@ const semantic = {
   // React Native has no conic-gradient; native humans fall back to Mint/200
   // (the DS's own external signal, and the closest single-colour stand-in
   // for the Essentials) until a gradient path exists.
-  avatarRingHuman: "conic-gradient(from 200deg, #1EFFCE, #6F27FF, #FFFFB0, #9C6BFF, #1EFFCE)",
+  avatarRingHuman: "conic-gradient(from 200deg, #D42129, #BB1B36, #D99726, #D42129)",
 
   // ── Status (off-palette on purpose — see DS colors.status) ──
   green: "#1CA24D",
@@ -88,17 +88,17 @@ const semantic = {
   // light/dark variants are the ramp neighbours, violet tracks Purple/200.
   // Sunset with the renderer migration — prefer purple*/mint* by name.
   /** @deprecated Use `semantic.purple300` (accent). */
-  indigo: "#6F27FF",
-  /** @deprecated Use `semantic.purple200` (dark-theme accent). */
-  indigoLight: "#9C6BFF",
+  indigo: "#D42129",
+  /** @deprecated Use `semantic.purple200` (gold accent). */
+  indigoLight: "#D99726",
   /** @deprecated Use `semantic.purple500`. */
-  indigoDark: "#1C0252",
+  indigoDark: "#BB1B36",
   /** @deprecated Use `semantic.purpleGlow`. */
-  indigoGlow: "rgba(111,39,255,0.15)",
+  indigoGlow: "rgba(212,33,41,0.15)",
   /** @deprecated Use `semantic.purple200`. */
-  violet: "#9C6BFF",
+  violet: "#D99726",
   /** @deprecated Use `semantic.purpleGlow`. */
-  violetGlow: "rgba(111,39,255,0.15)",
+  violetGlow: "rgba(212,33,41,0.15)",
   /** @deprecated Compose from `semantic.green` at the alpha you need. */
   greenGlow: "rgba(28,162,77,0.15)",
 } as const
@@ -182,124 +182,116 @@ export interface TintColors {
 }
 
 // Dark — measured on the design-testing prototype (Oct 2026, resolved vars):
-//   --fr #201C27 (Main/900) · --sheet / --box / --card / --header-bg #17131E
-//   (Main/950) · --step #201C27 · borders bone at 4 % / 7.5 % · tints ~12 %.
+//   --fr #141414 (Main/900) · --sheet / --box / --card / --header-bg #141414
+//   (Main/950) · --step #141414 · borders bone at 4 % / 7.5 % · tints ~12 %.
 // The sheet is one step DARKER than the frame; cards step back up to the
 // frame colour; the hero cards sit on the sheet colour and separate by lift.
 const surfaceDark: SurfaceTokens = {
-  bgPage: "#201C27",
-  bgSurface: "#17131E",
+  bgPage: "#141414",
+  bgSurface: "#141414",
   // DS v0.3.0 dark.bgCard: Main/900, one step up from the 950 sheet (a card
   // that carries a glow uses bgBox, which stays the sheet colour).
-  bgCard: "#201C27",
-  bgCardHover: "rgba(250,249,252,0.03)",
+  bgCard: "#141414",
+  bgCardHover: "rgba(250,248,245,0.03)",
   bgInner: "rgba(0,0,0,0.22)",
   // ! off-ramp half step Main/800 → Main/700, from the OS prototypes — the
   // DS carries the same `!` (open decision: add Main/750 or accept the
   // off-ramp surface). Do not "fix" it onto the ramp.
-  bgItem: "#3E3849",
+  bgItem: "#2F2F41",
   // Prototype (design-testing) borders: hairlines of bone over the dark
   // page, not a ramp step — the surfaces separate by fill, the line only hints.
-  border: "rgba(250,249,252,0.04)",
-  borderStrong: "rgba(250,249,252,0.075)",
-  text: "#FAF9FC",
-  text2: "#CFC5E2",
-  text3: "#968FA7",
+  border: "rgba(250,248,245,0.04)",
+  borderStrong: "rgba(250,248,245,0.075)",
+  text: "#FAF8F5",
+  text2: "#C9C9CE",
+  text3: "#666666",
   // Purple/200 — 4.74:1 on Main/900 (the deep 300 dies on a dark page)
-  accent: "#9C6BFF",
+  accent: "#D99726",
   // DS v0.3.0: Teros has ONE shadow per theme — Sm, base and Lg are the same.
   shadowSm: "0 24px 60px -24px rgba(0,0,0,0.55)",
   shadow: "0 24px 60px -24px rgba(0,0,0,0.55)",
   shadowLg: "0 24px 60px -24px rgba(0,0,0,0.55)",
 
-  bgFrame: "#201C27",
-  bgSheet: "#17131E",
-  bgStep: "#201C27",
-  bgBox: "#17131E",
-  bgHeader: "#17131E",
-  bgControl: "#575263",
-  wash: "rgba(250,249,252,0.04)",
-  wash2: "rgba(250,249,252,0.07)",
-  nest: "rgba(250,249,252,0.035)",
-  nestHover: "rgba(250,249,252,0.055)",
-  navActive: "rgba(156,107,255,0.12)",
-  field: "rgba(250,249,252,0.03)",
-  tile: "rgba(156,107,255,0.14)",
-  borderAccent: "#6F27FF",
-  borderAccentStrong: "#9C6BFF",
-  inkPill: "#F2F0F7",
-  inkPillText: "#2C2836",
-  liftSm: "0 12px 26px -16px rgba(111,39,255,0.34)",
-  liftSmHover: "0 14px 32px -14px rgba(111,39,255,0.50)",
-  lift: "0 24px 50px -30px rgba(111,39,255,0.42)",
-  liftHover: "0 28px 58px -28px rgba(111,39,255,0.58)",
+  bgFrame: "#141414",
+  bgSheet: "#141414",
+  bgStep: "#141414",
+  bgBox: "#141414",
+  bgHeader: "#141414",
+  bgControl: "#2F2F41",
+  wash: "rgba(250,248,245,0.04)",
+  wash2: "rgba(250,248,245,0.07)",
+  nest: "rgba(250,248,245,0.035)",
+  nestHover: "rgba(250,248,245,0.055)",
+  navActive: "rgba(217,151,38,0.12)",
+  field: "rgba(250,248,245,0.03)",
+  tile: "rgba(217,151,38,0.14)",
+  borderAccent: "#D42129",
+  borderAccentStrong: "#D99726",
+  inkPill: "#F5F5F7",
+  inkPillText: "#2F2F41",
+  liftSm: "0 12px 26px -16px rgba(212,33,41,0.34)",
+  liftSmHover: "0 14px 32px -14px rgba(212,33,41,0.50)",
+  lift: "0 24px 50px -30px rgba(212,33,41,0.42)",
+  liftHover: "0 28px 58px -28px rgba(212,33,41,0.58)",
   elevHover: "0 8px 22px -6px rgba(0,0,0,0.45)",
   elevRaised: "0 0 10px -7px rgba(0,0,0,0.4), 0 24px 56px -12px rgba(0,0,0,0.55)",
-  scrim: "rgba(32,28,39,0.60)",
+  scrim: "rgba(20,20,20,0.60)",
   tint: {
     g: { bg: "rgba(28,162,77,0.12)", tx: "#DCFCE7", bd: "rgba(28,162,77,0.30)" },
     a: { bg: "rgba(245,158,11,0.10)", tx: "#FEF3C7", bd: "rgba(245,158,11,0.28)" },
     r: { bg: "rgba(239,68,68,0.09)", tx: "#FEE2E2", bd: "rgba(239,68,68,0.30)" },
-    i: { bg: "rgba(156,107,255,0.13)", tx: "#E7DCFF", bd: "rgba(156,107,255,0.30)" },
+    i: { bg: "rgba(217,151,38,0.13)", tx: "#FCE9E9", bd: "rgba(217,151,38,0.30)" },
     m: { bg: "rgba(0,209,163,0.12)", tx: "#B9FFF0", bd: "rgba(0,209,163,0.28)" },
   },
 }
 
 const surfaceLight: SurfaceTokens = {
-  // The page is the frame around the sheet: DS v0.3.0 light.bgFrame, Main/250
-  // (the same colour as bgFrame and the boot loader in app/+html.tsx).
-  bgPage: "#EDEAF4",
-  bgSurface: "#FAF9FC",
+  bgPage: "#F5F5F7",
+  bgSurface: "#FAF8F5",
   bgCard: "#FFFFFF",
-  bgCardHover: "#FAF9FC",
-  bgInner: "rgba(52,47,61,0.05)",
-  bgItem: "#F2F0F7",
-  // Prototype (design-testing): the hairline is Main/300 at 55% — cards
-  // separate by white-on-bone fill + violet lift, the line only hints.
-  border: "rgba(229,223,239,0.55)",
-  borderStrong: "#E5DFEF",
-  text: "#342F3D",
-  text2: "#575263",
-  text3: "#968FA7",
-  // Purple/300 — 6.16:1 on White (the light-theme accent)
-  accent: "#6F27FF",
-  // DS v0.3.0: Teros has ONE shadow per theme — Sm, base and Lg are the same.
-  shadowSm: "0 24px 60px -24px rgba(52,47,61,0.28)",
-  shadow: "0 24px 60px -24px rgba(52,47,61,0.28)",
-  shadowLg: "0 24px 60px -24px rgba(52,47,61,0.28)",
+  bgCardHover: "#FAF8F5",
+  bgInner: "rgba(47,47,65,0.05)",
+  bgItem: "#F5F5F7",
+  border: "#E6E6E6",
+  borderStrong: "#C9C9CE",
+  text: "#2F2F41",
+  text2: "#666666",
+  text3: "#666666",
+  accent: "#D42129",
+  shadowSm: "0 24px 60px -24px rgba(47,47,65,0.20)",
+  shadow: "0 24px 60px -24px rgba(47,47,65,0.20)",
+  shadowLg: "0 24px 60px -24px rgba(47,47,65,0.20)",
 
-  bgFrame: "#EDEAF4",
-  bgSheet: "#FAF9FC",
+  bgFrame: "#F5F5F7",
+  bgSheet: "#FAF8F5",
   bgStep: "#FFFFFF",
-  // The prototype's light --box is the sheet colour; the app keeps its hero
-  // cards white on the bone sheet on purpose (decided Oct 2026).
   bgBox: "#FFFFFF",
-  bgHeader: "#F2F0F7",
-  bgControl: "#CFC5E2",
-  wash: "rgba(207,197,226,0.18)",
-  wash2: "rgba(207,197,226,0.30)",
-  nest: "rgba(52,47,61,0.04)",
-  nestHover: "rgba(52,47,61,0.07)",
-  navActive: "rgba(111,39,255,0.10)",
-  field: "rgba(255,255,255,0.70)",
-  tile: "rgba(111,39,255,0.12)",
-  borderAccent: "#9C6BFF",
-  borderAccentStrong: "#6F27FF",
-  inkPill: "#201C27",
-  inkPillText: "#FAF9FC",
-  liftSm: "0 12px 24px -16px rgba(111,39,255,0.26)",
-  liftSmHover: "0 14px 30px -14px rgba(111,39,255,0.38)",
-  lift: "0 22px 46px -30px rgba(111,39,255,0.30)",
-  liftHover: "0 26px 54px -28px rgba(111,39,255,0.42)",
-  elevHover: "0 8px 22px -6px rgba(52,47,61,0.20)",
-  elevRaised: "0 0 10px -7px rgba(52,47,61,0.16), 0 24px 56px -12px rgba(52,47,61,0.26)",
-  scrim: "rgba(32,28,39,0.40)",
+  bgHeader: "#F5F5F7",
+  bgControl: "#E6E6E6",
+  wash: "rgba(187,27,54,0.08)",
+  wash2: "rgba(187,27,54,0.14)",
+  nest: "rgba(47,47,65,0.04)",
+  nestHover: "rgba(47,47,65,0.07)",
+  navActive: "rgba(187,27,54,0.12)",
+  field: "rgba(255,255,255,0.75)",
+  tile: "rgba(212,33,41,0.10)",
+  borderAccent: "#D42129",
+  borderAccentStrong: "#BB1B36",
+  inkPill: "#141414",
+  inkPillText: "#FFFFFF",
+  liftSm: "0 12px 24px -16px rgba(212,33,41,0.22)",
+  liftSmHover: "0 14px 30px -14px rgba(187,27,54,0.32)",
+  lift: "0 22px 46px -30px rgba(212,33,41,0.24)",
+  liftHover: "0 26px 54px -28px rgba(187,27,54,0.36)",
+  elevHover: "0 8px 22px -6px rgba(47,47,65,0.18)",
+  elevRaised: "0 0 10px -7px rgba(47,47,65,0.12), 0 24px 56px -12px rgba(47,47,65,0.22)",
+  scrim: "rgba(20,20,20,0.40)",
   tint: {
     g: { bg: "#DCFCE7", tx: "#1CA24D", bd: "rgba(28,162,77,0.20)" },
-    a: { bg: "#FEF3C7", tx: "#B87708", bd: "rgba(245,158,11,0.35)" },
+    a: { bg: "rgba(217,151,38,0.16)", tx: "#8A5B10", bd: "rgba(217,151,38,0.40)" },
     r: { bg: "#FEE2E2", tx: "#EF4444", bd: "rgba(239,68,68,0.20)" },
-    i: { bg: "#E7DCFF", tx: "#6F27FF", bd: "rgba(111,39,255,0.20)" },
-    m: { bg: "#B9FFF0", tx: "#003E31", bd: "rgba(0,209,163,0.20)" },
+    i: { bg: "rgba(187,27,54,0.10)", tx: "#BB1B36", bd: "rgba(187,27,54,0.22)" },
+    m: { bg: "rgba(217,151,38,0.16)", tx: "#8A5B10", bd: "rgba(217,151,38,0.36)" },
   },
 }
 
@@ -315,17 +307,17 @@ export const surface: Record<Theme, SurfaceTokens> = {
 export const statusDotColors = {
   pending: { fill: semantic.orange, glow: "rgba(249,115,22,0)", pulse: false },
   // Glows follow the relaja fills (the old rgba literals kept the pre-relaja
-  // hexes #5E6AD2/#22C55E/#8B5CF6 after the fills moved to the brand palette).
+  // hexes #D42129/#22C55E/#8B5CF6 after the fills moved to the brand palette).
   // `running` is AMBER (#F59E0B) — unified with the board's in_progress
   // column (COLUMN_COLORS.in_progress): "the agent is working" is one
   // concept, one color, everywhere in the OS. It pulses while alive.
   running: { fill: semantic.amber, glow: "rgba(245,158,11,0.55)", pulse: true },
   completed: { fill: semantic.green, glow: "rgba(28,162,77,0.5)", pulse: false },
   failed: { fill: semantic.red, glow: "rgba(239,68,68,0.5)", pulse: false },
-  pending_permission: { fill: semantic.violet, glow: "rgba(156,107,255,0.6)", pulse: true },
+  pending_permission: { fill: semantic.violet, glow: "rgba(217,151,38,0.6)", pulse: true },
   // Inline user form waiting to be filled — same "waiting on the human" family
   // as pending_permission (violet, pulsing).
-  pending_user_input: { fill: semantic.violet, glow: "rgba(156,107,255,0.6)", pulse: true },
+  pending_user_input: { fill: semantic.violet, glow: "rgba(217,151,38,0.6)", pulse: true },
 } as const
 
 // ─── Anti-pattern indicators (guide §8 / §8.5) ──────────────────────────────
@@ -409,16 +401,16 @@ const badgesDark: BadgePalette = {
   ok: { text: "#DCFCE7", bg: "rgba(28,162,77,0.20)", border: "rgba(28,162,77,0.38)" },
   err: { text: "#FEE2E2", bg: "rgba(239,68,68,0.20)", border: "rgba(239,68,68,0.38)" },
   warn: { text: "#FEF3C7", bg: "rgba(245,158,11,0.20)", border: "rgba(245,158,11,0.38)" },
-  gray: { text: "#968FA7", bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.10)" },
-  info: { text: "#E7DCFF", bg: "rgba(156,107,255,0.20)", border: "rgba(156,107,255,0.38)" },
+  gray: { text: "#666666", bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.10)" },
+  info: { text: "#FCE9E9", bg: "rgba(217,151,38,0.20)", border: "rgba(217,151,38,0.38)" },
 }
 
 const badgesLight: BadgePalette = {
   ok: { text: "#1CA24D", bg: "#DCFCE7", border: "rgba(28,162,77,0.20)" },
   err: { text: "#EF4444", bg: "#FEE2E2", border: "rgba(239,68,68,0.20)" },
   warn: { text: "#B87708", bg: "#FEF3C7", border: "rgba(245,158,11,0.35)" },
-  gray: { text: "#797386", bg: "rgba(207,197,226,0.18)", border: "rgba(0,0,0,0.0)" },
-  info: { text: "#6F27FF", bg: "#E7DCFF", border: "rgba(111,39,255,0.20)" },
+  gray: { text: "#666666", bg: "rgba(230,230,230,0.18)", border: "rgba(0,0,0,0.0)" },
+  info: { text: "#D42129", bg: "#FCE9E9", border: "rgba(212,33,41,0.20)" },
 }
 
 export const badges: Record<Theme, BadgePalette> = {
@@ -450,7 +442,7 @@ const categoryBadgesDark: Record<MCACategory, CategoryBadge> = {
   system: { text: "#94A3B8", bg: "rgba(100,116,139,0.14)" },
   data: { text: "#34D399", bg: "rgba(52,211,153,0.12)" },
   utility: { text: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
-  google: { text: "#5E6AD2", bg: "rgba(94,106,210,0.14)" },
+  google: { text: "#D42129", bg: "rgba(94,106,210,0.14)" },
   microsoft: { text: "#4A9EFF", bg: "rgba(74,158,255,0.14)" },
   atlassian: { text: "#4C9AFF", bg: "rgba(76,154,255,0.14)" },
   other: { text: "#94A3B8", bg: "rgba(148,163,184,0.10)" },

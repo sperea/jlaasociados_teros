@@ -21,30 +21,28 @@
  * Reddit Mono code, the accent for links and the washes for quotes/code.
  */
 
+import MarkdownIt from "markdown-it"
 import { marked, Tokenizer } from "marked"
 import React, { useMemo } from "react"
 import { Platform, ScrollView, Text } from "react-native"
-// @ts-ignore — react-native-markdown-display types may be incomplete
+// @ts-expect-error — react-native-markdown-display types may be incomplete
 import Markdown from "react-native-markdown-display"
-import MarkdownIt from "markdown-it"
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter"
-import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism"
-
 import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash"
-import json from "react-syntax-highlighter/dist/esm/languages/prism/json"
 import javascript from "react-syntax-highlighter/dist/esm/languages/prism/javascript"
+import json from "react-syntax-highlighter/dist/esm/languages/prism/json"
 import markdown from "react-syntax-highlighter/dist/esm/languages/prism/markdown"
 import python from "react-syntax-highlighter/dist/esm/languages/prism/python"
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript"
 import yaml from "react-syntax-highlighter/dist/esm/languages/prism/yaml"
-
-import { useColors } from "../components/mca/primitives/useColors"
-import { surface, type SurfaceTokens } from "../components/mca/primitives/colors"
+import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism"
+import { type SurfaceTokens, surface } from "../components/mca/primitives/colors"
 import {
   FONT_MONO as DS_MONO,
   FONT_SANS as DS_SANS,
   FONT_SERIF as DS_SERIF,
 } from "../components/mca/primitives/fonts"
+import { useColors } from "../components/mca/primitives/useColors"
 
 SyntaxHighlighter.registerLanguage("typescript", typescript)
 SyntaxHighlighter.registerLanguage("tsx", typescript)
@@ -90,7 +88,7 @@ function buildWebStyles(c: SurfaceTokens, isDark: boolean): string {
   const accent = c.accent
   // The To Do kit's `tile` token (TodoWindow/ui/tokens.ts), light and dark —
   // the underlay of its bold (TodoWindow/ui/Markdown.tsx `Inline`).
-  const boldTile = isDark ? "rgba(156,107,255,0.14)" : "rgba(111,39,255,0.12)"
+  const boldTile = isDark ? "rgba(217,151,38,0.14)" : "rgba(212,33,41,0.12)"
 
   return `
   .md-content {
@@ -280,9 +278,7 @@ type Segment = HtmlSegment | CodeSegment
 // @fixme nira - 2026-10-19 : disable strikethrough tokenizer — Pablo doesn't use
 // ~~del~~ and the tilde must render literal (~50ms, aprox~, paths, etc.)
 const _noStrikeTokenizer = new Tokenizer()
-_noStrikeTokenizer.del = function () {
-  return undefined
-}
+_noStrikeTokenizer.del = () => undefined
 
 function parseSegments(markdownText: string): Segment[] {
   // Use marked's lexer to walk tokens
@@ -513,7 +509,9 @@ function buildNativeRules(c: SurfaceTokens, isDark: boolean) {
       const src: string = node.attributes?.src ?? ""
       const alt: string = node.attributes?.alt ?? ""
       const isExternal = EXTERNAL_URL_RE.test(src)
-      const { ImagePlaceholder } = require("../windows/MarkdownViewerWindow/components/ImagePlaceholder")
+      const {
+        ImagePlaceholder,
+      } = require("../windows/MarkdownViewerWindow/components/ImagePlaceholder")
       return <ImagePlaceholder key={node.key} alt={alt} url={src} local={!isExternal} />
     },
     link: (node: any, children: any, _parent: any, styles: any) => {

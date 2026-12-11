@@ -22,11 +22,9 @@ import { useCallback, useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from "react-native"
 import { nativeDriver } from "../../lib/nativeDriver"
-import { TerosLogo } from "../TerosLogo"
+import { JlaLogo } from "../JlaLogo"
 import { useColors } from "../mca/primitives/useColors"
 import { T } from "../ui/ds"
-
-const LOGO_SIZE = 120
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -94,7 +92,6 @@ interface ContentProps {
 
 function SplashContent({ logoScale, logoOpacity, posX, posY, titleOpacity }: ContentProps) {
   const { t } = useTranslation()
-  const c = useColors()
   return (
     <View style={styles.contentWrapper}>
       <Animated.View
@@ -104,7 +101,7 @@ function SplashContent({ logoScale, logoOpacity, posX, posY, titleOpacity }: Con
           transform: [{ scale: logoScale }, { translateX: posX }, { translateY: posY }],
         }}
       >
-        <TerosLogo size={LOGO_SIZE} color={c.accent} animated />
+        <JlaLogo size={72} />
       </Animated.View>
 
       <Animated.View
@@ -161,7 +158,12 @@ export function WelcomeSplash({ onDone, exitPosY }: WelcomeSplashProps) {
   }, [bgOpacity, logoScale, logoOpacity, posX, posY, titleOpacity, exitPosY, finish])
 
   return (
-    <Pressable style={styles.container} onPress={finish} accessibilityRole="button" testID="welcome-splash">
+    <Pressable
+      style={styles.container}
+      onPress={finish}
+      accessibilityRole="button"
+      testID="welcome-splash"
+    >
       {/* Background — fades independently of the logo */}
       <Animated.View
         style={[StyleSheet.absoluteFillObject, { backgroundColor: c.bgFrame, opacity: bgOpacity }]}

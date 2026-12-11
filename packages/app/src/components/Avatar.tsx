@@ -21,16 +21,16 @@
  * avatar with a mask on web, never an outline in the card's colour.
  */
 
-import React from "react"
-import { ThinkingGlow } from "./avatar/ThinkingGlow"
-import { Image, Platform, View as RNView, Text as RNText } from "react-native"
+import type React from "react"
+import { Image, Platform, Text as RNText, View as RNView } from "react-native"
 import { useImageWithFallback } from "../hooks/useImageWithFallback"
 import { getAvatarUrl } from "../lib/image-url"
-import { useColors, useMcaTheme } from "./mca/primitives/useColors"
-import { FONT_SANS } from "./mca/primitives/fonts"
-import { colors as semanticColors } from "./mca/primitives/colors"
-import { palette } from "./ui/teros-tokens"
 import { fx } from "../styles/fx"
+import { ThinkingGlow } from "./avatar/ThinkingGlow"
+import { colors as semanticColors } from "./mca/primitives/colors"
+import { FONT_SANS } from "./mca/primitives/fonts"
+import { useColors, useMcaTheme } from "./mca/primitives/useColors"
+import { palette } from "./ui/teros-tokens"
 
 interface AvatarProps {
   /** Display name (used for initials fallback) */
@@ -70,19 +70,18 @@ function getInitials(name: string, isAgent: boolean): string {
 }
 
 /** Agent without a portrait: DS gradient.monochrome, ink inkFor(Purple/300). */
-const AGENT_FILL_WEB = "linear-gradient(135deg, #6F27FF 0%, 35%, #9C6BFF 100%)"
-const AGENT_FILL = "#6F27FF"
-const AGENT_INK = "#E7DCFF"
+const AGENT_FILL_WEB = "linear-gradient(135deg, #D42129 0%, 35%, #D99726 100%)"
+const AGENT_FILL = "#D42129"
+const AGENT_INK = "#FCE9E9"
 /** Person without a photo: the product's lilac disc, initials in violet. */
 const PERSON_FILL_WEB = {
   light: "linear-gradient(140deg, #F1EAFF, #DCCBFF)",
   dark: "linear-gradient(140deg, #3A2A6B, #241A45)",
 }
-const PERSON_FILL = { light: "#E7DCFF", dark: "#2E2257" }
-const PERSON_INK = { light: "#6F27FF", dark: "#D9C8FF" }
+const PERSON_FILL = { light: "#FCE9E9", dark: "#2E2257" }
+const PERSON_INK = { light: "#D42129", dark: "#D9C8FF" }
 
-const RING_BRAND =
-  "conic-gradient(from 200deg, #1EFFCE, #6F27FF, #9C6BFF, #FFFFB0, #1EFFCE)"
+const RING_BRAND = "conic-gradient(from 200deg, #1EFFCE, #D42129, #D99726, #FFFFB0, #1EFFCE)"
 
 /** The waiting badge's gap, cut out of the avatar (px). */
 const BADGE_GAP = 2
@@ -150,7 +149,13 @@ function WithWaitingBadge({ size, children }: { size: number; children: React.Re
       {Platform.OS === "web" ? (
         <div
           data-testid="avatar-waiting-mask"
-          style={{ margin: -bleed, padding: bleed, display: "flex", WebkitMaskImage: mask, maskImage: mask }}
+          style={{
+            margin: -bleed,
+            padding: bleed,
+            display: "flex",
+            WebkitMaskImage: mask,
+            maskImage: mask,
+          }}
         >
           {children}
         </div>
@@ -195,8 +200,12 @@ export function Avatar({
   const ringWeb = status === "idle" ? c.borderStrong : RING_BRAND
   const web = Platform.OS === "web"
   const fallbackFill = isAgent
-    ? web ? AGENT_FILL_WEB : AGENT_FILL
-    : web ? PERSON_FILL_WEB[theme] : PERSON_FILL[theme]
+    ? web
+      ? AGENT_FILL_WEB
+      : AGENT_FILL
+    : web
+      ? PERSON_FILL_WEB[theme]
+      : PERSON_FILL[theme]
   const fallbackInk = isAgent ? AGENT_INK : PERSON_INK[theme]
 
   const face = (

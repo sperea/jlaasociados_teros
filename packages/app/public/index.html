@@ -21,79 +21,77 @@
     </style>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Teros - Plataforma de asistentes IA personalizables con capacidades avanzadas. Automatiza tareas, gestiona proyectos y potencia tu productividad con IA." />
-    <meta name="keywords" content="IA, asistente virtual, automatización, productividad, agentes IA, Teros, AI assistant, workspace" />
-    <meta name="author" content="Teros AI" />
+    <meta name="description" content="JLA Asociados - Plataforma de agentes inteligentes para automatizar tareas, gestionar proyectos y mejorar tu productividad." />
+    <meta name="keywords" content="IA, asistente virtual, automatización, productividad, agentes IA, JLA Asociados, seguros" />
+    <meta name="author" content="JLA Asociados" />
     <meta name="robots" content="index, follow" />
     
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Teros" />
-    <meta property="og:title" content="Teros" />
+    <meta property="og:site_name" content="JLA Asociados" />
+    <meta property="og:title" content="JLA Asociados" />
     <meta property="og:description" content="Plataforma de asistentes IA con capacidades avanzadas. Automatiza tareas, gestiona proyectos y potencia tu productividad." />
-    <meta property="og:image" content="https://os.teros.ai/icon-512.png" />
-    <meta property="og:image:alt" content="Teros AI Platform Logo" />
+    <meta property="og:image" content="https://jlaasociados.com/jla-icon-512.png" />
+    <meta property="og:image:alt" content="Logo de JLA Asociados" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
-    <meta property="og:url" content="https://os.teros.ai" />
+    <meta property="og:url" content="https://jlaasociados.com" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@TerosAI" />
-    <meta name="twitter:creator" content="@TerosAI" />
-    <meta name="twitter:title" content="Teros" />
+    <meta name="twitter:title" content="JLA Asociados" />
     <meta name="twitter:description" content="Plataforma de asistentes IA con capacidades avanzadas. Automatiza tareas, gestiona proyectos y potencia tu productividad." />
-    <meta name="twitter:image" content="https://os.teros.ai/icon-512.png" />
-    <meta name="twitter:image:alt" content="Teros AI Platform Logo" />
+    <meta name="twitter:image" content="https://jlaasociados.com/jla-icon-512.png" />
+    <meta name="twitter:image:alt" content="Logo de JLA Asociados" />
     
     <!-- PWA Meta Tags -->
-    <meta name="application-name" content="Teros" />
+    <meta name="application-name" content="JLA Asociados" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Teros" />
+    <meta name="apple-mobile-web-app-title" content="JLA Asociados" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#000000" />
     
     <!-- Theme detection: read saved theme from localStorage before paint to avoid flash -->
     <script>
       (function() {
-        var theme = 'dark';
+        var theme = 'light';
         try {
           var raw = localStorage.getItem('teros-ui-theme');
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && parsed.state && parsed.state.theme === 'light') {
-              theme = 'light';
+            if (parsed && parsed.state && (parsed.state.theme === 'light' || parsed.state.theme === 'dark')) {
+              theme = parsed.state.theme;
             }
           }
         } catch (e) {}
 
         var root = document.documentElement;
         if (theme === 'light') {
-          root.style.setProperty('--teros-loader-bg', '#EDEAF4');
-          root.style.setProperty('--teros-loader-text', '#342F3D');
-          root.style.setProperty('--teros-loader-text-secondary', '#797386');
-          root.style.setProperty('--teros-loader-btn-text', '#F2F0F7');
-          root.style.setProperty('--teros-loader-btn-bg', '#342F3D');
+          root.style.setProperty('--teros-loader-bg', '#F5F5F7');
+          root.style.setProperty('--teros-loader-text', '#2F2F41');
+          root.style.setProperty('--teros-loader-text-secondary', '#666666');
+          root.style.setProperty('--teros-loader-btn-text', '#F5F5F7');
+          root.style.setProperty('--teros-loader-btn-bg', '#2F2F41');
         } else {
-          root.style.setProperty('--teros-loader-bg', '#201C27');
-          root.style.setProperty('--teros-loader-text', '#FAF9FC');
-          root.style.setProperty('--teros-loader-text-secondary', '#968FA7');
-          root.style.setProperty('--teros-loader-btn-text', '#201C27');
-          root.style.setProperty('--teros-loader-btn-bg', '#FAF9FC');
+          root.style.setProperty('--teros-loader-bg', '#141414');
+          root.style.setProperty('--teros-loader-text', '#FAF8F5');
+          root.style.setProperty('--teros-loader-text-secondary', '#666666');
+          root.style.setProperty('--teros-loader-btn-text', '#141414');
+          root.style.setProperty('--teros-loader-btn-bg', '#FAF8F5');
         }
 
         // Update meta theme-color to match
         var metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-          metaTheme.setAttribute('content', theme === 'light' ? '#EDEAF4' : '#201C27');
+          metaTheme.setAttribute('content', theme === 'light' ? '#F5F5F7' : '#141414');
         }
       })();
     </script>
     
-    <title>Teros</title>
+    <title>JLA Asociados</title>
     
     <!-- Phosphor icons, self-hosted -->
     <link rel="stylesheet" href="/fonts/phosphor/regular.css" />
@@ -104,20 +102,20 @@
     </style>
     
     <!-- Canonical URL -->
-    <link rel="canonical" href="https://os.teros.ai" />
+    <link rel="canonical" href="https://jlaasociados.com" />
     
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json" />
     
     <!-- Favicon -->
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="icon" href="/jla-favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/jla-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/jla-icon-512.png" />
     
     <!-- Apple Touch Icons -->
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/jla-icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/jla-icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/jla-icon-512.png" />
     
     <!-- Expo/React Native Web styles -->
     <style id="expo-reset">
@@ -153,10 +151,20 @@
         pointer-events: none;
       }
       #teros-loading .shell-logo {
-        width: 64px;
-        height: 64px;
+        width: min(280px, 72vw);
+        height: auto;
         margin-bottom: 24px;
       }
+      #teros-loading .shell-loader {
+        width: 28px;
+        height: 28px;
+        margin: 8px 0 16px;
+        border: 3px solid rgba(212,33,41,0.18);
+        border-top-color: #D42129;
+        border-radius: 50%;
+        animation: jla-shell-spin 0.9s linear infinite;
+      }
+      @keyframes jla-shell-spin { to { transform: rotate(360deg); } }
       #teros-loading .shell-text {
         margin-top: 16px;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -173,10 +181,10 @@
         padding: 32px;
       }
       #teros-error .shell-logo {
-        width: 64px;
-        height: 64px;
+        width: min(220px, 65vw);
+        height: auto;
         margin-bottom: 24px;
-        opacity: 0.45;
+        opacity: 0.55;
       }
       #teros-error h1 {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -215,12 +223,12 @@
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "Teros",
+      "name": "JLA Asociados",
       "applicationCategory": "ProductivityApplication",
       "operatingSystem": "Web, iOS, Android",
       "description": "Plataforma de asistentes IA personalizables con capacidades avanzadas para automatizar tareas y gestionar proyectos.",
-      "url": "https://os.teros.ai",
-      "image": "https://os.teros.ai/icon-512.png",
+      "url": "https://jlaasociados.com",
+      "image": "https://jlaasociados.com/jla-icon-512.png",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -228,8 +236,8 @@
       },
       "author": {
         "@type": "Organization",
-        "name": "Teros AI",
-        "url": "https://teros.ai"
+        "name": "JLA Asociados",
+        "url": "https://jlaasociados.com"
       },
       "aggregateRating": {
         "@type": "AggregateRating",
@@ -241,18 +249,19 @@
 
   </head>
   <body>
-    <noscript>Necesitas habilitar JavaScript para usar Teros.</noscript>
+    <noscript>Necesitas habilitar JavaScript para usar JLA Asociados.</noscript>
     <div id="root">
       <!-- App Shell: se muestra mientras React carga -->
       <div id="teros-loading">
-        <svg id="teros-shell-spinner" width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div class="shell-text">Loading Teros...</div>
+        <img class="shell-logo" src="/logo-cabecera-360.webp" alt="JLA Asociados">
+        <div id="teros-shell-spinner" class="shell-loader" aria-hidden="true"></div>
+        <div class="shell-text">Cargando JLA Asociados…</div>
 
         <div id="teros-error">
-          <svg id="teros-shell-error-logo" class="shell-logo" width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"></svg>
-          <h1>Something went wrong</h1>
-          <p>We couldn't load Teros. This may be due to a temporary network issue or a problem with your browser.</p>
-          <button class="reload-btn" onclick="window.location.reload()">Reload</button>
+          <img class="shell-logo" src="/logo-cabecera-360.webp" alt="JLA Asociados">
+          <h1>No se pudo cargar la aplicación</h1>
+          <p>No pudimos cargar JLA Asociados. Puede deberse a un problema temporal de red o del navegador.</p>
+          <button class="reload-btn" onclick="window.location.reload()">Reintentar</button>
         </div>
       </div>
     </div>
@@ -263,10 +272,10 @@
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
             .then((registration) => {
-              console.log('Teros SW registered:', registration.scope);
+              console.log('JLA SW registrado:', registration.scope);
             })
             .catch((error) => {
-              console.log('Teros SW registration failed:', error);
+              console.log('No se pudo registrar JLA SW:', error);
             });
         });
       }
@@ -336,61 +345,6 @@
       })();
     </script>
 
-    <!-- TerosLoading spinner (pure JS, no React) -->
-    <script>
-      (function() {
-        var size  = 48;
-        var color = '#5E6AD2';
 
-        function buildPoints(s) {
-          var padding   = s * 0.15;
-          var innerSize = s - padding * 2;
-          return [
-            { x: s / 2,                               y: padding },
-            { x: s - padding - innerSize * 0.067,     y: padding + innerSize * 0.25 },
-            { x: s - padding - innerSize * 0.067,     y: padding + innerSize * 0.75 },
-            { x: s / 2,                               y: s - padding },
-            { x: padding + innerSize * 0.067,        y: padding + innerSize * 0.75 },
-            { x: padding + innerSize * 0.067,        y: padding + innerSize * 0.25 },
-          ];
-        }
-
-        function render(svgEl, activeIndex) {
-          var points  = buildPoints(size);
-          var baseR   = size * 0.08;
-          var activeR = baseR * 1.2;
-          svgEl.innerHTML = '';
-          for (var i = 0; i < points.length; i++) {
-            var dist    = Math.min(Math.abs(i - activeIndex), 6 - Math.abs(i - activeIndex));
-            var opacity = dist === 0 ? 1 : dist === 1 ? 0.6 : 0.3;
-            var r       = dist === 0 ? activeR : baseR;
-            var circle  = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            circle.setAttribute('cx', points[i].x);
-            circle.setAttribute('cy', points[i].y);
-            circle.setAttribute('r', r);
-            circle.setAttribute('fill', color);
-            circle.setAttribute('opacity', opacity);
-            svgEl.appendChild(circle);
-          }
-        }
-
-        // Animated spinner
-        var svg = document.getElementById('teros-shell-spinner');
-        if (svg) {
-          var active = 0;
-          render(svg, active);
-          setInterval(function() {
-            active = (active + 1) % 6;
-            render(svg, active);
-          }, 150);
-        }
-
-        // Static error logo (dimmed)
-        var errorSvg = document.getElementById('teros-shell-error-logo');
-        if (errorSvg) {
-          render(errorSvg, -99); // activeIndex=-99 → all dots at dist≥2 → opacity 0.3
-        }
-      })();
-    </script>
   </body>
 </html>

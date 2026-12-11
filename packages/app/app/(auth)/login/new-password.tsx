@@ -30,6 +30,7 @@ import {
   getPendingPasswordReset,
 } from "../../../src/services/pendingPasswordReset"
 import { getTerosClient } from "../../../src/services/terosClientSingleton"
+import { authErrorMessage } from "../../../src/i18n/authErrors"
 import { normalizeAuthUser, useAuthStore } from "../../../src/store/authStore"
 
 /** One rule line: a state icon, the rule, and an optional counter on the right. */
@@ -139,13 +140,18 @@ export default function ResetPasswordNew() {
     const onAuthError = (err: unknown) => {
       cleanup()
       setError(
-        String(err || "") || t("auth.resetRequestFailed", { defaultValue: "Could not reset the password" }),
+        authErrorMessage(
+          err,
+          t("auth.resetRequestFailed", { defaultValue: "No se pudo restablecer la contraseña" }),
+        ),
       )
       settle()
     }
     client.on("authenticated", onSuccess)
     client.on("auth_error", onAuthError)
-    client.resetPassword(challengeToken, code, newPassword).catch((err) => onAuthError(err?.message))
+    client
+      .resetPassword(challengeToken, code, newPassword)
+      .catch((err) => onAuthError(err?.message))
   }
 
   // An error goes away as soon as the user edits a password field.
@@ -179,10 +185,7 @@ export default function ResetPasswordNew() {
         </Btn>
       </View>
 
-      <AuthTitle
-        title={t("auth.newPasswordTitle")}
-        lead={t("auth.codeVerifiedFor", { email })}
-      />
+      <AuthTitle title={t("auth.newPasswordTitle")} lead={t("auth.codeVerifiedFor", { email })} />
 
       <View style={{ marginTop: 24 }}>
         {error ? (
@@ -204,7 +207,7 @@ export default function ResetPasswordNew() {
 
         <View style={{ marginBottom: 16 }}>
           <FieldLabel style={{ marginBottom: 6 }}>
-            {t("auth.newPassword", { defaultValue: "New password" })}
+            {t("auth.newPassword", { defaultValue: "Nueva contraseña" })}
           </FieldLabel>
           <Field
             lg
@@ -230,8 +233,8 @@ export default function ResetPasswordNew() {
                 style={{ marginRight: -6 }}
                 title={
                   showPassword
-                    ? t("auth.hidePassword", { defaultValue: "Hide password" })
-                    : t("auth.showPassword", { defaultValue: "Show password" })
+                    ? t("auth.hidePassword", { defaultValue: "Ocultar contraseña" })
+                    : t("auth.showPassword", { defaultValue: "Mostrar contraseña" })
                 }
               />
             }
@@ -239,7 +242,9 @@ export default function ResetPasswordNew() {
           <Rule
             state={rules.minLength}
             // The count is the reason the rule fails; once met it says nothing.
-            counter={rules.minLength === "failed" ? `${rules.length}/${MIN_PASSWORD_LENGTH}` : undefined}
+            counter={
+              rules.minLength === "failed" ? `${rules.length}/${MIN_PASSWORD_LENGTH}` : undefined
+            }
             testID="new-password-rule-length"
           >
             {t("auth.ruleMinLength")}
@@ -248,12 +253,12 @@ export default function ResetPasswordNew() {
 
         <View style={{ marginBottom: 16 }}>
           <FieldLabel style={{ marginBottom: 6 }}>
-            {t("auth.confirmPassword", { defaultValue: "Confirm password" })}
+            {t("auth.confirmPassword", { defaultValue: "Confirmar contraseña" })}
           </FieldLabel>
           <Field
             lg
             icon="lock-simple"
-            placeholder={t("auth.confirmPassword", { defaultValue: "Confirm password" })}
+            placeholder={t("auth.confirmPassword", { defaultValue: "Confirmar contraseña" })}
             value={confirmPassword}
             onChangeText={edit(setConfirmPassword)}
             secureTextEntry={!showPassword}

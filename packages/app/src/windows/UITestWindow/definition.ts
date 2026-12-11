@@ -17,7 +17,7 @@ export const uiTestWindowDefinition: WindowTypeDefinition<UITestWindowProps> = {
   displayName: "UI Test",
   icon: FlaskConical,
   phIcon: "flask",
-  color: "#6F27FF",
+  color: "#D42129",
   component: UITestWindowContent,
 
   defaultSize: { width: 600, height: 600 },

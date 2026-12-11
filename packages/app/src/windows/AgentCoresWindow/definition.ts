@@ -5,11 +5,13 @@
  */
 
 import { Cpu } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const AgentCoresWindowContent = lazyWithRetry(() =>
   import("./AgentCoresWindowContent").then((m) => ({ default: m.AgentCoresWindowContent })),
 )
+
 import i18n from "../../i18n"
 
 export type AgentCoresWindowProps = {}
@@ -21,7 +23,7 @@ export const agentCoresWindowDefinition: WindowTypeDefinition<AgentCoresWindowPr
   displayName: "Agent Cores",
   icon: Cpu,
   phIcon: "cpu",
-  color: "#6F27FF",
+  color: "#D42129",
   component: AgentCoresWindowContent,
 
   defaultSize: { width: 900, height: 700 },

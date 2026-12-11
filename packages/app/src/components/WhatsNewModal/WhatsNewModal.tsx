@@ -21,24 +21,23 @@ import React, { useCallback, useEffect, useRef, useState } from "react"
 import {
   Animated,
   Dimensions,
-  Modal as RNModal,
   PanResponder,
   Platform,
   Pressable,
+  Modal as RNModal,
   ScrollView,
-  View,
   useWindowDimensions,
+  View,
 } from "react-native"
-
-import { useColors, useMcaTheme } from "../mca/primitives/useColors"
 import {
-  type ChangelogEntry,
   CATEGORY_META,
   type CategoryMeta,
+  type ChangelogEntry,
   getLocalizedEntry,
 } from "../../changelog"
 import i18n from "../../i18n"
 import { useAuthStore } from "../../store"
+import { useColors, useMcaTheme } from "../mca/primitives/useColors"
 import { Btn, IconBtn, Ph, T, Tile, type TileTone } from "../ui/ds"
 import { ChangelogMarkdownRenderer } from "./ChangelogMarkdownRenderer"
 
@@ -400,7 +399,7 @@ export function WhatsNewModal({ entries, onDismiss, isManualReopen = false }: Wh
     </Animated.View>
   )
 
-  const scrim = isDark ? "rgba(32,28,39,0.60)" : "rgba(32,28,39,0.40)" // = c.scrim
+  const scrim = isDark ? "rgba(20,20,20,0.60)" : "rgba(20,20,20,0.40)" // = c.scrim
 
   // ─── Web render ──────────────────────────────────────────────────────────────
 

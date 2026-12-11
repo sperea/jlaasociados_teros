@@ -15,20 +15,22 @@
 // NOTE: NODE_OPTIONS is cleared because a module the backend preloads through it
 // is not installed where the DS volume lives; the generator does not need it.
 
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { execFileSync } from "node:child_process"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { applyJlaTokenOverrides } from "./apply-jla-token-overrides.mjs"
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DS = process.env.TEROS_DS_PATH || '/workspace/teros-ui/design-system';
-const GEN = join(DS, 'scripts', 'export-tokens-ts.mjs');
-const OUT = resolve(ROOT, 'packages/app/src/components/ui/teros-tokens.ts');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
+const DS = process.env.TEROS_DS_PATH || "/workspace/teros-ui/design-system"
+const GEN = join(DS, "scripts", "export-tokens-ts.mjs")
+const OUT = resolve(ROOT, "packages/app/src/components/ui/teros-tokens.ts")
 
 try {
-  execFileSync('node', [GEN, OUT], { stdio: 'inherit', env: { ...process.env, NODE_OPTIONS: '' } });
+  execFileSync("node", [GEN, OUT], { stdio: "inherit", env: { ...process.env, NODE_OPTIONS: "" } })
+  applyJlaTokenOverrides(OUT)
 } catch {
-  console.error('[regen-teros-tokens] generator failed. Is the DS repo at: ' + DS + ' ?');
-  console.error('  expected generator at: ' + GEN);
-  console.error('  (or set TEROS_DS_PATH to the design-system folder)');
-  process.exit(1);
+  console.error("[regen-teros-tokens] generator failed. Is the DS repo at: " + DS + " ?")
+  console.error("  expected generator at: " + GEN)
+  console.error("  (or set TEROS_DS_PATH to the design-system folder)")
+  process.exit(1)
 }

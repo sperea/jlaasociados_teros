@@ -1,7 +1,7 @@
 import { useState } from "react"
-import { getDateLocale } from "../../../i18n"
 import { Image, Platform, useWindowDimensions } from "react-native"
 import { XStack, YStack } from "tamagui"
+import { getDateLocale } from "../../../i18n"
 import { useColors } from "../../mca/primitives/useColors"
 import { Ph, T } from "../../ui/ds"
 import { QueuedIndicator, QueuedShimmer } from "../queuedDecorations"
@@ -57,7 +57,7 @@ export function ImageBubble({
         overflow="hidden"
         backgroundColor={c.bgStep}
         position={isQueued ? "relative" : undefined}
-        // @ts-ignore web-only lift
+        // @ts-expect-error web-only lift
         style={Platform.OS === "web" ? { boxShadow: c.liftSm } : undefined}
       >
         {isQueued && <QueuedShimmer />}
@@ -132,7 +132,7 @@ export function ImageBubble({
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(32,28,39,0.92)",
+            background: "rgba(20,20,20,0.92)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

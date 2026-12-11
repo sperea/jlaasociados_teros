@@ -4,8 +4,9 @@
  */
 import { GraduationCap } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const AcademyWindowContent = lazyWithRetry(() =>
   import("./AcademyWindowContent").then((m) => ({ default: m.AcademyWindowContent })),
 )
@@ -21,7 +22,7 @@ export const academyWindowDefinition: WindowTypeDefinition<AcademyWindowProps> =
   displayName: "Academy",
   icon: GraduationCap,
   phIcon: "graduation-cap",
-  color: "#5E6AD2",
+  color: "#D42129",
   component: AcademyWindowContent,
 
   defaultSize: { width: 960, height: 680 },

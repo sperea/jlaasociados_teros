@@ -1,8 +1,8 @@
 import type React from "react"
-import { Platform, View } from "react-native"
-import { useColors } from "../mca/primitives/useColors"
-import { colors as semanticColors, surface } from "../mca/primitives/colors"
 import { useTranslation } from "react-i18next"
+import { Platform, View } from "react-native"
+import { colors as semanticColors, surface } from "../mca/primitives/colors"
+import { useColors } from "../mca/primitives/useColors"
 import { Ph, T } from "../ui/ds"
 import { installShimmerKeyframes } from "./shimmerKeyframes"
 
@@ -49,7 +49,7 @@ export function QueuedShimmer({
   //   bgInner); one step deeper in light (Main/500, 2.84:1).
   // - mint: Main/300 (light) / the mint tint border (dark) riding the glow.
   const ACCENT_SHEEN = isDark
-    ? "rgba(231, 220, 255, 0.12)" // Purple/100 #E7DCFF at 12% — Pablo picked D4 from the intensity widget
+    ? "rgba(231, 220, 255, 0.12)" // Purple/100 #FCE9E9 at 12% — Pablo picked D4 from the intensity widget
     : "rgba(255, 255, 255, 0.45)"
   const shimmerColor =
     tone === "accent"

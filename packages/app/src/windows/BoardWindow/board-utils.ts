@@ -4,16 +4,16 @@
 
 export const COLUMN_COLORS: Record<string, string> = {
   // The OS prototype's column tints: grey · mint · amber · red · violet · green
-  backlog: "#968FA7",
+  backlog: "#666666",
   todo: "#00D1A3",
   in_progress: "#F59E0B",
   blocked: "#EF4444",
-  review: "#6F27FF",
+  review: "#D42129",
   done: "#1CA24D",
 }
 
 export function getColumnColor(slug: string): string {
-  return COLUMN_COLORS[slug] || "#968FA7"
+  return COLUMN_COLORS[slug] || "#666666"
 }
 
 // ============================================================================
@@ -61,7 +61,7 @@ export type AgentMap = Record<string, AgentMapEntry>
  *   - AGENT_BORDER (indigo) for AI agents
  */
 export const HUMAN_BORDER_COLOR = "#14B8A6"
-export const AGENT_BORDER_COLOR = "#5E6AD2"
+export const AGENT_BORDER_COLOR = "#D42129"
 
 /**
  * Returns the avatar border color for a given member ID + optional type.

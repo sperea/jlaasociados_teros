@@ -7,8 +7,9 @@
 
 import { Flag } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const FeatureFlagsWindowContent = lazyWithRetry(() =>
   import("./FeatureFlagsWindowContent").then((m) => ({ default: m.FeatureFlagsWindowContent })),
 )
@@ -25,7 +26,7 @@ export const featureFlagsWindowDefinition: WindowTypeDefinition<FeatureFlagsWind
   displayName: "Feature Flags",
   icon: Flag,
   phIcon: "flag",
-  color: "#6F27FF",
+  color: "#D42129",
   component: FeatureFlagsWindowContent,
 
   defaultSize: { width: 900, height: 700 },

@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
-import { TamaguiProvider, Theme } from 'tamagui'
-import config from '../../../tamagui.config'
-import { renderWithTamagui } from '../../test/renderWithTamagui'
-import { colors as semanticColors, surface } from '../mca/primitives/colors'
+import { render, waitFor } from "@testing-library/react"
+import { TamaguiProvider, Theme } from "tamagui"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import config from "../../../tamagui.config"
+import { renderWithTamagui } from "../../test/renderWithTamagui"
+import { colors as semanticColors, surface } from "../mca/primitives/colors"
 
 /**
  * TER-461 — ChatView VIEW state machine (not the message render).
@@ -35,13 +35,13 @@ const h = vi.hoisted(() => ({
 }))
 
 // --- chat hooks: controlled by test ---------------------------------------
-vi.mock('../../hooks/chat/useChatChannel', () => ({ useChatChannel: () => h.channel.value }))
-vi.mock('../../store/chatStore', () => ({
+vi.mock("../../hooks/chat/useChatChannel", () => ({ useChatChannel: () => h.channel.value }))
+vi.mock("../../store/chatStore", () => ({
   useChatStore: Object.assign((selector: (s: unknown) => unknown) => selector(h.store.value), {
     getState: () => h.store.value,
   }),
 }))
-vi.mock('../../hooks/chat/useChatInput', () => ({
+vi.mock("../../hooks/chat/useChatInput", () => ({
   useChatInput: () => ({
     handleSend: vi.fn(),
     handleRetryMessage: vi.fn(),
@@ -49,16 +49,20 @@ vi.mock('../../hooks/chat/useChatInput', () => ({
     handleArchive: vi.fn(),
   }),
 }))
-vi.mock('../../hooks/chat/useChatPermissions', () => ({ useChatPermissions: () => ({}) }))
-vi.mock('../../hooks/chat/usePermissionGroups', () => ({
-  usePermissionGroups: () => ({ groups: [], groupByAnchorId: new Map(), groupByFirstPendingId: new Map() }),
+vi.mock("../../hooks/chat/useChatPermissions", () => ({ useChatPermissions: () => ({}) }))
+vi.mock("../../hooks/chat/usePermissionGroups", () => ({
+  usePermissionGroups: () => ({
+    groups: [],
+    groupByAnchorId: new Map(),
+    groupByFirstPendingId: new Map(),
+  }),
 }))
-vi.mock('../../hooks/chat/useChatScroll', () => ({
+vi.mock("../../hooks/chat/useChatScroll", () => ({
   useChatScroll: () => ({ listRef: { current: null }, scrollToBottom: vi.fn() }),
 }))
-vi.mock('../../contexts/VoiceSessionContext', () => ({
+vi.mock("../../contexts/VoiceSessionContext", () => ({
   useVoiceSession: () => ({
-    state: 'idle',
+    state: "idle",
     isConnected: false,
     activeAgentId: undefined,
     activeChatChannelId: undefined,
@@ -72,7 +76,7 @@ vi.mock('../../contexts/VoiceSessionContext', () => ({
     toggleMute: vi.fn(),
   }),
 }))
-vi.mock('../../store/featureFlagsStore', () => {
+vi.mock("../../store/featureFlagsStore", () => {
   // Zustand store shape: callable with a selector, plus .getState(). The old
   // object-only mock broke useFeatureFlag's useFeatureFlagsStore(selector)
   // call — pre-existing since the scope refactor (useScopeToggle → muw.enabled)
@@ -85,89 +89,97 @@ vi.mock('../../store/featureFlagsStore', () => {
     getResolvedFlag: () => false, // voice.enabled = false
   }
 })
-vi.mock('../../services/terosClientSingleton', () => ({
-  getTerosClient: () => ({ on: vi.fn(), off: vi.fn(), channel: { stopMessage: vi.fn(), transcribeAudio: vi.fn() } }),
+vi.mock("../../services/terosClientSingleton", () => ({
+  getTerosClient: () => ({
+    on: vi.fn(),
+    off: vi.fn(),
+    channel: { stopMessage: vi.fn(), transcribeAudio: vi.fn() },
+  }),
 }))
 
 // --- i18n determinista -----------------------------------------------------
-vi.mock('react-i18next', () => ({
+vi.mock("react-i18next", () => ({
   // LetterEmptyState (La Carta) reads i18n.language — the mock must provide it.
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en-US" } }),
   // F3b: the voice thread components (VoiceThreadSection → getDateLocale)
   // pull src/i18n/index.ts into this test's module graph, and that module
   // calls i18n.use(initReactI18next) at import time — the mock must provide it.
-  initReactI18next: { type: '3rdParty', init: () => {} },
+  initReactI18next: { type: "3rdParty", init: () => {} },
 }))
-vi.mock('react-native-safe-area-context', () => ({
+vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }))
 // F3c: the error banner's auth action pulls expo-router (useRouter) into this
 // test's module graph — the real package drags the native app in and breaks
 // collection (Unexpected token '<'). Mock the router surface ChatView uses.
-vi.mock('expo-router', () => ({
+vi.mock("expo-router", () => ({
   useRouter: () => ({ replace: () => {}, push: () => {}, back: () => {} }),
   useLocalSearchParams: () => ({}),
 }))
 
 // --- heavy components: no-ops (with testid where needed) ------------------
-vi.mock('../TerosLoading', async () => {
-  const React = await import('react')
+vi.mock("../TerosLoading", async () => {
+  const React = await import("react")
   // The mock exposes the resolved COLOR (bug 2026-10-06: the thinking dot drew
-  // fixed indigoDark #1C0252 — black-on-black in dark) so tests can pin it
+  // fixed indigoDark #BB1B36 — black-on-black in dark) so tests can pin it
   // per theme. The color is captured into `h.loadingColors` on every render.
   return {
     TerosLoading: ({ color }: { color?: string }) => {
       h.loadingColors.value.push(color)
-      return React.createElement('div', { 'data-testid': 'teros-loading' })
+      return React.createElement("div", { "data-testid": "teros-loading" })
     },
   }
 })
-vi.mock('../InputComposer', async () => {
-  const React = await import('react')
+vi.mock("../InputComposer", async () => {
+  const React = await import("react")
   // v1.4.4: capture the suggestedPrompts prop so the chips' visibility gate
   // (suggestedPromptsSuppressed) is assertable — the no-op mock hid it.
   return {
     InputComposer: (props: { suggestedPrompts?: string[] }) => {
       h.composerPrompts.value = props.suggestedPrompts ?? null
-      return React.createElement('div', { 'data-testid': 'input-composer' })
+      return React.createElement("div", { "data-testid": "input-composer" })
     },
   }
 })
-vi.mock('../MessageItem', () => ({ MessageItem: () => null }))
-vi.mock('./ChatHeader', () => ({ ChatHeader: () => null }))
-vi.mock('../Avatar', () => ({ Avatar: () => null }))
-vi.mock('../voice/VoiceControlsBar', () => ({ VoiceControlsBar: () => null }))
-vi.mock('../mca', () => ({ PermissionContext: { Provider: ({ children }: { children: unknown }) => children } }))
-vi.mock('../mca/primitives/GroupedPermissionPanel', () => ({
+vi.mock("../MessageItem", () => ({ MessageItem: () => null }))
+vi.mock("./ChatHeader", () => ({ ChatHeader: () => null }))
+vi.mock("../Avatar", () => ({ Avatar: () => null }))
+vi.mock("../voice/VoiceControlsBar", () => ({ VoiceControlsBar: () => null }))
+vi.mock("../mca", () => ({
+  PermissionContext: { Provider: ({ children }: { children: unknown }) => children },
+}))
+vi.mock("../mca/primitives/GroupedPermissionPanel", () => ({
   PermissionGroupHeader: () => null,
   PermissionGroupFooter: () => null,
 }))
 // La Carta (d07e9c91e) — heavy live-letter component rendered in the empty
 // state; not the subject of this view-state machine, so no-op it with a
 // testid so the empty-state branch stays assertable.
-vi.mock('./LetterEmptyState', async () => {
-  const React = await import('react')
-  return { LetterEmptyState: () => React.createElement('div', { 'data-testid': 'letter-empty-state' }) }
+vi.mock("./LetterEmptyState", async () => {
+  const React = await import("react")
+  return {
+    LetterEmptyState: () => React.createElement("div", { "data-testid": "letter-empty-state" }),
+  }
 })
 
-import { ChatView } from './ChatView'
+import { ChatView } from "./ChatView"
 
-const CH = 'ch_test'
+const CH = "ch_test"
 
 /** Base state "all healthy": channel loaded, ready, no voice. Tests override it. */
 function setChannel(overrides: Record<string, unknown> = {}) {
   h.channel.value = {
-    user: { userId: 'u1' },
-    conversation: { title: 'T', participants: [] },
+    user: { userId: "u1" },
+    conversation: { title: "T", participants: [] },
     connected: true,
     isLoading: false,
     notFound: false,
-    agentName: 'A',
+    agentName: "A",
     agentAvatarUrl: null,
     agentRole: null,
-    modelString: '',
-    modelName: '',
-    providerName: '',
+    modelString: "",
+    modelName: "",
+    providerName: "",
     workspaceInfo: null,
     tokenBudget: null,
     isChatReady: true,
@@ -188,7 +200,7 @@ function setChannel(overrides: Record<string, unknown> = {}) {
 function setMessages(ids: string[]) {
   h.store.value = {
     channelMessages: { [CH]: ids },
-    messages: Object.fromEntries(ids.map((id) => [id, { status: 'sent' }])),
+    messages: Object.fromEntries(ids.map((id) => [id, { status: "sent" }])),
     channels: {},
   }
 }
@@ -200,44 +212,44 @@ beforeEach(() => {
   h.composerPrompts.value = null
 })
 
-describe('ChatView — máquina de estados de vista', () => {
-  it('notFound: muestra el aviso de canal no encontrado y NO el composer', () => {
+describe("ChatView — máquina de estados de vista", () => {
+  it("notFound: muestra el aviso de canal no encontrado y NO el composer", () => {
     setChannel({ notFound: true })
     const { getByText, queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(getByText('conversation.notFound')).toBeTruthy()
-    expect(queryByTestId('input-composer')).toBeNull()
+    expect(getByText("conversation.notFound")).toBeTruthy()
+    expect(queryByTestId("input-composer")).toBeNull()
   })
 
-  it('notFound tiene prioridad sobre loading (aunque isLoading sea true)', () => {
+  it("notFound tiene prioridad sobre loading (aunque isLoading sea true)", () => {
     setChannel({ notFound: true, isLoading: true })
     const { getByText, queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(getByText('conversation.notFound')).toBeTruthy()
+    expect(getByText("conversation.notFound")).toBeTruthy()
     // if loading won, there would be no notFound text and only the spinner
   })
 
-  it('loading por isLoading=true: spinner, sin composer ni notFound', () => {
+  it("loading por isLoading=true: spinner, sin composer ni notFound", () => {
     setChannel({ isLoading: true })
     const { queryByTestId, queryByText } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('teros-loading')).toBeTruthy()
-    expect(queryByTestId('input-composer')).toBeNull()
-    expect(queryByText('conversation.notFound')).toBeNull()
+    expect(queryByTestId("teros-loading")).toBeTruthy()
+    expect(queryByTestId("input-composer")).toBeNull()
+    expect(queryByText("conversation.notFound")).toBeNull()
   })
 
-  it('loading por conversation ausente (isLoading=false): spinner', () => {
+  it("loading por conversation ausente (isLoading=false): spinner", () => {
     setChannel({ isLoading: false, conversation: null })
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('teros-loading')).toBeTruthy()
-    expect(queryByTestId('input-composer')).toBeNull()
+    expect(queryByTestId("teros-loading")).toBeTruthy()
+    expect(queryByTestId("input-composer")).toBeNull()
   })
 
-  it('loading por user ausente (isLoading=false, conversation presente): spinner', () => {
+  it("loading por user ausente (isLoading=false, conversation presente): spinner", () => {
     setChannel({ isLoading: false, user: null })
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('teros-loading')).toBeTruthy()
-    expect(queryByTestId('input-composer')).toBeNull()
+    expect(queryByTestId("teros-loading")).toBeTruthy()
+    expect(queryByTestId("input-composer")).toBeNull()
   })
 
-  it('empty: canal listo y sin mensajes → La Carta (LetterEmptyState) + composer (sin spinner)', async () => {
+  it("empty: canal listo y sin mensajes → La Carta (LetterEmptyState) + composer (sin spinner)", async () => {
     setChannel({ isChatReady: true })
     setMessages([])
     const { getByTestId, queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
@@ -246,100 +258,100 @@ describe('ChatView — máquina de estados de vista', () => {
     // component is mounted before asserting its testid.
     // Since La Carta (d07e9c91e) the empty state renders LetterEmptyState
     // instead of the old startConversation button.
-    await waitFor(() => expect(getByTestId('letter-empty-state')).toBeTruthy())
-    expect(queryByTestId('input-composer')).toBeTruthy() // already in the main view
-    expect(queryByTestId('teros-loading')).toBeNull() // isChatReady=true → no overlay
+    await waitFor(() => expect(getByTestId("letter-empty-state")).toBeTruthy())
+    expect(queryByTestId("input-composer")).toBeTruthy() // already in the main view
+    expect(queryByTestId("teros-loading")).toBeNull() // isChatReady=true → no overlay
   })
 
-  it('no-empty: canal listo con mensajes → sin La Carta (renderiza la lista)', () => {
+  it("no-empty: canal listo con mensajes → sin La Carta (renderiza la lista)", () => {
     setChannel({ isChatReady: true })
-    setMessages(['m1'])
+    setMessages(["m1"])
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('letter-empty-state')).toBeNull()
-    expect(queryByTestId('input-composer')).toBeTruthy()
+    expect(queryByTestId("letter-empty-state")).toBeNull()
+    expect(queryByTestId("input-composer")).toBeTruthy()
   })
 
-  it('empty requiere isChatReady: no-listo y sin mensajes → NO La Carta, sí overlay', () => {
+  it("empty requiere isChatReady: no-listo y sin mensajes → NO La Carta, sí overlay", () => {
     setChannel({ isChatReady: false })
     setMessages([])
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('letter-empty-state')).toBeNull() // the isChatReady guard avoids the empty
-    expect(queryByTestId('teros-loading')).toBeTruthy() // overlay !isChatReady
-    expect(queryByTestId('input-composer')).toBeTruthy() // already in the main view
+    expect(queryByTestId("letter-empty-state")).toBeNull() // the isChatReady guard avoids the empty
+    expect(queryByTestId("teros-loading")).toBeTruthy() // overlay !isChatReady
+    expect(queryByTestId("input-composer")).toBeTruthy() // already in the main view
   })
 })
 
-describe('ChatView — spinner colors resolve the ACTIVE theme (bug 2026-10-06)', () => {
-  it('thinking indicator is the TerosThinking dot, never the mark (DS v0.3.0)', () => {
+describe("ChatView — spinner colors resolve the ACTIVE theme (bug 2026-10-06)", () => {
+  it("thinking indicator is the TerosThinking dot, never the mark (DS v0.3.0)", () => {
     // isTyping=true + agentPhase idle → showTypingIndicator → the inline
     // thinking row renders the brand-sequence dot, not TerosLoading.
     setChannel({ isChatReady: true })
-    setMessages(['m1'])
+    setMessages(["m1"])
     h.store.value = {
       ...h.store.value,
-      channels: { [CH]: { isTyping: true, agentPhase: 'idle' } },
+      channels: { [CH]: { isTyping: true, agentPhase: "idle" } },
     }
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('teros-thinking')).toBeTruthy()
-    expect(queryByTestId('teros-loading')).toBeNull()
+    expect(queryByTestId("teros-thinking")).toBeTruthy()
+    expect(queryByTestId("teros-loading")).toBeNull()
   })
 
-  it('loading state spinner rides the dark accent too (not indigoDark)', () => {
+  it("loading state spinner rides the dark accent too (not indigoDark)", () => {
     setChannel({ isLoading: true })
     const { queryByTestId } = renderWithTamagui(<ChatView channelId={CH} />)
-    expect(queryByTestId('teros-loading')).toBeTruthy()
+    expect(queryByTestId("teros-loading")).toBeTruthy()
     expect(h.loadingColors.value).toContain(surface.dark.accent)
     expect(h.loadingColors.value).not.toContain(semanticColors.indigoDark)
   })
 })
 
-describe('ChatView — suggested-prompt chips visibility gate (v1.4.4)', () => {
+describe("ChatView — suggested-prompt chips visibility gate (v1.4.4)", () => {
   /** Channel with a persisted suggestion set + ≥1 message, so chips would show. */
   function setChipsChannel(overrides: Record<string, unknown> = {}) {
     setChannel({ isChatReady: true })
-    setMessages(['m1'])
+    setMessages(["m1"])
     h.store.value = {
       ...h.store.value,
       channels: {
         [CH]: {
           isTyping: false,
-          suggestedPrompts: ['Revisa el resultado', 'Añade más detalle', 'Haz un resumen'],
+          suggestedPrompts: ["Revisa el resultado", "Añade más detalle", "Haz un resumen"],
           ...overrides,
         },
       },
     }
   }
 
-  it('no turn in course → the persisted set passes through to the composer', () => {
+  it("no turn in course → the persisted set passes through to the composer", () => {
     setChipsChannel()
     renderWithTamagui(<ChatView channelId={CH} />)
     expect(h.composerPrompts.value).toEqual([
-      'Revisa el resultado',
-      'Añade más detalle',
-      'Haz un resumen',
+      "Revisa el resultado",
+      "Añade más detalle",
+      "Haz un resumen",
     ])
   })
 
-  it('suggestedPromptsSuppressed=true → the composer receives an EMPTY array (chips hidden)', () => {
+  it("suggestedPromptsSuppressed=true → the composer receives an EMPTY array (chips hidden)", () => {
     // The flag useChatInput sets the instant the user sends (incl. queued).
     setChipsChannel({ suggestedPromptsSuppressed: true })
     renderWithTamagui(<ChatView channelId={CH} />)
     expect(h.composerPrompts.value).toEqual([])
   })
 
-  it('suppressed=true but NO persisted set → empty array (never resurrects anything)', () => {
+  it("suppressed=true but NO persisted set → empty array (never resurrects anything)", () => {
     setChipsChannel({ suggestedPrompts: null, suggestedPromptsSuppressed: true })
     renderWithTamagui(<ChatView channelId={CH} />)
     expect(h.composerPrompts.value).toEqual([])
   })
 
-  it('fresh set after the turn (channel_status cleared the flag) → new chips show', () => {
+  it("fresh set after the turn (channel_status cleared the flag) → new chips show", () => {
     // Post-turn state: flag cleared + new persisted set from the broadcast.
     setChipsChannel({
-      suggestedPrompts: ['Nuevo prompt A', 'Nuevo prompt B'],
+      suggestedPrompts: ["Nuevo prompt A", "Nuevo prompt B"],
       suggestedPromptsSuppressed: false,
     })
     renderWithTamagui(<ChatView channelId={CH} />)
-    expect(h.composerPrompts.value).toEqual(['Nuevo prompt A', 'Nuevo prompt B'])
+    expect(h.composerPrompts.value).toEqual(["Nuevo prompt A", "Nuevo prompt B"])
   })
 })

@@ -1,6 +1,6 @@
 /**
  * SocialSignIn — the provider buttons of the sign-in and sign-up screens, and
- * the "or with your email" divider under them. It draws a button only for the
+ * the "o con tu email" divider under them. It draws a button only for the
  * providers the backend offers (spec SIGNM):
  *
  *   one provider     one full-width button, "Continue with <provider>"
@@ -91,7 +91,7 @@ export function SocialSignIn({
           </View>
         ) : null}
       </View>
-      <AuthDivider label={t("auth.orWithEmail", { defaultValue: "or with your email" })} />
+      <AuthDivider label={t("auth.orWithEmail", { defaultValue: "o con tu email" })} />
     </>
   )
 }

@@ -10,9 +10,10 @@
  */
 
 import { ListTree } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import type { SessionTraceWindowProps } from "./SessionTraceWindowContent"
+
 const SessionTraceWindowContent = lazyWithRetry(() =>
   import("./SessionTraceWindowContent").then((m) => ({ default: m.SessionTraceWindowContent })),
 )
@@ -24,7 +25,7 @@ export const sessionTraceWindowDefinition: WindowTypeDefinition<SessionTraceWind
   displayName: "Session Trace",
   icon: ListTree,
   phIcon: "tree-structure",
-  color: "#6F27FF",
+  color: "#D42129",
   // Drill-only: reached from Agent Activity / the Monitoring hub's Recent Traces,
   // never opened context-free from the launcher (the paste-an-id empty state was
   // a dead entry point). The in-window id input stays for power users.

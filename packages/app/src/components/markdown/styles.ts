@@ -24,8 +24,8 @@
  *   external as document but external images allowed — changelog
  */
 import { Platform } from "react-native"
-import { useColors } from "../mca/primitives/useColors"
 import { FONT_MONO, FONT_SANS, FONT_SERIF, FONT_SERIF_TEXT } from "../mca/primitives/fonts"
+import type { useColors } from "../mca/primitives/useColors"
 
 export type MarkdownVariant = "prose" | "plain" | "bubble" | "compact" | "document" | "external"
 
@@ -41,16 +41,50 @@ export interface VariantSpec {
 }
 
 const SPECS: Record<MarkdownVariant, VariantSpec> = {
-  prose: { bodyFont: FONT_SERIF_TEXT, bodySize: 17, bodyLine: 25, blockGap: 14, h1: 28, h2: 24, h3: 22 },
+  prose: {
+    bodyFont: FONT_SERIF_TEXT,
+    bodySize: 17,
+    bodyLine: 25,
+    blockGap: 14,
+    h1: 28,
+    h2: 24,
+    h3: 22,
+  },
   plain: { bodyFont: FONT_SANS, bodySize: 15, bodyLine: 24, blockGap: 8, h1: 22, h2: 19, h3: 17 },
   bubble: { bodyFont: FONT_SANS, bodySize: 16, bodyLine: 23, blockGap: 8, h1: 22, h2: 19, h3: 17 },
-  compact: { bodyFont: FONT_SANS, bodySize: 13, bodyLine: 19.5, blockGap: 6, h1: 18, h2: 16, h3: 14 },
+  compact: {
+    bodyFont: FONT_SANS,
+    bodySize: 13,
+    bodyLine: 19.5,
+    blockGap: 6,
+    h1: 18,
+    h2: 16,
+    h3: 14,
+  },
   // document/external: Saans body + Prody headings — the pre-unification
   // behavior of the viewer ("Prody headings, Saans body"), the To Do outputs
   // (F.sans body) and the changelog. Ivory serif is the chat agent's voice
   // ONLY (prose) — Pablo 2026-10-31: "la fuente no es la que toca".
-  document: { bodyFont: FONT_SANS, bodySize: 15, bodyLine: 25, blockGap: 12, h1: 26, h2: 20, h3: 17, h2Rule: true },
-  external: { bodyFont: FONT_SANS, bodySize: 14, bodyLine: 23, blockGap: 10, h1: 22, h2: 19, h3: 17, h2Rule: true },
+  document: {
+    bodyFont: FONT_SANS,
+    bodySize: 15,
+    bodyLine: 25,
+    blockGap: 12,
+    h1: 26,
+    h2: 20,
+    h3: 17,
+    h2Rule: true,
+  },
+  external: {
+    bodyFont: FONT_SANS,
+    bodySize: 14,
+    bodyLine: 23,
+    blockGap: 10,
+    h1: 22,
+    h2: 19,
+    h3: 17,
+    h2Rule: true,
+  },
 }
 
 export function variantSpec(variant: MarkdownVariant): VariantSpec {
@@ -87,7 +121,9 @@ export function buildTagsStyles(
     // accent, upright — `.prose strong/em`.
     strong: { fontWeight: "400" as const, color: prose ? c.accent : (color ?? c.text) },
     b: { fontWeight: "400" as const, color: prose ? c.accent : (color ?? c.text) },
-    em: prose ? { fontStyle: "normal" as const, color: c.accent } : { fontStyle: "italic" as const },
+    em: prose
+      ? { fontStyle: "normal" as const, color: c.accent }
+      : { fontStyle: "italic" as const },
     // The To Do kit's tile underlay — drawn by the web CSS layer below on web;
     // on native the wash background approximates it.
     code: {
@@ -117,7 +153,9 @@ export function buildTagsStyles(
     li: {
       marginTop: 0,
       marginBottom: r(prose ? 8 : 4),
-      ...(prose ? { fontFamily: FONT_SANS, fontSize: 16, lineHeight: 24, color: c.text2, letterSpacing: 0 } : {}),
+      ...(prose
+        ? { fontFamily: FONT_SANS, fontSize: 16, lineHeight: 24, color: c.text2, letterSpacing: 0 }
+        : {}),
     },
     a: { color: c.accent, textDecorationLine: "none" as const },
     blockquote: prose
@@ -143,25 +181,25 @@ export function buildTagsStyles(
           color: c.text2,
         }
       : document
-      ? {
-          borderLeftWidth: 3,
-          borderLeftColor: c.accent,
-          backgroundColor: c.wash,
-          borderRadius: 12,
-          marginVertical: r(s.blockGap),
-          marginLeft: 0,
-          paddingLeft: r(14),
-          paddingRight: r(12),
-          paddingVertical: r(8),
-          color: c.text2,
-        }
-      : {
-          borderLeftWidth: 3,
-          borderLeftColor: c.borderStrong,
-          marginVertical: r(8),
-          paddingLeft: r(12),
-          color: c.text2,
-        },
+        ? {
+            borderLeftWidth: 3,
+            borderLeftColor: c.accent,
+            backgroundColor: c.wash,
+            borderRadius: 12,
+            marginVertical: r(s.blockGap),
+            marginLeft: 0,
+            paddingLeft: r(14),
+            paddingRight: r(12),
+            paddingVertical: r(8),
+            color: c.text2,
+          }
+        : {
+            borderLeftWidth: 3,
+            borderLeftColor: c.borderStrong,
+            marginVertical: r(8),
+            paddingLeft: r(12),
+            color: c.text2,
+          },
     h1: {
       marginTop: r(s.blockGap + 12),
       marginBottom: r(s.blockGap),
@@ -181,7 +219,9 @@ export function buildTagsStyles(
       fontSize: r(s.h2),
       lineHeight: r(s.h2 + 5),
       letterSpacing: 0,
-      ...(s.h2Rule ? { borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: r(4) } : {}),
+      ...(s.h2Rule
+        ? { borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: r(4) }
+        : {}),
     },
     h3: {
       marginTop: r(s.blockGap + 10),
@@ -273,7 +313,7 @@ export function buildTagsStyles(
  * theme by Markdown.tsx (id-keyed <style>, updated in place).
  */
 export function buildWebCss(c: ReturnType<typeof useColors>, isDark: boolean): string {
-  const boldTile = isDark ? "rgba(156,107,255,0.14)" : "rgba(111,39,255,0.12)"
+  const boldTile = isDark ? "rgba(217,151,38,0.14)" : "rgba(212,33,41,0.12)"
   return `
   .teros-md strong, .teros-md b {
     font-weight: 400;
@@ -303,7 +343,9 @@ export function buildWebCss(c: ReturnType<typeof useColors>, isDark: boolean): s
  * processor does not support them and logs a warning for every render, so they
  * are left out here. RenderHtml ignored them anyway: nothing changes on screen.
  */
-export function renderHtmlTagsStyles(tags: Record<string, Record<string, unknown>>): Record<string, Record<string, unknown>> {
+export function renderHtmlTagsStyles(
+  tags: Record<string, Record<string, unknown>>,
+): Record<string, Record<string, unknown>> {
   const out: Record<string, Record<string, unknown>> = {}
   for (const [tag, style] of Object.entries(tags)) {
     const { cursor: _cursor, boxShadow: _boxShadow, ...rest } = style
@@ -329,17 +371,29 @@ function cssDecls(style: Record<string, any>): string {
     if (v == null) continue
     switch (k) {
       case "paddingHorizontal":
-        put("padding-left", px(k, v)); put("padding-right", px(k, v)); break
+        put("padding-left", px(k, v))
+        put("padding-right", px(k, v))
+        break
       case "paddingVertical":
-        put("padding-top", px(k, v)); put("padding-bottom", px(k, v)); break
+        put("padding-top", px(k, v))
+        put("padding-bottom", px(k, v))
+        break
       case "marginHorizontal":
-        put("margin-left", px(k, v)); put("margin-right", px(k, v)); break
+        put("margin-left", px(k, v))
+        put("margin-right", px(k, v))
+        break
       case "marginVertical":
-        put("margin-top", px(k, v)); put("margin-bottom", px(k, v)); break
+        put("margin-top", px(k, v))
+        put("margin-bottom", px(k, v))
+        break
       case "textDecorationLine":
-        put("text-decoration", v); break
-      case "userSelect": case "cursor": case "boxShadow":
-        put(KEBAB(k), v); break
+        put("text-decoration", v)
+        break
+      case "userSelect":
+      case "cursor":
+      case "boxShadow":
+        put(KEBAB(k), v)
+        break
       default:
         if (/^border.*Width$/.test(k)) hasBorder = true
         put(KEBAB(k), px(k, v))
@@ -360,19 +414,26 @@ export function buildWebTypography(
   const tags = buildTagsStyles(c, variant, scale, color)
   const rules: string[] = []
   for (const [tag, style] of Object.entries<Record<string, any>>(tags)) {
-    const sel = tag === "body" ? `.${cls}` : tag.startsWith("md-") ? `.${cls} .${tag}` : `.${cls} ${tag}`
+    const sel =
+      tag === "body" ? `.${cls}` : tag.startsWith("md-") ? `.${cls} .${tag}` : `.${cls} ${tag}`
     rules.push(`${sel}{${cssDecls(style)}}`)
   }
   // Tag defaults the spec does not state (first/last child flush, box model).
   rules.push(`.${cls}{box-sizing:border-box;width:100%}`)
-  rules.push(`.${cls} > div > :first-child{margin-top:0}.${cls} > div > :last-child{margin-bottom:0}`)
-  rules.push(`.${cls} table{display:table;width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}`)
+  rules.push(
+    `.${cls} > div > :first-child{margin-top:0}.${cls} > div > :last-child{margin-bottom:0}`,
+  )
+  rules.push(
+    `.${cls} table{display:table;width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}`,
+  )
   rules.push(`.${cls} th,.${cls} td{text-align:left;vertical-align:top}`)
   // GFM column alignment (:---: / ---:) arrives as the align attribute.
   rules.push(`.${cls} th[align=center],.${cls} td[align=center]{text-align:center}`)
   rules.push(`.${cls} th[align=right],.${cls} td[align=right]{text-align:right}`)
   rules.push(`.${cls} img{max-width:100%;height:auto;display:block}`)
   rules.push(`.${cls} hr{border:0}`)
-  rules.push(`.${cls} pre code,.${cls} [data-fx="cloud"] code,.${cls} [data-fx="cloud"] span{background:none;padding:0;border-radius:0;font-size:inherit}`)
+  rules.push(
+    `.${cls} pre code,.${cls} [data-fx="cloud"] code,.${cls} [data-fx="cloud"] span{background:none;padding:0;border-radius:0;font-size:inherit}`,
+  )
   return rules.join("\n")
 }

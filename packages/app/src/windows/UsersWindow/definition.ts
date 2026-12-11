@@ -6,8 +6,9 @@
 
 import { Users } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const UsersWindowContent = lazyWithRetry(() =>
   import("./UsersWindowContent").then((m) => ({ default: m.UsersWindowContent })),
 )
@@ -20,7 +21,7 @@ export const usersWindowDefinition: WindowTypeDefinition<UsersWindowProps> = {
   displayName: "Users",
   icon: Users,
   phIcon: "users-three",
-  color: "#6F27FF",
+  color: "#D42129",
   component: UsersWindowContent,
 
   defaultSize: { width: 900, height: 700 },

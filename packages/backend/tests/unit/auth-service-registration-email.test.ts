@@ -57,8 +57,10 @@ const newUser = {
  * we then replace the private services so register() runs end to end without
  * Mongo.
  */
-function makeAuthService(user: unknown = newUser) {
-  const auth = new AuthService({ collection: () => ({}) } as never)
+function makeAuthService(user: unknown = newUser, registrationEnabled = true) {
+  // Exercise the legacy registration internals explicitly; production leaves
+  // registration disabled and rejects it before any of these collaborators run.
+  const auth = new AuthService({ collection: () => ({}) } as never, registrationEnabled)
   const stubs = {
     userService: {
       emailExists: mock(() => Promise.resolve(false)),
@@ -165,6 +167,20 @@ describe("AuthService.sendRegistrationEmail", () => {
 })
 
 describe("registration call sites", () => {
+  it("rejects password registration when public registration is disabled", async () => {
+    const auth = makeAuthService(newUser, false)
+
+    const result = await auth.register({
+      email: "new@example.com",
+      password: "pw",
+      displayName: "Dana",
+    })
+
+    expect(result.success).toBe(false)
+    expect(result.errorCode).toBe("registration_disabled")
+    expect(sendEmailVerification).not.toHaveBeenCalled()
+  })
+
   it("register() waits for the email code and sends no welcome yet", async () => {
     const auth = makeAuthService()
 
@@ -226,21 +242,37 @@ describe("register() and half-finished signups (MOD-5)", () => {
     const orphan = { ...newUser, emailVerified: false }
     const auth = makeAuthService(orphan)
     Object.assign((auth as any).userService, { getByEmail: mock(() => Promise.resolve(orphan)) })
-    Object.assign((auth as any).identityService, { hasAnyIdentity: mock(() => Promise.resolve(false)) })
+    Object.assign((auth as any).identityService, {
+      hasAnyIdentity: mock(() => Promise.resolve(false)),
+    })
 
-    const result = await auth.register({ email: "new@example.com", password: "pw", displayName: "Dana" })
+    const result = await auth.register({
+      email: "new@example.com",
+      password: "pw",
+      displayName: "Dana",
+    })
 
     expect(result.errorCode).toBe("email_verification_required")
     expect((auth as any).userService.createUser).not.toHaveBeenCalled()
-    expect((auth as any).identityService.createPasswordIdentity.mock.calls[0][0]).toMatchObject({ userId: "usr_1" })
+    expect((auth as any).identityService.createPasswordIdentity.mock.calls[0][0]).toMatchObject({
+      userId: "usr_1",
+    })
   })
 
   it("still refuses an email whose user has an identity", async () => {
     const auth = makeAuthService()
-    Object.assign((auth as any).userService, { getByEmail: mock(() => Promise.resolve({ ...newUser, emailVerified: false })) })
-    Object.assign((auth as any).identityService, { hasAnyIdentity: mock(() => Promise.resolve(true)) })
+    Object.assign((auth as any).userService, {
+      getByEmail: mock(() => Promise.resolve({ ...newUser, emailVerified: false })),
+    })
+    Object.assign((auth as any).identityService, {
+      hasAnyIdentity: mock(() => Promise.resolve(true)),
+    })
 
-    const result = await auth.register({ email: "new@example.com", password: "pw", displayName: "Dana" })
+    const result = await auth.register({
+      email: "new@example.com",
+      password: "pw",
+      displayName: "Dana",
+    })
 
     expect(result.errorCode).toBe("email_exists")
     expect((auth as any).identityService.createPasswordIdentity).not.toHaveBeenCalled()

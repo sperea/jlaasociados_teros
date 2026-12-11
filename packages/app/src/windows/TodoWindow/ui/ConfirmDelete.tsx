@@ -36,18 +36,42 @@ export function ConfirmDelete({
   }, [onCancel])
   return (
     <View
-      style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 80, alignItems: "center", justifyContent: "center", padding: 16 }}
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        zIndex: 80,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
     >
       <Pressable
         accessibilityLabel={t("todo.cancel")}
         onPress={onCancel}
-        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: td.dark ? "rgba(32,28,39,0.60)" : "rgba(32,28,39,0.40)" }}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          backgroundColor: td.dark ? "rgba(20,20,20,0.60)" : "rgba(20,20,20,0.40)",
+        }}
       />
       <View
         accessibilityRole="alert"
         {...tdx("pop")}
         style={[
-          { width: 340, maxWidth: "100%", backgroundColor: td.card, borderRadius: 16, padding: 18, gap: 10 },
+          {
+            width: 340,
+            maxWidth: "100%",
+            backgroundColor: td.card,
+            borderRadius: 16,
+            padding: 18,
+            gap: 10,
+          },
           web({ boxShadow: `${td.elevRaised}, 0 0 0 1px ${td.borderStrong}` }) as ViewStyle,
         ]}
       >
@@ -55,7 +79,9 @@ export function ConfirmDelete({
           {t("todo.delete.title", { title })}
         </Tx>
         <Tx s={12.5} lh={18} c={td.text2}>
-          {childCount > 0 ? t("todo.delete.withChildren", { count: childCount }) : t("todo.delete.noChildren")}
+          {childCount > 0
+            ? t("todo.delete.withChildren", { count: childCount })
+            : t("todo.delete.noChildren")}
         </Tx>
         <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 6, marginTop: 4 }}>
           <Btn size="sm" variant="ghost" onPress={onCancel}>

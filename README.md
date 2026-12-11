@@ -169,6 +169,11 @@ git clone https://github.com/teros-hq/teros.git
 cd teros
 cp .env.example .env
 
+# Public registration is disabled. Before the first start, edit .env and set
+# TEROS_ADMIN_PASSWORD (and optionally TEROS_ADMIN_EMAIL / TEROS_ADMIN_NAME).
+# The backend creates that administrator on boot; changing the variable later
+# does not reset an existing password. Admins create other accounts in Users.
+
 # Seed the encryption master key — REQUIRED. The backend refuses to boot without it.
 # This writes a random 64-hex masterKey to .secrets/system/encryption.json.
 # (See .secrets/README.md for the other, optional system secrets.)

@@ -22,7 +22,7 @@ export const terminalWindowDefinition: WindowTypeDefinition<TerminalWindowProps>
   displayName: "Terminal",
   icon: Terminal,
   phIcon: "terminal",
-  color: "#9C6BFF",
+  color: "#D99726",
   isLauncher: true,
   noPreview: true,
 

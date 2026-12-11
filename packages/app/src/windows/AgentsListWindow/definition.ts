@@ -6,12 +6,15 @@
  */
 import { Bot } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const AgentsListWindowContent = lazyWithRetry(() =>
   import("./AgentsListWindowContent").then((m) => ({ default: m.AgentsListWindowContent })),
 )
-const AgentsWidget = lazyWithRetry(() => import("./AgentsWidget").then((m) => ({ default: m.AgentsWidget })))
+const AgentsWidget = lazyWithRetry(() =>
+  import("./AgentsWidget").then((m) => ({ default: m.AgentsWidget })),
+)
 
 export interface AgentsListWindowProps {
   workspaceId?: string
@@ -24,7 +27,7 @@ export const agentsListWindowDefinition: WindowTypeDefinition<AgentsListWindowPr
   displayName: "Agents",
   icon: Bot,
   phIcon: "robot",
-  color: "#6F27FF",
+  color: "#D42129",
   component: AgentsListWindowContent,
   defaultSize: { width: 640, height: 520 },
   minSize: { width: 400, height: 300 },

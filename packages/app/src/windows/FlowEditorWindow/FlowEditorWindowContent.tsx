@@ -18,62 +18,61 @@
  * - Responsive: drawers on mobile, inline sidebars on desktop
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Alert } from "react-native"
 import {
+  addEdge,
+  applyEdgeChanges,
+  applyNodeChanges,
+  Background,
+  BackgroundVariant,
+  type Connection,
+  Controls,
+  type Edge,
+  type EdgeChange,
+  MiniMap,
+  type Node,
+  type NodeChange,
   ReactFlow,
   ReactFlowProvider,
-  Background,
-  Controls,
-  MiniMap,
-  addEdge,
-  applyNodeChanges,
-  applyEdgeChanges,
-  type NodeChange,
-  type EdgeChange,
-  type Connection,
-  type Node,
-  type Edge,
-  BackgroundVariant,
   useReactFlow,
 } from "@xyflow/react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Alert } from "react-native"
 import "@xyflow/react/dist/style.css"
 import { useTranslation } from "react-i18next"
 import { Badge, Btn, EmptyState, IconBtn, Ph, T } from "../../components/ui/ds"
 
 import { useMcaTools } from "../../hooks/useMcaTools"
 import { getTerosClient } from "../../services/terosClientSingleton"
-import { useWorkspaceStore } from "../../store/workspaceStore"
 import { useAuthStore } from "../../store/authStore"
+import { useWorkspaceStore } from "../../store/workspaceStore"
 import type { AgentMapEntry } from "../BoardWindow/board-utils"
+import { extractFlowError, type ParsedFlowError } from "../FlowExecutionWindow/parseFlowError"
 import { useProjects } from "../TodoWindow/data/useProjects"
-
-import { FlowNodeComponent } from "./FlowNodeComponent"
+import { ArtifactEditor, type ArtifactEditorSaveData } from "./ArtifactEditor"
+import { Drawer } from "./Drawer"
+import type { FlowEditorWindowProps } from "./definition"
 import { FlowEdge } from "./FlowEdge"
 import { FlowEditorContext } from "./FlowEditorContext"
+import { FlowNodeComponent } from "./FlowNodeComponent"
+import { type FlowSettingsData, FlowSettingsPanel } from "./FlowSettingsPanel"
 import { NodePalette } from "./NodePalette"
 import { NodePropertiesPanel } from "./NodePropertiesPanel"
-import { Drawer } from "./Drawer"
-import { ArtifactEditor, type ArtifactEditorSaveData } from "./ArtifactEditor"
-import { FlowSettingsPanel, type FlowSettingsData } from "./FlowSettingsPanel"
-import { useResponsive } from "./useResponsive"
 import {
-  NODE_TYPE_META,
-  type FlowNodeData,
-  type FlowRFNode,
-  type FlowRFEdge,
-  type NodeType,
   type Artifact,
-  type Trigger,
   createDefaultGate,
-  generateNodeId,
-  generateEdgeId,
+  type FlowNodeData,
+  type FlowRFEdge,
+  type FlowRFNode,
   flowToReactFlow,
+  generateEdgeId,
+  generateNodeId,
+  NODE_TYPE_META,
+  type NodeType,
   reactFlowToWorkflow,
+  type Trigger,
 } from "./types"
-import type { FlowEditorWindowProps } from "./definition"
 import { useFlowEditorTheme } from "./useFlowEditorTheme"
-import { extractFlowError, type ParsedFlowError } from "../FlowExecutionWindow/parseFlowError"
+import { useResponsive } from "./useResponsive"
 
 // ============================================================================
 // TYPES
@@ -851,9 +850,7 @@ function FlowEditorInner({ appId: propAppId, flowId: propFlowId }: FlowEditorWin
           setTimeout(() => setSaveStatus("idle"), 2000)
         } else {
           const errMsg =
-            typeof result.result === "string"
-              ? result.result
-              : tr("flowEditor.settings.saveFailed")
+            typeof result.result === "string" ? result.result : tr("flowEditor.settings.saveFailed")
           throw new Error(errMsg)
         }
       } catch (err) {
@@ -1296,7 +1293,7 @@ function FlowEditorInner({ appId: propAppId, flowId: propFlowId }: FlowEditorWin
                   }}
                   nodeColor={(node: Node) => {
                     const data = node.data as FlowNodeData
-                    return data.color || (NODE_TYPE_META[data.nodeType]?.borderColor ?? "#968FA7")
+                    return data.color || (NODE_TYPE_META[data.nodeType]?.borderColor ?? "#666666")
                   }}
                   maskColor={t.miniMapMaskColor}
                 />

@@ -12,51 +12,51 @@
  * - useChatInput    → send, retry and rename
  */
 
+import { useRouter } from "expo-router"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native"
-import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { XStack, YStack } from "tamagui"
-import { useColors } from "../mca/primitives/useColors"
 import { useShallow } from "zustand/react/shallow"
-import { Avatar } from "../Avatar"
-import { Btn, IconBtn, Ph, T } from "../ui/ds"
-import { fx } from "../../styles/fx"
-import { ChatPaneContext, type ChatPaneLayout, THREAD_MAX_WIDTH, threadPadH } from "./bubbles"
+import { useChatHeaderExtra } from "../../cloud/ChannelExtras"
 import { useVoiceSession } from "../../contexts/VoiceSessionContext"
-import { useFeatureFlagsStore, getResolvedFlag } from "../../store/featureFlagsStore"
 import { useChatChannel } from "../../hooks/chat/useChatChannel"
-import { useStreamNotices } from "../../hooks/chat/useStreamNotices"
 import { useChatInput } from "../../hooks/chat/useChatInput"
 import { useChatPermissions } from "../../hooks/chat/useChatPermissions"
-import { usePermissionGroups } from "../../hooks/chat/usePermissionGroups"
 import { useChatScroll } from "../../hooks/chat/useChatScroll"
-import { MessageList, type TailState } from "./MessageList"
+import { usePermissionGroups } from "../../hooks/chat/usePermissionGroups"
+import { useScopeToggle } from "../../hooks/chat/useScopeToggle"
+import { useStreamNotices } from "../../hooks/chat/useStreamNotices"
 import { getTerosClient } from "../../services/terosClientSingleton"
 import { useChatStore } from "../../store/chatStore"
+import { getResolvedFlag, useFeatureFlagsStore } from "../../store/featureFlagsStore"
 import { useTilingStore } from "../../store/tilingStore"
 import { useWorkspaceStore } from "../../store/workspaceStore"
-import { InputComposer, type AudioRecording } from "../InputComposer"
+import { fx } from "../../styles/fx"
+import { SetupOrigin } from "../../windows/SetupWindow/askIria/SetupOrigin"
+import { Avatar } from "../Avatar"
+import { type AudioRecording, InputComposer } from "../InputComposer"
 import type { Message } from "../MessageBubble"
 import { MessageItem } from "../MessageItem"
+import { MoveToWorkspaceModal } from "../MoveToWorkspaceModal"
 import { PermissionContext } from "../mca"
 import {
   PermissionGroupFooter,
   PermissionGroupHeader,
 } from "../mca/primitives/GroupedPermissionPanel"
+import { useColors } from "../mca/primitives/useColors"
 import { TerosLoading } from "../TerosLoading"
-import { TerosThinking } from "../ui/ds/TerosThinking"
 import { useToast } from "../Toast"
+import { Btn, IconBtn, Ph, T } from "../ui/ds"
+import { TerosThinking } from "../ui/ds/TerosThinking"
 import { VoiceControlsBar } from "../voice/VoiceControlsBar"
 import { VoiceErrorBanner } from "../voice/VoiceErrorBanner"
+import { ChatPaneContext, type ChatPaneLayout, THREAD_MAX_WIDTH, threadPadH } from "./bubbles"
 import { ChatHeader } from "./ChatHeader"
-import { SetupOrigin } from "../../windows/SetupWindow/askIria/SetupOrigin"
 import { LetterEmptyState } from "./LetterEmptyState"
-import { MoveToWorkspaceModal } from "../MoveToWorkspaceModal"
+import { MessageList, type TailState } from "./MessageList"
 import { PrePublishWarningDialog } from "./PrePublishWarningDialog"
-import { useScopeToggle } from "../../hooks/chat/useScopeToggle"
-import { useChatHeaderExtra } from "../../cloud/ChannelExtras"
 
 // ============================================
 // CONSTANTS
@@ -212,7 +212,8 @@ export function ChatView({
   // arrives (channel_status) or the turn ends (agentPhase idle).
   const suggestedPromptsSuppressed = useChatStore(
     useCallback(
-      (state) => (channelId ? (state.channels[channelId]?.suggestedPromptsSuppressed ?? false) : false),
+      (state) =>
+        channelId ? (state.channels[channelId]?.suggestedPromptsSuppressed ?? false) : false,
       [channelId],
     ),
   )
@@ -308,9 +309,7 @@ export function ChatView({
   const isPersonal = useChatStore(
     useCallback(
       (state) =>
-        channelId
-          ? ((state.channels[channelId] as any)?.scope ?? "personal") === "personal"
-          : true,
+        channelId ? ((state.channels[channelId] as any)?.scope ?? "personal") === "personal" : true,
       [channelId],
     ),
   )
@@ -557,8 +556,13 @@ export function ChatView({
                 {/* DS: thinking is the TerosThinking dot, never the mark. The canvas
                     needs room to drift (DS ratio 18 in 64), so it bleeds past an
                     18px slot without moving the text. */}
-                <View testID="teros-thinking" style={{ width: 18, height: 18, overflow: "visible" }}>
-                  <View style={{ position: "absolute", width: 52, height: 52, left: -17, top: -17 }}>
+                <View
+                  testID="teros-thinking"
+                  style={{ width: 18, height: 18, overflow: "visible" }}
+                >
+                  <View
+                    style={{ position: "absolute", width: 52, height: 52, left: -17, top: -17 }}
+                  >
                     <TerosThinking size={14} />
                   </View>
                 </View>
@@ -960,10 +964,7 @@ export function ChatView({
                 {/* v2 (§2.5.1): with the unified thread, an active voice session
               here means there IS live content — render the thread (the
               voice section rides it), not the empty state. */}
-                {isChatReady &&
-                messageIds.length === 0 &&
-                !isVoiceActive &&
-                !voiceSession.error ? (
+                {isChatReady && messageIds.length === 0 && !isVoiceActive && !voiceSession.error ? (
                   <LetterEmptyState
                     agentName={agentName || t("conversation.agent")}
                     agentAvatarUrl={agentAvatarUrl}
@@ -994,12 +995,7 @@ export function ChatView({
                           {isLoadingMore ? (
                             <TerosLoading size={24} color={c.accent} />
                           ) : (
-                            <Btn
-                              variant="sec"
-                              size="sm"
-                              icon="arrow-up"
-                              onPress={loadMoreMessages}
-                            >
+                            <Btn variant="sec" size="sm" icon="arrow-up" onPress={loadMoreMessages}>
                               {t("conversation.loadEarlierMessages")}
                             </Btn>
                           )}
@@ -1054,7 +1050,7 @@ export function ChatView({
                           borderRadius: 4,
                           // Brand indigo requested by Pablo (18-oct-2026) —
                           // NOT the theme accent (which is the violet ramp).
-                          backgroundColor: "#5E6AD2",
+                          backgroundColor: "#D42129",
                         }}
                       />
                     ) : null}
@@ -1130,8 +1126,7 @@ export function ChatView({
                                         })
                                       : voiceSession.error.code === "bad_request"
                                         ? t("voice.error.badRequest", {
-                                            defaultValue:
-                                              "Invalid request — check your parameters",
+                                            defaultValue: "Invalid request — check your parameters",
                                           })
                                         : t("voice.error.unknown", {
                                             defaultValue: "Connection failed",

@@ -97,6 +97,11 @@ services:
       APP_URL: ${APP_URL:-http://localhost:${TEROS_APP_PORT:-10002}}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       FEEDBACK_NOTIFY_EMAIL: ${FEEDBACK_NOTIFY_EMAIL:-}
+      # Initial administrator for the closed installation. The password is only
+      # used when the account or its password identity is missing.
+      TEROS_ADMIN_EMAIL: ${TEROS_ADMIN_EMAIL:-admin@jlaasociados.local}
+      TEROS_ADMIN_NAME: ${TEROS_ADMIN_NAME:-Administrador}
+      TEROS_ADMIN_PASSWORD: ${TEROS_ADMIN_PASSWORD:-}
       # Sign in as this user with no form. Only honoured while APP_URL is a
       # localhost address: anyone who can open it gets in (ALOGIN-REQ-6).
       TEROS_AUTOLOGIN: ${TEROS_AUTOLOGIN:-}

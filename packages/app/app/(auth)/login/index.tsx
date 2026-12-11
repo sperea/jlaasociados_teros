@@ -1,25 +1,19 @@
 import { useRouter } from "expo-router"
-import React, { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View } from "react-native"
-import { useAuthStore } from "../../../src/store/authStore"
-import { getTerosClient } from "../../../src/services/terosClientSingleton"
+import { CloudLoginHelp } from "../../../src/cloud/AuthExtras"
+import { AuthBrand, AuthHelp, AuthShell, AuthTitle } from "../../../src/components/auth/AuthShell"
+import { SocialSignIn } from "../../../src/components/auth/SocialSignIn"
+import { useDevAutologin } from "../../../src/components/auth/useDevAutologin"
+import { useSignInMethods } from "../../../src/components/auth/useSignInMethods"
+import { useSocialAuth } from "../../../src/components/auth/useSocialAuth"
 import { useColors } from "../../../src/components/mca/primitives/useColors"
 import { Btn, T } from "../../../src/components/ui/ds"
-import {
-  AuthBrand,
-  AuthHelp,
-  AuthShell,
-  AuthSwitch,
-  AuthTitle,
-} from "../../../src/components/auth/AuthShell"
-import { useSocialAuth } from "../../../src/components/auth/useSocialAuth"
-import { SocialSignIn } from "../../../src/components/auth/SocialSignIn"
-import { useSignInMethods } from "../../../src/components/auth/useSignInMethods"
-import { useDevAutologin } from "../../../src/components/auth/useDevAutologin"
-import { wsUrl } from "../../../src/config/runtime"
 import { usePublicEdition } from "../../../src/config/edition"
-import { CloudLoginHelp } from "../../../src/cloud/AuthExtras"
+import { wsUrl } from "../../../src/config/runtime"
+import { getTerosClient } from "../../../src/services/terosClientSingleton"
+import { useAuthStore } from "../../../src/store/authStore"
 
 export default function Login() {
   const [checkingAuth, setCheckingAuth] = useState(true)
@@ -62,9 +56,11 @@ export default function Login() {
     <AuthShell footer testID="login-card">
       <AuthBrand />
       <AuthTitle
-        title={t("auth.signInTitle", { defaultValue: "Sign in to Teros" })}
+        title={t("auth.signInTitle", { defaultValue: "Accede a la IA de JLA Asociados" })}
+        titleSize={22}
+        singleLine
         lead={t("auth.signInLead", {
-          defaultValue: "Your team of agents picks up where you left off.",
+          defaultValue: "Tu equipo de agentes retoma el trabajo donde lo dejaste.",
         })}
       />
 
@@ -93,18 +89,12 @@ export default function Login() {
         {(cloudEdition && CloudLoginHelp({ t })) || (
           <T step="12" tone="text2" testID="login-help-line">
             {t("auth.helpLineSelfHosted", {
-              defaultValue: "Can't get in? Ask the person who runs this Teros to restore your access.",
+              defaultValue:
+                "¿No puedes entrar? Pide a quien gestiona esta plataforma que te devuelva el acceso.",
             })}
           </T>
         )}
       </AuthHelp>
-
-      <AuthSwitch
-        question={t("auth.dontHaveAccount")}
-        action={t("auth.signUp")}
-        onPress={() => router.push("/(auth)/login/signup")}
-        testID="login-signup-link"
-      />
     </AuthShell>
   )
 }

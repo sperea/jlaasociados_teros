@@ -14,12 +14,13 @@
 import type React from "react"
 import { useTranslation } from "react-i18next"
 import { Platform, Pressable, View } from "react-native"
-import { useColors } from "../mca/primitives/useColors"
-import { colors as semanticColors, surface } from "../mca/primitives/colors"
 import { getDateLocale } from "../../i18n"
 import { useAuthStore } from "../../store/authStore"
 import type { Message } from "../../store/chatStore"
+import { fx } from "../../styles/fx"
 import { Avatar } from "../Avatar"
+import { colors as semanticColors, surface } from "../mca/primitives/colors"
+import { useColors } from "../mca/primitives/useColors"
 import { Ph, T } from "../ui/ds"
 import {
   AudioBubble,
@@ -27,11 +28,10 @@ import {
   ImageBubble,
   MarkdownContent,
   SelectableText,
-  VoiceBubble,
   useChatPane,
+  VoiceBubble,
 } from "./bubbles"
 import { QueuedIndicator, QueuedShimmer } from "./queuedDecorations"
-import { fx } from "../../styles/fx"
 
 /** Reading measure for a bubble (px). */
 const BUBBLE_MAX_WIDTH = 560
@@ -255,7 +255,7 @@ export function UserMessageBubble({
   // read as a voice that is neither yours nor this channel's agent.
   const mintFill = isDark ? c.tint.m.bg : semanticColors.mint100
   const failFill = isDark ? c.tint.r.bg : semanticColors.pink200
-  const otherFill = isDark ? "rgba(156,107,255,0.16)" : semanticColors.purple100
+  const otherFill = isDark ? "rgba(217,151,38,0.16)" : semanticColors.purple100
   const bubbleBg = isFailed ? failFill : isFromOther ? otherFill : mintFill
   const glow = bubbleBg
   const textColor = isQueued ? c.text3 : c.text

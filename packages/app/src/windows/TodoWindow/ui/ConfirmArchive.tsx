@@ -37,18 +37,42 @@ export function ConfirmArchive({
   }, [onCancel])
   return (
     <View
-      style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 80, alignItems: "center", justifyContent: "center", padding: 16 }}
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        zIndex: 80,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
     >
       <Pressable
         accessibilityLabel={t("todo.cancel")}
         onPress={onCancel}
-        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: td.dark ? "rgba(32,28,39,0.60)" : "rgba(32,28,39,0.40)" }}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          backgroundColor: td.dark ? "rgba(20,20,20,0.60)" : "rgba(20,20,20,0.40)",
+        }}
       />
       <View
         accessibilityRole="alert"
         {...tdx("pop")}
         style={[
-          { width: 340, maxWidth: "100%", backgroundColor: td.card, borderRadius: 16, padding: 18, gap: 10 },
+          {
+            width: 340,
+            maxWidth: "100%",
+            backgroundColor: td.card,
+            borderRadius: 16,
+            padding: 18,
+            gap: 10,
+          },
           web({ boxShadow: `${td.elevRaised}, 0 0 0 1px ${td.borderStrong}` }) as ViewStyle,
         ]}
       >

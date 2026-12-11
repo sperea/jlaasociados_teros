@@ -19,9 +19,9 @@ import {
   View,
   type ViewStyle,
 } from "react-native"
-import { useColors } from "../../mca/primitives/useColors"
 import { colors as semantic } from "../../mca/primitives/colors"
 import { FONT_MONO, FONT_SANS } from "../../mca/primitives/fonts"
+import { useColors } from "../../mca/primitives/useColors"
 import { Ph } from "./Icon"
 import { T } from "./Text"
 
@@ -130,7 +130,7 @@ export function Field({
             : error
               ? semantic.red
               : focus
-                ? "rgba(111,39,255,0.45)"
+                ? "rgba(212,33,41,0.45)"
                 : c.border,
           backgroundColor: bare ? "transparent" : c.field,
           opacity: editable ? 1 : 0.6,
@@ -143,7 +143,7 @@ export function Field({
                 : error
                   ? "0 0 0 3px rgba(239,68,68,0.12)"
                   : focus
-                    ? "0 0 0 3px rgba(111,39,255,0.07)"
+                    ? "0 0 0 3px rgba(212,33,41,0.07)"
                     : "none",
             } as any)
           : null,

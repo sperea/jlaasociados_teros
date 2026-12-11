@@ -6,43 +6,75 @@
  * context, their state bar and their content. Any edit pins the preview tab.
  * Approved mocks: design-testing/proto-arbol/todo-window; detail header v2.
  */
-import { FullscreenLoader } from "../../../components/ui"
+
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { type LayoutChangeEvent, Platform, Pressable, ScrollView, TextInput, View, type TextStyle, type ViewStyle } from "react-native"
+import {
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from "react-native"
+import { FullscreenLoader } from "../../../components/ui"
 import { Ph } from "../../../components/ui/ds"
 import { TabContext } from "../../../components/workspace/TabContext"
 import { useTilingStore } from "../../../store/tilingStore"
 import { useWindowTabMeta } from "../../../store/windowTabMetaStore"
-import { getSlice, mutate, patchDetail, patchNode, requestFocus, requestTitleEdit, setLastOpened, subscribeApp, useAppSlice, watchNode } from "../data/todoStore"
+import { openTodoMarkdown } from "../../MarkdownViewerWindow/todoSource"
+import { showTerminalSession } from "../../TerminalWindow/terminalSessions"
+import { openConversationFromDetail } from "../autoplay/Conversation"
+import {
+  getSlice,
+  mutate,
+  patchDetail,
+  patchNode,
+  requestFocus,
+  requestTitleEdit,
+  setLastOpened,
+  subscribeApp,
+  useAppSlice,
+  watchNode,
+} from "../data/todoStore"
+import { usePeople } from "../data/usePeople"
 import { stamp } from "../model/days"
 import { toggleInstruction } from "../model/instructions"
 import { ancestors, countStates, descendants, isTask, kidsOf, openTasksBelow } from "../model/tree"
 import type { FormFieldDef, NodeState } from "../model/types"
+import { createWrite, decideMove, gestureWrite, type TaskWrite } from "../scope/taskGestures"
 import { ConfirmArchive } from "../ui/ConfirmArchive"
 import { ConfirmDelete } from "../ui/ConfirmDelete"
 import { ErrorToast } from "../ui/ErrorToast"
-import { Btn, EmptyBlock, Eyebrow, IconBtn, MenuBox, MenuItem, MenuSep, PanelTabs, Tx, useDismiss } from "../ui/kit"
+import {
+  Btn,
+  EmptyBlock,
+  Eyebrow,
+  IconBtn,
+  MenuBox,
+  MenuItem,
+  MenuSep,
+  PanelTabs,
+  Tx,
+  useDismiss,
+} from "../ui/kit"
 import { StateBar } from "../ui/StateBar"
 import { installTodoFx, replayAttr, tdx, web } from "../ui/todoFx"
 import { F, useTd } from "../ui/tokens"
 import { ActionBar, type BarRun } from "./ActionBar"
 import { CompleteChildrenPrompt } from "./Actions"
-import { BlockedBox } from "./BlockedBox"
-import { SendBackBox } from "./SendBackBox"
-import { createWrite, decideMove, gestureWrite, type TaskWrite } from "../scope/taskGestures"
-import { openConversationFromDetail } from "../autoplay/Conversation"
-import { showTerminalSession } from "../../TerminalWindow/terminalSessions"
-import { StateChips } from "./Chips"
 import { AssignChip } from "./AssignChip"
+import { BlockedBox } from "./BlockedBox"
+import { StateChips } from "./Chips"
 import { DepSections } from "./DepSection"
-import { ReviewerChip } from "./ReviewerChip"
-import { usePeople } from "../data/usePeople"
 import { checklistCount, MAX_FILE_BYTES, pickFile } from "./io"
-import { lastAt } from "./logText"
 import { LogTab } from "./LogTab"
+import { lastAt } from "./logText"
 import { OutputTab } from "./OutputTab"
-import { openTodoMarkdown } from "../../MarkdownViewerWindow/todoSource"
+import { ReviewerChip } from "./ReviewerChip"
+import { SendBackBox } from "./SendBackBox"
 import { Children, Description, SummaryTab } from "./SummaryTab"
 
 export interface TodoNodeWindowProps {
@@ -134,7 +166,8 @@ export function TodoNodeWindowContent({
     seenPing.current = ping.n
     if (ping.id !== nodeId) return
     replayAttr(rootRef.current, "data-here", "1")
-    if (windowId && !host && Platform.OS === "web") replayAttr(document.querySelector(`[data-window-id="${windowId}"]`), "data-ping", "1")
+    if (windowId && !host && Platform.OS === "web")
+      replayAttr(document.querySelector(`[data-window-id="${windowId}"]`), "data-ping", "1")
   }, [ping, nodeId, windowId])
 
   // Reset per-node UI when the window navigates to another node.
@@ -151,7 +184,8 @@ export function TodoNodeWindowContent({
 
   // The note box and the complete-children prompt open in the header; the bar is at the bottom.
   useEffect(() => {
-    if (sendingBack || confirmComplete || confirmArchive) scrollRef.current?.scrollTo?.({ y: 0, animated: true })
+    if (sendingBack || confirmComplete || confirmArchive)
+      scrollRef.current?.scrollTo?.({ y: 0, animated: true })
   }, [sendingBack, confirmComplete, confirmArchive])
 
   // A project is a container like a group (UTT-REQ-2): same detail, no state.
@@ -165,13 +199,19 @@ export function TodoNodeWindowContent({
     node
       ? isGroup
         ? { title: node.text, phIcon: node.kind === "project" ? "kanban" : "folder-simple" }
-        : { title: node.text, dotColor: td.st[(node.state ?? "pending") as NodeState], spinner: (node.state === "working" && !!node.running) || (node.state === "review" && !!node.reviewRunning) }
+        : {
+            title: node.text,
+            dotColor: td.st[(node.state ?? "pending") as NodeState],
+            spinner:
+              (node.state === "working" && !!node.running) ||
+              (node.state === "review" && !!node.reviewRunning),
+          }
       : null,
   )
 
   const onError = useCallback((m: string) => setError(m), [])
   const run = useCallback(
-    async <T = any,>(tool: string, input: Record<string, unknown>): Promise<T | null> => {
+    async <T = any>(tool: string, input: Record<string, unknown>): Promise<T | null> => {
       if (!appId || !nodeId) return null
       if (windowId && !host) useTilingStore.getState().pinWindow(windowId)
       try {
@@ -188,7 +228,9 @@ export function TodoNodeWindowContent({
     (id: string) => {
       if (host) return host.navigate(id)
       if (!windowId || !appId) return
-      useTilingStore.getState().replaceWindow(windowId, "todo-node", { workspaceId, appId, nodeId: id })
+      useTilingStore
+        .getState()
+        .replaceWindow(windowId, "todo-node", { workspaceId, appId, nodeId: id })
     },
     [windowId, workspaceId, appId, host],
   )
@@ -196,13 +238,16 @@ export function TodoNodeWindowContent({
   // TODODEP: the flat tree (the dependency searcher's pool - any task of the
   // workspace, any group; never cross-workspace).
   const nodes = useAppSlice(appId, (s) => s.nodes)
-  const crumbs = useMemo(() => (nodeId && index.byId.has(nodeId) ? ancestors(index, nodeId) : []), [index, nodeId])
-  const kids = useMemo(() => (nodeId ? kidsOf(index, nodeId) : []), [index, nodeId])
-  const openDesc = useMemo(
-    () => (nodeId ? openTasksBelow(index, nodeId) : []),
+  const crumbs = useMemo(
+    () => (nodeId && index.byId.has(nodeId) ? ancestors(index, nodeId) : []),
     [index, nodeId],
   )
-  const groupCounts = useMemo(() => countStates(nodeId ? descendants(index, nodeId).filter(isTask) : []), [index, nodeId])
+  const kids = useMemo(() => (nodeId ? kidsOf(index, nodeId) : []), [index, nodeId])
+  const openDesc = useMemo(() => (nodeId ? openTasksBelow(index, nodeId) : []), [index, nodeId])
+  const groupCounts = useMemo(
+    () => countStates(nodeId ? descendants(index, nodeId).filter(isTask) : []),
+    [index, nodeId],
+  )
 
   const narrow = width > 0 && width < 520
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width), [])
@@ -257,7 +302,8 @@ export function TodoNodeWindowContent({
   }
   const completeAll = () => {
     setConfirmComplete(false)
-    if (state !== "done") write(gestureWrite(nodeId, "done", decideMove(index, node, "done"), { all: true }))
+    if (state !== "done")
+      write(gestureWrite(nodeId, "done", decideMove(index, node, "done"), { all: true }))
   }
   const completeOne = () => {
     setConfirmComplete(false)
@@ -266,7 +312,8 @@ export function TodoNodeWindowContent({
   // TODOAP-REQ-36: the backend logs the reply and, with a conversation, posts it there.
   // APO-REQ-8: the reply unblocks to the state the task was blocked from (working or review).
   const reply = (text: string) => {
-    if (node.blockedFrom) write(gestureWrite(nodeId, node.blockedFrom, { kind: "askReply" }, { reply: text }))
+    if (node.blockedFrom)
+      write(gestureWrite(nodeId, node.blockedFrom, { kind: "askReply" }, { reply: text }))
   }
   // TODOAP-REQ-21: the note travels as the reply on review → working.
   const sendBack = (note: string) => {
@@ -290,16 +337,23 @@ export function TodoNodeWindowContent({
     })
     setUploading(false)
   }
-  const onIO = (slot: "input" | "output") => (action: "file" | "markdown" | "remove", markdown?: string) => {
-    if (action === "file") return void upload(slot)
-    if (action === "remove") return void run(slot === "input" ? "set-input" : "set-output", { [slot]: null })
-    // overwrite: true — the markdown editor's save is a deliberate human edit
-    // over whatever output is there (identical text is a no-op anyway).
-    void run(slot === "input" ? "set-input" : "set-output", { [slot]: { format: "markdown", markdown: markdown ?? "" }, overwrite: true })
-  }
+  const onIO =
+    (slot: "input" | "output") => (action: "file" | "markdown" | "remove", markdown?: string) => {
+      if (action === "file") return void upload(slot)
+      if (action === "remove")
+        return void run(slot === "input" ? "set-input" : "set-output", { [slot]: null })
+      // overwrite: true — the markdown editor's save is a deliberate human edit
+      // over whatever output is there (identical text is a no-op anyway).
+      void run(slot === "input" ? "set-input" : "set-output", {
+        [slot]: { format: "markdown", markdown: markdown ?? "" },
+        overwrite: true,
+      })
+    }
   // @spec TODOOV-REQ-6 A markdown io opens in the Markdown viewer as a preview tab beside this detail.
   const openIO = (io: "input" | "output") =>
-    workspaceId ? openTodoMarkdown({ workspaceId, appId, nodeId, io }, node.text, windowId) : undefined
+    workspaceId
+      ? openTodoMarkdown({ workspaceId, appId, nodeId, io }, node.text, windowId)
+      : undefined
   const tick = (i: number) => {
     patchDetail(appId, nodeId, { instructions: toggleInstruction(node.instructions, i) })
     void run("toggle-instruction-item", { index: i })
@@ -361,23 +415,51 @@ export function TodoNodeWindowContent({
 
   // ─── Render ─────────────────────────────────────────────────────────────
   return (
-    <View ref={rootRef} style={{ flex: 1, minHeight: 0, backgroundColor: td.sheet }} onLayout={onLayout}>
+    <View
+      ref={rootRef}
+      style={{ flex: 1, minHeight: 0, backgroundColor: td.sheet }}
+      onLayout={onLayout}
+    >
       <ScrollView
         ref={scrollRef}
         key={nodeId}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: narrow ? 4 : 6, paddingHorizontal: narrow ? 16 : 26, paddingBottom: narrow ? 28 : 32 }}
+        contentContainerStyle={{
+          paddingTop: narrow ? 4 : 6,
+          paddingHorizontal: narrow ? 16 : 26,
+          paddingBottom: narrow ? 28 : 32,
+        }}
         {...tdx("scroll in")}
       >
         <View style={{ maxWidth: 880, width: "100%" }}>
           {/* Breadcrumb + eye + more */}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 28, zIndex: 40 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              minHeight: 28,
+              zIndex: 40,
+            }}
+          >
             <View
-              style={{ flexDirection: "row", alignItems: "center", flexShrink: 1, minWidth: 0, overflow: "hidden" }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                flexShrink: 1,
+                minWidth: 0,
+                overflow: "hidden",
+              }}
               accessibilityLabel={t("todo.a11y.crumb")}
             >
               {crumbs.length === 0 ? (
-                <Tx f="mono" s={10.5} lh={14} c={td.txs} style={{ paddingHorizontal: 6, marginLeft: -6 }}>
+                <Tx
+                  f="mono"
+                  s={10.5}
+                  lh={14}
+                  c={td.txs}
+                  style={{ paddingHorizontal: 6, marginLeft: -6 }}
+                >
                   {t("todo.focus.root")}
                 </Tx>
               ) : (
@@ -392,7 +474,16 @@ export function TodoNodeWindowContent({
                       accessibilityRole="link"
                       onPress={() => navigate(c.nodeId)}
                       style={({ hovered }: any) => [
-                        { height: 28, justifyContent: "center", paddingHorizontal: 6, marginLeft: i === 0 ? -6 : 0, borderRadius: 6, backgroundColor: hovered ? td.wash : "transparent", minWidth: 0, flexShrink: 1 },
+                        {
+                          height: 28,
+                          justifyContent: "center",
+                          paddingHorizontal: 6,
+                          marginLeft: i === 0 ? -6 : 0,
+                          borderRadius: 6,
+                          backgroundColor: hovered ? td.wash : "transparent",
+                          minWidth: 0,
+                          flexShrink: 1,
+                        },
                         web({ cursor: "pointer" }) as ViewStyle,
                       ]}
                     >
@@ -407,17 +498,33 @@ export function TodoNodeWindowContent({
               )}
             </View>
             <View style={{ flex: 1 }} />
-            <IconBtn icon="eye" label={t("todo.more.focus")} color={td.text} iconSize={16} onPress={() => requestFocus(appId, nodeId)} />
+            <IconBtn
+              icon="eye"
+              label={t("todo.more.focus")}
+              color={td.text}
+              iconSize={16}
+              onPress={() => requestFocus(appId, nodeId)}
+            />
             <IconBtn
               icon="archive"
-              label={archived ? t("todo.row.unarchive", { title: node.text }) : t("todo.row.archive", { title: node.text })}
+              label={
+                archived
+                  ? t("todo.row.unarchive", { title: node.text })
+                  : t("todo.row.archive", { title: node.text })
+              }
               color={td.text}
               active={archived}
               iconSize={16}
               onPress={() => toggleArchived(!archived)}
             />
             <View ref={moreRef} style={{ position: "relative" }}>
-              <IconBtn icon="dots-three" label={t("todo.more.label")} color={td.text} iconSize={16} onPress={() => setMoreOpen((v) => !v)} />
+              <IconBtn
+                icon="dots-three"
+                label={t("todo.more.label")}
+                color={td.text}
+                iconSize={16}
+                onPress={() => setMoreOpen((v) => !v)}
+              />
               {moreOpen ? (
                 <MenuBox right label={t("todo.more.label")}>
                   <MenuItem
@@ -429,7 +536,13 @@ export function TodoNodeWindowContent({
                       setAddSignal((n) => n + 1)
                     }}
                   />
-                  {isGroup ? <MenuItem icon="folder-simple" label={t("todo.more.addGroup")} onPress={addGroup} /> : null}
+                  {isGroup ? (
+                    <MenuItem
+                      icon="folder-simple"
+                      label={t("todo.more.addGroup")}
+                      onPress={addGroup}
+                    />
+                  ) : null}
                   {!node.description ? (
                     <MenuItem
                       icon="text-align-left"
@@ -532,8 +645,24 @@ export function TodoNodeWindowContent({
               accessibilityLabel={t("todo.titleField.label")}
               selectTextOnFocus
               style={[
-                { fontFamily: F.serif, fontSize: 24, lineHeight: 29, color: td.text, borderRadius: 8, paddingVertical: 1, paddingHorizontal: 5, marginTop: 4, marginBottom: 12, marginLeft: -5, backgroundColor: td.card },
-                web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(111,39,255,.35)", width: "calc(100% + 10px)" }) as TextStyle,
+                {
+                  fontFamily: F.serif,
+                  fontSize: 24,
+                  lineHeight: 29,
+                  color: td.text,
+                  borderRadius: 8,
+                  paddingVertical: 1,
+                  paddingHorizontal: 5,
+                  marginTop: 4,
+                  marginBottom: 12,
+                  marginLeft: -5,
+                  backgroundColor: td.card,
+                },
+                web({
+                  outlineStyle: "none",
+                  boxShadow: "0 0 0 1px rgba(212,33,41,.35)",
+                  width: "calc(100% + 10px)",
+                }) as TextStyle,
               ]}
             />
           ) : (
@@ -545,7 +674,17 @@ export function TodoNodeWindowContent({
                 setEditTitle(true)
               }}
               style={({ hovered }: any) => [
-                { alignSelf: "flex-start", maxWidth: "100%", borderRadius: 8, paddingVertical: 1, paddingHorizontal: 5, marginTop: 4, marginBottom: 12, marginLeft: -5, backgroundColor: hovered ? td.wash : "transparent" },
+                {
+                  alignSelf: "flex-start",
+                  maxWidth: "100%",
+                  borderRadius: 8,
+                  paddingVertical: 1,
+                  paddingHorizontal: 5,
+                  marginTop: 4,
+                  marginBottom: 12,
+                  marginLeft: -5,
+                  backgroundColor: hovered ? td.wash : "transparent",
+                },
                 web({ cursor: "text" }) as ViewStyle,
               ]}
             >
@@ -557,7 +696,17 @@ export function TodoNodeWindowContent({
           {archived ? (
             <View
               accessibilityLabel={t("todo.row.archivedBadge")}
-              style={{ flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", paddingHorizontal: 7, paddingVertical: 2, marginBottom: 10, borderRadius: 6, backgroundColor: td.wash2 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 5,
+                alignSelf: "flex-start",
+                paddingHorizontal: 7,
+                paddingVertical: 2,
+                marginBottom: 10,
+                borderRadius: 6,
+                backgroundColor: td.wash2,
+              }}
             >
               <Ph name="archive" size={11} color={td.txs} />
               <Tx f="mono" s={10} lh={14} c={td.txs}>
@@ -598,7 +747,9 @@ export function TodoNodeWindowContent({
               hasChildTasks={kids.some((k) => k.kind === "task")}
               onSetState={setState}
               onProgress={(v) => void run("set-progress", { progress: v })}
-              onPlan={(day, time) => void run("plan-node", { day, ...(time !== undefined ? { time } : {}) })}
+              onPlan={(day, time) =>
+                void run("plan-node", { day, ...(time !== undefined ? { time } : {}) })
+              }
               assignSlot={
                 <AssignChip
                   assignee={node.assignee ?? null}
@@ -617,7 +768,11 @@ export function TodoNodeWindowContent({
                   onSetReviewer={(reviewer) => void run("set-reviewer", { reviewer })}
                 />
               }
-              onOpenConversation={node.channelId ? () => openConversationFromDetail(node.channelId!, windowId) : undefined}
+              onOpenConversation={
+                node.channelId
+                  ? () => openConversationFromDetail(node.channelId!, windowId)
+                  : undefined
+              }
               onOpenReview={
                 node.reviewChannelId
                   ? () => openConversationFromDetail(node.reviewChannelId!, windowId)
@@ -664,7 +819,11 @@ export function TodoNodeWindowContent({
             />
           ) : null}
           {!isGroup && state === "review" && sendingBack ? (
-            <SendBackBox onSend={sendBack} onCancel={() => setSendingBack(false)} onError={onError} />
+            <SendBackBox
+              onSend={sendBack}
+              onCancel={() => setSendingBack(false)}
+              onError={onError}
+            />
           ) : null}
           {!isGroup && confirmComplete ? (
             <CompleteChildrenPrompt
@@ -688,7 +847,11 @@ export function TodoNodeWindowContent({
           {/* Body */}
           {isGroup ? (
             <View>
-              <Description value={node.description} onSave={(description) => void run("update-node", { description })} editSignal={descriptionSignal} />
+              <Description
+                value={node.description}
+                onSave={(description) => void run("update-node", { description })}
+                editSignal={descriptionSignal}
+              />
               {Object.values(groupCounts).some((n) => n > 0) ? (
                 <>
                   <Eyebrow>{t("todo.section.groupState")}</Eyebrow>
@@ -712,7 +875,11 @@ export function TodoNodeWindowContent({
                 onChange={setTab}
                 items={[
                   { key: "summary", label: t("todo.tabs.summary") },
-                  { key: "output", label: t("todo.tabs.output"), count: checklistCount(node.output) ?? (node.output ? 1 : null) },
+                  {
+                    key: "output",
+                    label: t("todo.tabs.output"),
+                    count: checklistCount(node.output) ?? (node.output ? 1 : null),
+                  },
                   { key: "log", label: t("todo.tabs.log"), count: node.log.length || null },
                 ]}
               />
@@ -748,7 +915,11 @@ export function TodoNodeWindowContent({
                     }}
                     onFill={() => {
                       // TODOAP-REQ-16: the definition's fields, empty values; the state is untouched.
-                      const output = { format: "form" as const, fields: (node.expectedOutput?.fields ?? []) as unknown as FormFieldDef[], values: {} }
+                      const output = {
+                        format: "form" as const,
+                        fields: (node.expectedOutput?.fields ?? []) as unknown as FormFieldDef[],
+                        values: {},
+                      }
                       patchDetail(appId, nodeId, { output, hasOutput: true })
                       void run("set-output", { output })
                     }}
@@ -757,7 +928,11 @@ export function TodoNodeWindowContent({
                     onOpen={() => openIO("output")}
                   />
                 ) : (
-                  <LogTab log={node.log} workspaceId={workspaceId} onNote={(text) => void run("add-log-entry", { text })} />
+                  <LogTab
+                    log={node.log}
+                    workspaceId={workspaceId}
+                    onNote={(text) => void run("add-log-entry", { text })}
+                  />
                 )}
               </View>
             </>
@@ -782,10 +957,11 @@ export function TodoNodeWindowContent({
           onConfirm={remove}
         />
       ) : null}
-      {error ? <ErrorToast message={t("todo.error", { message: error })} onClose={() => setError(null)} /> : null}
+      {error ? (
+        <ErrorToast message={t("todo.error", { message: error })} onClose={() => setError(null)} />
+      ) : null}
     </View>
   )
-
 }
 
 function ReadChip({ children }: { children: React.ReactNode }) {
@@ -793,7 +969,15 @@ function ReadChip({ children }: { children: React.ReactNode }) {
   return (
     <View
       style={[
-        { flexDirection: "row", alignItems: "center", gap: 7, height: 28, paddingLeft: 11, paddingRight: 10, borderRadius: 100 },
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 7,
+          height: 28,
+          paddingLeft: 11,
+          paddingRight: 10,
+          borderRadius: 100,
+        },
         web({ boxShadow: `0 0 0 1px ${td.borderStrong}` }) as ViewStyle,
       ]}
     >

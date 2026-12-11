@@ -6,9 +6,10 @@
  */
 
 import { LayoutDashboard } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import type { MonitoringWindowProps } from "./MonitoringWindowContent"
+
 const MonitoringWindowContent = lazyWithRetry(() =>
   import("./MonitoringWindowContent").then((m) => ({ default: m.MonitoringWindowContent })),
 )
@@ -20,7 +21,7 @@ export const monitoringWindowDefinition: WindowTypeDefinition<MonitoringWindowPr
   displayName: "Monitoring",
   icon: LayoutDashboard,
   phIcon: "chart-line-up",
-  color: "#6F27FF",
+  color: "#D42129",
   component: MonitoringWindowContent,
 
   defaultSize: { width: 1200, height: 820 },

@@ -524,7 +524,7 @@
     },
     "createAccount": {
       "why": "This Teros cannot send email, so people cannot sign up by themselves. Create their account here and give them the email and password yourself.",
-      "whyEmail": "People can also sign up by themselves with an email code. You can still create their account here and give them the email and password yourself.",
+      "whyEmail": "Public registration is disabled. Create each account here and give the person their email and password yourself.",
       "open": "Create account",
       "name": "Name",
       "email": "Email",
@@ -616,12 +616,12 @@
         "open": "Open Resend"
       },
       "signin_google": {
-        "steps": "1. Open Google Cloud Console > APIs & Services > Credentials and pick or create a project.\n2. If it asks, set up the OAuth consent screen: External, an app name and your email. While it is in Testing, only the Google accounts you add as test users can sign in.\n3. Create credentials > OAuth client ID > Web application.\n4. Under Authorized redirect URIs, add the redirect address below, exactly. Google accepts http only for localhost; any other address must be https.\n5. Paste the client ID and secret below and Save. The Google button appears on the sign-in page at once.\nAnyone whose Google account is allowed can then create an account on this Teros.",
+        "steps": "1. Open Google Cloud Console > APIs & Services > Credentials and pick or create a project.\n2. If it asks, set up the OAuth consent screen: External, an app name and your email. While it is in Testing, only the Google accounts you add as test users can sign in.\n3. Create credentials > OAuth client ID > Web application.\n4. Under Authorized redirect URIs, add the redirect address below, exactly. Google accepts http only for localhost; any other address must be https.\n5. Paste the client ID and secret below and Save. The Google button appears on the sign-in page at once.\nPeople whose accounts were created by an administrator can then sign in with Google.",
         "url": "https://console.cloud.google.com/apis/credentials",
         "open": "Open Google Cloud Console"
       },
       "signin_github": {
-        "steps": "1. Open GitHub > Settings > Developer settings > OAuth Apps > New OAuth App.\n2. Homepage URL: the address of this Teros. Authorization callback URL: the redirect address below, exactly.\n3. Register the app, then Generate a new client secret.\n4. Paste the client ID and secret below and Save. The GitHub button appears on the sign-in page at once.\nAnyone with a GitHub account who can open this Teros can then create an account on it.",
+        "steps": "1. Open GitHub > Settings > Developer settings > OAuth Apps > New OAuth App.\n2. Homepage URL: the address of this Teros. Authorization callback URL: the redirect address below, exactly.\n3. Register the app, then Generate a new client secret.\n4. Paste the client ID and secret below and Save. The GitHub button appears on the sign-in page at once.\nPeople whose accounts were created by an administrator can then sign in with GitHub.",
         "url": "https://github.com/settings/developers",
         "open": "Open GitHub developer settings"
       },
@@ -837,9 +837,9 @@
       },
       "with": {
         "title": "With email",
-        "a": "You invite someone by email and they sign up on their own.",
+        "a": "You invite someone by email and they sign in with the account you created.",
         "b": "Everyone recovers their password without help.",
-        "c": "Codes are sent to confirm sign-ups."
+        "c": "Codes are sent for sign-in verification and password recovery."
       },
       "resend": "Teros sends email with Resend. Resend is a service that sends email from apps like Teros. You need an account there; we guide you step by step and you only do it once.",
       "s1": {
@@ -1302,6 +1302,9 @@
     "signInWithEmail": "Sign in with email",
     "signIn": "Sign in",
     "signUp": "Sign up",
+    "registrationDisabledTitle": "Registration is disabled",
+    "registrationDisabledLead": "Ask an administrator to create an account for you.",
+    "registrationDisabledNotice": "This installation only accepts accounts created by an administrator.",
     "createAccount": "Create account",
     "dontHaveAccount": "Don't have an account?",
     "alreadyHaveAccount": "Already have an account?",
@@ -1375,7 +1378,7 @@
     "selfHostedNotice4": "Back up the data folder and Docker volumes before updating",
     "termsCheckboxSelfHosted": "I understand Teros is in early alpha and I accept the <1>license</1>",
     "helpLineSelfHosted": "Can't get in? Ask the person who runs this Teros to restore your access.",
-    "footerNoteSelfHosted": "Teros · Your session lasts 30 days in this browser",
+    "footerNoteSelfHosted": "JLA Asociados · Tu sesión dura 30 días en este navegador",
     "sendResetCodeIn": "You can request another code in {{seconds}}s",
     "resetSessionExpired": "Your reset session expired. Request a new code to continue.",
     "backToForgot": "Request a new code",
@@ -3232,12 +3235,12 @@
     "eyebrow": "Learn Teros"
   },
   "onboarding": {
-    "loadingTeros": "Loading Teros…",
+    "loadingTeros": "Cargando JLA Asociados…",
     "noInstanceModel": "No model is connected to this Teros yet. Ask the person who runs it to connect one; your agents answer as soon as they do.",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
-    "welcomeTitle": "Welcome to Teros",
-    "welcomeSubtitle": "Your AI agent operating system",
+    "welcomeTitle": "Bienvenido a JLA Asociados",
+    "welcomeSubtitle": "Tu plataforma de agentes inteligentes",
     "letsGetStarted": "Let's get started →",
     "yourAgent": "YOUR AGENT",
     "agentReadyToHelp": "AI agent · Ready to help",
@@ -3799,7 +3802,7 @@
       "revoke": "Revoke invitation",
       "emailLabel": "Email",
       "emailPlaceholder": "person@team.com",
-      "emailHelp": "They receive an email invitation and become a member when they accept it — whether or not they already have a Teros account.",
+      "emailHelp": "They receive an email invitation and become a member when they accept it. An administrator must create their sign-in account first.",
       "roleLabel": "Role",
       "roleHelp": "Admin manages members · Write creates and edits · Read can only view.",
       "sendInvite": "Send invitation",
@@ -3809,7 +3812,7 @@
       "invitedNoEmail": "Invitation created for {{email}}, but the email could not be sent. You can resend it from the list.",
       "resent": "Invitation resent to {{email}}.",
       "revokedTitle": "Invitation revoked",
-      "revoked": "{{email}}'s invitation has been removed. It will no longer appear on signup.",
+      "revoked": "{{email}}'s invitation has been removed. It will no longer appear when they sign in.",
       "addError": "Could not add the member",
       "resendError": "Could not resend the invitation",
       "revokeError": "Could not revoke the invitation",
@@ -7114,7 +7117,7 @@
   },
   "attention": {
     "review": "Review",
-    "documentTitle": "Needs you · Teros"
+    "documentTitle": "Te necesitan · JLA Asociados"
   },
   "legal": {
     "aboutTeros": "About Teros",

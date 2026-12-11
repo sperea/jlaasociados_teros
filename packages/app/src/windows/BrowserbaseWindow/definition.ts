@@ -6,8 +6,9 @@
  */
 
 import { Globe } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const BrowserbaseWindowContent = lazyWithRetry(() =>
   import("./BrowserbaseWindowContent").then((m) => ({ default: m.BrowserbaseWindowContent })),
 )
@@ -27,7 +28,7 @@ export const browserbaseWindowDefinition: WindowTypeDefinition<BrowserbaseWindow
   displayName: "Browserbase",
   icon: Globe,
   phIcon: "globe",
-  color: "#6F27FF",
+  color: "#D42129",
 
   component: BrowserbaseWindowContent,
 

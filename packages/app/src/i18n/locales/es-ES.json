@@ -524,7 +524,7 @@
     },
     "createAccount": {
       "why": "Este Teros no puede enviar correos, así que nadie puede registrarse por su cuenta. Crea aquí su cuenta y dale tú el correo y la contraseña.",
-      "whyEmail": "También pueden registrarse por su cuenta con un código por correo. Aun así puedes crear aquí su cuenta y darle tú el correo y la contraseña.",
+      "whyEmail": "El registro público está desactivado. Crea aquí cada cuenta y entrega tú el correo y la contraseña a la persona.",
       "open": "Crear cuenta",
       "name": "Nombre",
       "email": "Correo",
@@ -543,12 +543,12 @@
         "open": "Abrir Resend"
       },
       "signin_google": {
-        "steps": "1. Abre Google Cloud Console > APIs y servicios > Credenciales y elige o crea un proyecto.\n2. Si te lo pide, configura la pantalla de consentimiento OAuth: Externa, un nombre de app y tu correo. Mientras esté en Pruebas, solo pueden entrar las cuentas de Google que añadas como usuarios de prueba.\n3. Crear credenciales > ID de cliente de OAuth > Aplicación web.\n4. En URIs de redirección autorizados, añade la dirección de redirección de abajo, tal cual. Google solo acepta http para localhost; cualquier otra dirección tiene que ser https.\n5. Pega abajo el ID y el secreto de cliente y guarda. El botón de Google aparece en la pantalla de acceso al momento.\nA partir de ahí, cualquiera cuya cuenta de Google esté permitida puede crearse una cuenta en este Teros.",
+        "steps": "1. Abre Google Cloud Console > APIs y servicios > Credenciales y elige o crea un proyecto.\n2. Si te lo pide, configura la pantalla de consentimiento OAuth: Externa, un nombre de app y tu correo. Mientras esté en Pruebas, solo pueden entrar las cuentas de Google que añadas como usuarios de prueba.\n3. Crear credenciales > ID de cliente de OAuth > Aplicación web.\n4. En URIs de redirección autorizados, añade la dirección de redirección de abajo, tal cual. Google solo acepta http para localhost; cualquier otra dirección tiene que ser https.\n5. Pega abajo el ID y el secreto de cliente y guarda. El botón de Google aparece en la pantalla de acceso al momento.\nA partir de ahí, quienes tengan una cuenta creada por un administrador podrán entrar con Google.",
         "url": "https://console.cloud.google.com/apis/credentials",
         "open": "Abrir Google Cloud Console"
       },
       "signin_github": {
-        "steps": "1. Abre GitHub > Settings > Developer settings > OAuth Apps > New OAuth App.\n2. Homepage URL: la dirección de este Teros. Authorization callback URL: la dirección de redirección de abajo, tal cual.\n3. Registra la app y luego Generate a new client secret.\n4. Pega abajo el ID y el secreto de cliente y guarda. El botón de GitHub aparece en la pantalla de acceso al momento.\nA partir de ahí, cualquiera con cuenta de GitHub que pueda abrir este Teros puede crearse una cuenta en él.",
+        "steps": "1. Abre GitHub > Settings > Developer settings > OAuth Apps > New OAuth App.\n2. Homepage URL: la dirección de este Teros. Authorization callback URL: la dirección de redirección de abajo, tal cual.\n3. Registra la app y luego Generate a new client secret.\n4. Pega abajo el ID y el secreto de cliente y guarda. El botón de GitHub aparece en la pantalla de acceso al momento.\nA partir de ahí, quienes tengan una cuenta creada por un administrador podrán entrar con GitHub.",
         "url": "https://github.com/settings/developers",
         "open": "Abrir los ajustes de desarrollador de GitHub"
       },
@@ -837,9 +837,9 @@
       },
       "with": {
         "title": "Con correo",
-        "a": "Invitas a alguien con su email y se registra solo.",
+        "a": "Invitas a alguien con su email y entra con la cuenta que le has creado.",
         "b": "Cada persona recupera su contraseña sin ayuda.",
-        "c": "Se envían códigos para confirmar el registro."
+        "c": "Se envían códigos para verificar el acceso y recuperar la contraseña."
       },
       "resend": "Teros envía el correo con Resend. Resend es un servicio que envía emails desde aplicaciones como Teros. Necesitas una cuenta allí; te guiamos paso a paso y solo hay que hacerlo una vez.",
       "s1": {
@@ -1300,8 +1300,13 @@
     "continueWithGitHub": "Continuar con GitHub",
     "continueWithMicrosoft": "Continuar con Microsoft",
     "signInWithEmail": "Iniciar sesión con email",
+    "signInTitle": "Accede a la IA de JLA Asociados",
+    "signInLead": "Tu equipo de agentes retoma el trabajo donde lo dejaste.",
     "signIn": "Iniciar sesión",
     "signUp": "Registrarse",
+    "registrationDisabledTitle": "El registro está desactivado",
+    "registrationDisabledLead": "Pide a un administrador que cree una cuenta para ti.",
+    "registrationDisabledNotice": "Esta instalación solo admite cuentas creadas por un administrador.",
     "createAccount": "Crear cuenta",
     "dontHaveAccount": "¿No tienes una cuenta?",
     "alreadyHaveAccount": "¿Ya tienes una cuenta?",
@@ -1374,8 +1379,8 @@
     "selfHostedNotice3": "Alpha temprana: las funciones cambian y habrá cosas por pulir",
     "selfHostedNotice4": "Haz copia de la carpeta data y de los volúmenes de Docker antes de actualizar",
     "termsCheckboxSelfHosted": "Entiendo que Teros está en alpha temprana y acepto la <1>licencia</1>",
-    "helpLineSelfHosted": "¿No puedes entrar? Pide a quien gestiona este Teros que te devuelva el acceso.",
-    "footerNoteSelfHosted": "Teros · Tu sesión dura 30 días en este navegador",
+    "helpLineSelfHosted": "¿No puedes entrar? Pide a quien gestiona esta plataforma que te devuelva el acceso.",
+    "footerNoteSelfHosted": "JLA Asociados · Tu sesión dura 30 días en este navegador",
     "sendResetCodeIn": "Puedes pedir otro código en {{seconds}} s",
     "resetSessionExpired": "Tu sesión de restablecimiento expiró. Pide un código nuevo para continuar.",
     "backToForgot": "Pedir un código nuevo",
@@ -3103,12 +3108,12 @@
     "eyebrow": "Aprende Teros"
   },
   "onboarding": {
-    "loadingTeros": "Cargando Teros…",
+    "loadingTeros": "Cargando JLA Asociados…",
     "noInstanceModel": "Este Teros aún no tiene un modelo conectado. Pídeselo a quien lo administra; tus agentes responderán en cuanto lo conecte.",
     "somethingWentWrong": "Algo salió mal",
     "tryAgain": "Intentar de nuevo",
-    "welcomeTitle": "Bienvenido a Teros",
-    "welcomeSubtitle": "Tu sistema operativo de agentes IA",
+    "welcomeTitle": "Bienvenido a JLA Asociados",
+    "welcomeSubtitle": "Tu plataforma de agentes inteligentes",
     "letsGetStarted": "Empecemos →",
     "yourAgent": "TU AGENTE",
     "agentReadyToHelp": "Agente IA · Listo para ayudar",
@@ -3803,7 +3808,7 @@
       "revoke": "Revocar invitación",
       "emailLabel": "Email",
       "emailPlaceholder": "persona@equipo.com",
-      "emailHelp": "Recibirá una invitación por email y será miembro al aceptarla — tenga o no cuenta en Teros.",
+      "emailHelp": "Recibirá una invitación por email y será miembro al aceptarla. Un administrador debe crear antes su cuenta de acceso.",
       "roleLabel": "Rol",
       "roleHelp": "Admin gestiona miembros · Escritura crea y edita · Lectura solo ve.",
       "sendInvite": "Enviar invitación",
@@ -3813,7 +3818,7 @@
       "invitedNoEmail": "Invitación creada para {{email}}, pero el email no pudo enviarse. Puedes reenviarla desde la lista.",
       "resent": "Invitación reenviada a {{email}}.",
       "revokedTitle": "Invitación revocada",
-      "revoked": "La invitación de {{email}} se ha eliminado. Ya no aparecerá al registrarse.",
+      "revoked": "La invitación de {{email}} se ha eliminado. Ya no aparecerá al iniciar sesión.",
       "addError": "No se pudo añadir el miembro",
       "resendError": "No se pudo reenviar la invitación",
       "revokeError": "No se pudo revocar la invitación",
@@ -7119,7 +7124,7 @@
   },
   "attention": {
     "review": "Revisar",
-    "documentTitle": "Te necesitan · Teros"
+    "documentTitle": "Te necesitan · JLA Asociados"
   },
   "legal": {
     "aboutTeros": "Acerca de Teros",

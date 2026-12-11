@@ -16,9 +16,10 @@
  */
 
 import { Activity } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import type { AgentActivityProps } from "./AgentActivityContent"
+
 const AgentActivityContent = lazyWithRetry(() =>
   import("./AgentActivityContent").then((m) => ({ default: m.AgentActivityContent })),
 )
@@ -33,7 +34,7 @@ export const agentUsageWindowDefinition: WindowTypeDefinition<AgentUsageWindowPr
   displayName: "Agent Activity",
   icon: Activity,
   phIcon: "pulse",
-  color: "#6F27FF",
+  color: "#D42129",
   component: AgentActivityContent,
 
   defaultSize: { width: 1100, height: 760 },

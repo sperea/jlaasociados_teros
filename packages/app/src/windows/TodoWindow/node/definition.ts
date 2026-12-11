@@ -19,12 +19,20 @@ export const todoNodeWindowDefinition: WindowTypeDefinition<TodoNodeWindowProps>
   displayName: "Task",
   icon: ListChecks,
   phIcon: "file-text",
-  color: "#6F27FF",
+  color: "#D42129",
   component: TodoNodeWindowContent,
   defaultSize: { width: 880, height: 680 },
   minSize: { width: 360, height: 360 },
   isLauncher: false,
   getTitle: () => i18n.t("windows.todoNode"),
-  serialize: (props) => ({ workspaceId: props.workspaceId, appId: props.appId, nodeId: props.nodeId }),
-  deserialize: (data) => ({ workspaceId: data.workspaceId, appId: data.appId, nodeId: data.nodeId }),
+  serialize: (props) => ({
+    workspaceId: props.workspaceId,
+    appId: props.appId,
+    nodeId: props.nodeId,
+  }),
+  deserialize: (data) => ({
+    workspaceId: data.workspaceId,
+    appId: data.appId,
+    nodeId: data.nodeId,
+  }),
 }

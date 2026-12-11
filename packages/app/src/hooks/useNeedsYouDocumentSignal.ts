@@ -16,7 +16,7 @@ import { useNavbarStore } from "../store/navbarStore"
 import { useWorkspaceStore } from "../store/workspaceStore"
 
 /** The icon the dot is drawn on (same origin, so the canvas stays readable). */
-const ICON_SRC = "/icon-192.png"
+const ICON_SRC = "/jla-icon-192.png"
 /** The drawn icon's side (px). */
 const ICON_SIZE = 64
 

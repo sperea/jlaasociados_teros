@@ -13,11 +13,11 @@
  */
 import React from "react"
 import { Platform, TextInput, View } from "react-native"
+import { codeFromInput, RESET_CODE_LENGTH } from "../../services/passwordRules"
 import { colors as semantic } from "../mca/primitives/colors"
 import { FONT_MONO } from "../mca/primitives/fonts"
 import { useColors } from "../mca/primitives/useColors"
 import { T } from "../ui/ds"
-import { codeFromInput, RESET_CODE_LENGTH } from "../../services/passwordRules"
 
 export interface CodeBoxesProps {
   value: string
@@ -103,14 +103,14 @@ export function CodeBoxes({
                     : ok
                       ? semantic.green
                       : current
-                        ? "rgba(111,39,255,0.6)"
+                        ? "rgba(212,33,41,0.6)"
                         : c.border,
                   backgroundColor: c.field,
                 },
                 Platform.OS === "web"
                   ? ({
                       transition: "border-color 0.15s, box-shadow 0.15s",
-                      boxShadow: current && !error ? "0 0 0 3px rgba(111,39,255,0.12)" : "none",
+                      boxShadow: current && !error ? "0 0 0 3px rgba(212,33,41,0.12)" : "none",
                     } as any)
                   : null,
               ]}

@@ -7,15 +7,18 @@
  */
 import { fireEvent, render, waitFor } from "@testing-library/react"
 import { TamaguiProvider } from "tamagui"
-import config from "../../../tamagui.config"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import config from "../../../tamagui.config"
 import "../../i18n"
 import { renderWithTamagui } from "../../test/renderWithTamagui"
 import type { NodeDetail, NodeIO } from "../TodoWindow/model/types"
 import { MarkdownRenderer } from "./components/MarkdownRenderer"
 
 const h = vi.hoisted(() => {
-  const state = { nodes: {} as Record<string, Record<string, unknown>>, share: null as null | { shareId: string; publicUrl: string } }
+  const state = {
+    nodes: {} as Record<string, Record<string, unknown>>,
+    share: null as null | { shareId: string; publicUrl: string },
+  }
   const calls: Array<{ tool: string; input: Record<string, unknown> }> = []
   const handlers: Record<string, Array<() => void>> = {}
   const client = {
@@ -32,7 +35,8 @@ const h = vi.hoisted(() => {
     if (tool === "get-node") return { node: JSON.parse(JSON.stringify(n)) }
     if (tool === "get-tree") return { tree: [] }
     if (tool === "get-io-share") return state.share
-    if (tool === "share-io") return (state.share = { shareId: "s1", publicUrl: "https://teros.test/share/s1" })
+    if (tool === "share-io")
+      return (state.share = { shareId: "s1", publicUrl: "https://teros.test/share/s1" })
     return {}
   }
   return { client, state, calls, handlers, callTodo }
@@ -46,21 +50,54 @@ vi.mock("../TodoWindow/data/todoApi", () => ({
 
 function task(id: string, output: NodeIO | null): NodeDetail {
   return {
-    nodeId: id, parentId: null, text: "Landing de precios", description: "", instructions: "", kind: "task", project: null, context: null, tags: [], state: "review",
-    blockedReason: null, blockedFrom: null, allowedTransitions: [], progress: null, reportedProgress: null, input: null,
-    output, hasInput: false, hasOutput: !!output, plannedFor: null, dayOrder: null,
-    plannedTime: null, assignee: { kind: "user", id: "u1" }, assignedAt: null, completed: false, collapsed: false, position: 0,
-    log: [], createdAt: 0, updatedAt: 0,
+    nodeId: id,
+    parentId: null,
+    text: "Landing de precios",
+    description: "",
+    instructions: "",
+    kind: "task",
+    project: null,
+    context: null,
+    tags: [],
+    state: "review",
+    blockedReason: null,
+    blockedFrom: null,
+    allowedTransitions: [],
+    progress: null,
+    reportedProgress: null,
+    input: null,
+    output,
+    hasInput: false,
+    hasOutput: !!output,
+    plannedFor: null,
+    dayOrder: null,
+    plannedTime: null,
+    assignee: { kind: "user", id: "u1" },
+    assignedAt: null,
+    completed: false,
+    collapsed: false,
+    position: 0,
+    log: [],
+    createdAt: 0,
+    updatedAt: 0,
   }
 }
 
-const RAW = "# Pricing page\n\nThe plan that **really works**.\n\n| Plan | Price |\n| --- | --- |\n| Pro | 20 |\n"
+const RAW =
+  "# Pricing page\n\nThe plan that **really works**.\n\n| Plan | Price |\n| --- | --- |\n| Pro | 20 |\n"
 const MD: NodeIO = { format: "markdown", markdown: RAW }
 const TODO = { workspaceId: "ws1", appId: "app1", nodeId: "n1", io: "output" as const }
 
 async function renderViewer() {
   const { MarkdownViewerWindowContent } = await import("./MarkdownViewerWindowContent")
-  const r = renderWithTamagui(<MarkdownViewerWindowContent windowId="w-md" filePath="" todo={TODO} title="Landing de precios" />)
+  const r = renderWithTamagui(
+    <MarkdownViewerWindowContent
+      windowId="w-md"
+      filePath=""
+      todo={TODO}
+      title="Landing de precios"
+    />,
+  )
   await waitFor(() => r.getByText("Pricing page"))
   return r
 }
@@ -77,7 +114,9 @@ describe("Markdown viewer, Formatted / Source", () => {
   it("[TODOOV-AC-11] the toolbar shows the toggle with Formatted active; Source shows the raw markdown in a mono selectable block; Formatted restores the rendering; Download and Share work in both modes", async () => {
     Object.assign(URL, { createObjectURL: () => "blob:md", revokeObjectURL: () => {} })
     const downloads: string[] = []
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
       downloads.push(this.download)
     })
     const r = await renderViewer()
@@ -87,7 +126,10 @@ describe("Markdown viewer, Formatted / Source", () => {
     expect(selected(formatted)).toBe(true)
     expect(selected(source)).toBe(false)
     // The toggle sits before Download in the toolbar.
-    expect(source.compareDocumentPosition(r.getByTestId("markdown-download")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      source.compareDocumentPosition(r.getByTestId("markdown-download")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(r.queryByTestId("markdown-source")).toBeNull()
     expect(document.querySelector(".teros-md strong")?.textContent).toBe("really works")
 
@@ -132,7 +174,9 @@ describe("Markdown viewer, Formatted / Source", () => {
       const cs = getComputedStyle(strong)
       expect(cs.fontWeight).toBe("400")
       expect(cs.backgroundImage).toContain("linear-gradient")
-      expect(cs.backgroundImage).toContain(theme === "dark" ? "rgba(156, 107, 255, 0.14)" : "rgba(111, 39, 255, 0.12)")
+      expect(cs.backgroundImage).toContain(
+        theme === "dark" ? "rgba(217, 151, 38, 0.14)" : "rgba(212, 33, 41, 0.12)",
+      )
       r.unmount()
     }
   })

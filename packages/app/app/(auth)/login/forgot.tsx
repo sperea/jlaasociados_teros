@@ -2,12 +2,7 @@ import { useRouter } from "expo-router"
 import React, { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View } from "react-native"
-import {
-  AuthBanner,
-  AuthBrand,
-  AuthShell,
-  AuthTitle,
-} from "../../../src/components/auth/AuthShell"
+import { AuthBanner, AuthBrand, AuthShell, AuthTitle } from "../../../src/components/auth/AuthShell"
 import { Btn, Field, FieldLabel, T } from "../../../src/components/ui/ds"
 import { setPendingPasswordReset } from "../../../src/services/pendingPasswordReset"
 import {
@@ -18,6 +13,7 @@ import {
 import { getTerosClient } from "../../../src/services/terosClientSingleton"
 import { useAuthStore } from "../../../src/store/authStore"
 import { wsUrl } from "../../../src/config/runtime"
+import { authErrorMessage } from "../../../src/i18n/authErrors"
 import { useEmailSignUpAvailable } from "../../../src/components/setup/useSignUpStatus"
 
 type TerosClient = ReturnType<typeof getTerosClient>
@@ -79,7 +75,7 @@ export default function ForgotPassword() {
   const handleSubmit = async () => {
     const trimmed = email.trim()
     if (!trimmed || !trimmed.includes("@")) {
-      setError(t("auth.enterValidEmail", { defaultValue: "Enter a valid email address" }))
+      setError(t("auth.enterValidEmail", { defaultValue: "Introduce un email válido" }))
       return
     }
     if (submitting.current || throttle > 0) return
@@ -127,7 +123,12 @@ export default function ForgotPassword() {
 
     const onError = (err: unknown) => {
       cleanup()
-      setError(String(err || "") || t("auth.resetRequestFailed", { defaultValue: "Could not start the password reset" }))
+      setError(
+        authErrorMessage(
+          err,
+          t("auth.resetRequestFailed", { defaultValue: "No se pudo iniciar la recuperación" }),
+        ),
+      )
       setIsLoading(false)
     }
 
@@ -152,7 +153,9 @@ export default function ForgotPassword() {
           size="sm"
           icon="caret-left"
           // Opened directly (reload, pasted link) there is no history to go back to.
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(auth)/login/email"))}
+          onPress={() =>
+            router.canGoBack() ? router.back() : router.replace("/(auth)/login/email")
+          }
           testID="forgot-password-back"
         >
           {t("common.back")}
@@ -160,9 +163,10 @@ export default function ForgotPassword() {
       </View>
 
       <AuthTitle
-        title={t("auth.forgotPasswordTitle", { defaultValue: "Reset your password" })}
+        title={t("auth.forgotPasswordTitle", { defaultValue: "Restablece tu contraseña" })}
         lead={t("auth.forgotPasswordLead", {
-          defaultValue: "Enter your email and we'll send you a 6-digit code to set a new password.",
+          defaultValue:
+            "Introduce tu email y te enviaremos un código de 6 dígitos para crear una contraseña nueva.",
         })}
       />
 
@@ -210,15 +214,20 @@ export default function ForgotPassword() {
         >
           {throttle > 0
             ? t("auth.sendResetCodeIn", {
-                defaultValue: "You can request another code in {{seconds}}s",
+                defaultValue: "Puedes solicitar otro código en {{seconds}} s",
                 seconds: throttle,
               })
-            : t("auth.sendResetCode", { defaultValue: "Send reset code" })}
+            : t("auth.sendResetCode", { defaultValue: "Enviar código de recuperación" })}
         </Btn>
         {throttle > 0 && !isLoading ? (
-          <T step="sm" tone="text2" style={{ textAlign: "center", marginTop: 8 }} testID="forgot-password-throttle">
+          <T
+            step="sm"
+            tone="text2"
+            style={{ textAlign: "center", marginTop: 8 }}
+            testID="forgot-password-throttle"
+          >
             {t("auth.sendResetCodeIn", {
-              defaultValue: "You can request another code in {{seconds}}s",
+              defaultValue: "Puedes solicitar otro código en {{seconds}} s",
               seconds: throttle,
             })}
           </T>

@@ -24,7 +24,7 @@ export const homeWindowDefinition: WindowTypeDefinition<HomeWindowProps> = {
   displayName: "Home",
   icon: House,
   phIcon: "house",
-  color: "#6F27FF",
+  color: "#D42129",
   component: HomeWindowContent,
 
   defaultSize: { width: 1100, height: 760 },

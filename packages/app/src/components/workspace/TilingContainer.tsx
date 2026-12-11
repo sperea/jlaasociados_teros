@@ -10,7 +10,9 @@
  * - Title and notification syncing with chatStore
  */
 
+import { LinearGradient } from "expo-linear-gradient"
 import React, { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -18,9 +20,7 @@ import {
   ScrollView,
   View,
 } from "react-native"
-import { useTranslation } from "react-i18next"
 import { Popover, Separator, Text, XStack, YStack } from "tamagui"
-import { LinearGradient } from "expo-linear-gradient"
 import { useTabState } from "../../hooks/useTabState"
 import { canFloatWindowType, windowRegistry } from "../../services/windowRegistry"
 import {
@@ -28,14 +28,17 @@ import {
   selectActiveContainerId,
   useTilingStore,
 } from "../../store/tilingStore"
-import { useColors } from "../mca/primitives/useColors"
+import { useWindowChromeOf } from "../../store/windowChromeStore"
 import { colors as semanticColors, surface } from "../mca/primitives/colors"
+import { FONT_SANS } from "../mca/primitives/fonts"
+import { useColors } from "../mca/primitives/useColors"
+import { CountPill, Ph, WorkingDot } from "../ui/ds"
 import { type DropZone, useDragDrop } from "./DragDropContext"
-import { WindowContent } from "./WindowContent"
-import { useAwakeTabs } from "./useAwakeTabs"
-import { requestCloseWindow, requestCloseWindows } from "./windowClose"
 import { TabContext, type TabContextValue } from "./TabContext"
 import { TabStatusSlot } from "./TabStatusSlot"
+import { buildTabColors } from "./tabColors"
+import { measureTab, TAB_FADE, TAB_TITLE_KEEP, tabStripReveal } from "./tabStrip"
+import { useAwakeTabs } from "./useAwakeTabs"
 import {
   TabContextMenu,
   TabMarks,
@@ -43,16 +46,8 @@ import {
   WindowMenuSection,
   WindowRing,
 } from "./WindowChrome"
-import { useWindowChromeOf } from "../../store/windowChromeStore"
-import { buildTabColors } from "./tabColors"
-import {
-  measureTab,
-  TAB_FADE,
-  TAB_TITLE_KEEP,
-  tabStripReveal,
-} from "./tabStrip"
-import { CountPill, Ph, WorkingDot } from "../ui/ds"
-import { FONT_SANS } from "../mca/primitives/fonts"
+import { WindowContent } from "./WindowContent"
+import { requestCloseWindow, requestCloseWindows } from "./windowClose"
 
 interface Props {
   container: ContainerNode
@@ -653,7 +648,15 @@ export function TilingContainer({ container }: Props) {
               colors={[c.bgSheet, "transparent"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: TAB_FADE, zIndex: 3, pointerEvents: "none" }}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: TAB_FADE,
+                zIndex: 3,
+                pointerEvents: "none",
+              }}
             />
           )}
           {tabOverflow.right && (
@@ -661,7 +664,15 @@ export function TilingContainer({ container }: Props) {
               colors={["transparent", c.bgSheet]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: TAB_FADE, zIndex: 3, pointerEvents: "none" }}
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: TAB_FADE,
+                zIndex: 3,
+                pointerEvents: "none",
+              }}
             />
           )}
         </View>
@@ -959,7 +970,13 @@ function TabDropIndicator() {
 // ============================================
 
 interface DraggableTabProps {
-  window: { id: string; type: string; props: Record<string, any>; hasNotification: boolean; preview?: boolean }
+  window: {
+    id: string
+    type: string
+    props: Record<string, any>
+    hasNotification: boolean
+    preview?: boolean
+  }
   containerId: string
   isActive: boolean
   isContainerActive: boolean
@@ -1090,7 +1107,10 @@ function DraggableTab({
   return (
     <XStack
       data-tab="true"
-      {...({ "data-fx": isActive ? "tab-on" : undefined, "data-window-id": window.id } as unknown as Record<string, never>)}
+      {...({
+        "data-fx": isActive ? "tab-on" : undefined,
+        "data-window-id": window.id,
+      } as unknown as Record<string, never>)}
       flex={useFixedWidth ? undefined : 1}
       width={useFixedWidth ? MAX_TAB_WIDTH : undefined}
       maxWidth={MAX_TAB_WIDTH}
@@ -1161,7 +1181,7 @@ function DraggableTab({
           justifyContent="center"
           alignItems="center"
           opacity={on ? 0.6 : isHovered ? 0.6 : 0}
-          hoverStyle={{ backgroundColor: on ? "rgba(111,39,255,0.12)" : c.wash2, opacity: 1 }}
+          hoverStyle={{ backgroundColor: on ? "rgba(212,33,41,0.12)" : c.wash2, opacity: 1 }}
           onPress={handlePinClick}
           accessibilityRole="button"
           accessibilityLabel={t("windows.pinTab")}
@@ -1176,7 +1196,7 @@ function DraggableTab({
         justifyContent="center"
         alignItems="center"
         opacity={on ? 0.6 : isHovered ? 0.8 : 0}
-        hoverStyle={{ backgroundColor: on ? "rgba(111,39,255,0.12)" : c.wash2, opacity: 1 }}
+        hoverStyle={{ backgroundColor: on ? "rgba(212,33,41,0.12)" : c.wash2, opacity: 1 }}
         onPress={handleCloseClick}
         accessibilityRole="button"
         accessibilityLabel={t("windows.closeTab")}

@@ -16,7 +16,9 @@ const h = vi.hoisted(() => ({
   },
 }))
 
-vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }) }))
+vi.mock("expo-router", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
+}))
 vi.mock("../../services/terosClientSingleton", () => ({ getTerosClient: () => h.client }))
 vi.mock("./useSocialAuth", () => ({
   useSocialAuth: () => ({ google: vi.fn(), github: vi.fn(), microsoft: vi.fn() }),
@@ -27,7 +29,6 @@ vi.mock("./useSignInMethods", () => ({
 vi.mock("../setup/useSignUpStatus", () => ({ useEmailSignUpAvailable: () => false }))
 
 import Forgot from "../../../app/(auth)/login/forgot"
-import SignUp from "../../../app/(auth)/login/signup"
 
 async function renderPage(Page: () => any) {
   let utils!: ReturnType<typeof render>
@@ -55,21 +56,23 @@ function look(el: HTMLElement) {
 
 beforeEach(() => {
   ;(window as any).__TEROS_CONFIG__ = { backendUrl: "", wsUrl: "", edition: "self-hosted" }
-  useAuthStore.setState({ user: null, sessionToken: null, isAuthenticated: false, isHydrated: true } as any)
+  useAuthStore.setState({
+    user: null,
+    sessionToken: null,
+    isAuthenticated: false,
+    isHydrated: true,
+  } as any)
 })
 
 describe("this Teros cannot send email", () => {
-  it("is the same amber banner on sign-up and on forgot-password, with no extra wrapper on sign-up", async () => {
-    const signup = await renderPage(SignUp)
-    const off = signup.getByTestId("signup-email-off")
-    const signupLook = look(off)
-    expect(off.parentElement?.getAttribute("style") ?? "").not.toMatch(/margin-top: 12px/)
-    signup.unmount()
-
+  it("shows the amber banner on forgot-password", async () => {
     const forgot = await renderPage(Forgot)
-    const forgotLook = look(forgot.getByTestId("forgot-password-no-email"))
+    const off = forgot.getByTestId("forgot-password-no-email")
+    const forgotLook = look(off)
     forgot.unmount()
 
-    expect(forgotLook).toEqual(signupLook)
+    expect(off.textContent).toMatch(/email|correo/)
+    expect(forgotLook.bg).not.toBe("")
+    expect(forgotLook.border).not.toBe("")
   })
 })

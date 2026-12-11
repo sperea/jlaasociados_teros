@@ -19,7 +19,7 @@ export const setupWindowDefinition: WindowTypeDefinition<SetupWindowProps> = {
   displayName: "Setup",
   icon: Wrench,
   phIcon: "wrench",
-  color: "#6F27FF",
+  color: "#D42129",
   component: SetupWindowContent,
   defaultSize: { width: 860, height: 760 },
   minSize: { width: 420, height: 400 },

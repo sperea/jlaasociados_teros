@@ -5,108 +5,102 @@
  * Call bootstrapServer() from index.ts after secrets/DB are ready.
  */
 
-import { createServer } from 'http'
-import { NavbarPinsService } from '../services/navbar-pins-service'
-import { resolve } from 'path'
-import type { Db, MongoClient } from 'mongodb'
-import { WebSocketServer } from 'ws'
-import { config } from '../config'
+import { createServer } from "http"
+import type { Db, MongoClient } from "mongodb"
+import { resolve } from "path"
+import { WebSocketServer } from "ws"
+import { config } from "../config"
+import { NavbarPinsService } from "../services/navbar-pins-service"
 
 /** Read an optional env var (same semantics as config.ts's helper). */
 function optionalEnv(name: string): string | undefined {
   const v = process.env[name]
-  return v === undefined || v === '' ? undefined : v
+  return v === undefined || v === "" ? undefined : v
 }
 
-import { type Container, Tokens } from '../container'
-import { initAuthService } from '../auth/auth-service'
-import { getDevAutologin, initDevAutologin } from '../auth/dev-autologin'
-import { AgentProvisioningService } from '../services/agent-provisioning-service'
-import { maybeAutoSeedDevUser } from '../services/dev-seed'
-import { auditLogger } from '../lib/audit-logger'
-import { applySocialSignIn } from '../auth/social-sign-in-config'
-import type { McaOAuth } from '../auth/mca-oauth'
-import type { AuthManager } from '../auth/auth-manager'
-import type { SecretsManager } from '../secrets/secrets-manager'
-import { EventHandler } from '../handlers/event-handler'
-import { GitHubAppService } from '../auth/github-app'
-import { GitHubWebhookHandler } from '../handlers/github-webhook-handler'
-import { LatitudeWebhookHandler } from '../handlers/latitude-webhook-handler'
-import { AppWebhookHandler } from '../handlers/app-webhook-handler'
-import { createLogger } from '../lib/logger'
-import { extractClientIp } from '../lib/http-security'
-import { RateLimiter } from '../services/rate-limiter'
-import { HttpAuthHandler } from '../handlers/http-auth-handler'
-import { HttpFileHandler } from '../handlers/http-file-handler'
-import { HttpMcaAuthHandler } from '../handlers/http-mca-auth-handler'
-import { HttpMediaHandler } from '../handlers/http-media-handler'
-import { HttpUploadHandler } from '../handlers/http-upload-handler'
-import { HttpShareHandler } from '../handlers/http-share-handler'
-import { VoiceHandler } from '../handlers/voice-handler'
-import { VoiceLoop } from '../handlers/voice-loop'
-import { WebSocketHandler } from '../handlers/websocket-handler'
-import { FeedbackService } from '../services/feedback-service'
-import { TerosGuardService } from '../services/teros-guard-service'
-import { createCachedGlobalFlag } from '../services/cached-global-flag'
-import { createAdminRoutes } from '../routes/admin-routes'
-import { createBoardRoutes } from '../routes/board-routes'
-import { createCostsRoutes } from '../routes/costs-routes'
-import {
-  costsAccessLogger,
-  resolveCostsApiKeyFrom,
-  resolveCostsEnv,
-} from '../services/costs-auth'
-import { createAutomateRoutes } from '../routes/automate-routes'
-import { AutomateModel } from '../models/automate'
-import { AutomateRunner } from '../services/automate-runner'
-import { wireAutomateQuota } from '../services/automate-quota'
-import { createMcaCallbackRoutes } from '../routes/mca-callback-routes'
-import { AwaitingAuthRegistry } from '../handlers/message/awaiting-auth-registry'
-import { setMcaActionDeps } from '../mca-actions'
-import { createProviderOAuthRoutes } from '../routes/provider-oauth-routes'
-import { createG2Routes } from '../routes/g2-routes'
-import { MCP_TASKS_PATH, createMcpTasksRoutes } from '../routes/mcp-tasks-routes'
-import { ClaudeCodeRunner } from '../services/terminal/claude-code-runner'
-import { createTerminalRoutes, feedChannelEvent } from '../routes/terminal-routes'
-import { McaConnectionManager } from '../services/mca-connection-manager'
-import { RemoteDeviceGateway } from '../services/remote-device-gateway'
-import { RemoteKeepaliveService } from '../services/remote-keepalive-service'
-import { MongoRemoteDeviceBindingRegistry } from '../models/remote-device-bindings'
-import { RemoteTransferService } from '../services/remote-transfer-service'
-import { TermHostManager } from '../services/terminal/term-host'
-import { TerminalStreamServer } from '../services/terminal/stream-server'
-import { McaStreamRelay } from '../services/mca-stream-relay'
-import { RemoteOfflineNotifier } from '../services/remote-offline-notifier'
-import { createAuthManagerKeyResolver } from '../services/remote-device-key-resolver'
+import { ensureWorkflowIndexes } from "@teros/workflows/models"
+import { resolveApiToken } from "../auth/api-tokens"
+import type { AuthManager } from "../auth/auth-manager"
+import { initAuthService } from "../auth/auth-service"
+import { ensureBootstrapAdmin } from "../auth/default-admin"
+import { getDevAutologin, initDevAutologin } from "../auth/dev-autologin"
+import { GitHubAppService } from "../auth/github-app"
+import type { McaOAuth } from "../auth/mca-oauth"
+import { applySocialSignIn } from "../auth/social-sign-in-config"
+import { type Container, Tokens } from "../container"
+import { ensureAllIndexes } from "../db/indexes"
+import { AppWebhookHandler } from "../handlers/app-webhook-handler"
+import { EventHandler } from "../handlers/event-handler"
+import { FlowWebhookHandler } from "../handlers/flow-webhook-handler"
+import { GitHubWebhookHandler } from "../handlers/github-webhook-handler"
+import { HttpAuthHandler } from "../handlers/http-auth-handler"
+import { HttpFileHandler } from "../handlers/http-file-handler"
+import { HttpMcaAuthHandler } from "../handlers/http-mca-auth-handler"
+import { HttpMediaHandler } from "../handlers/http-media-handler"
+import { HttpShareHandler } from "../handlers/http-share-handler"
+import { HttpUploadHandler } from "../handlers/http-upload-handler"
+import { LatitudeWebhookHandler } from "../handlers/latitude-webhook-handler"
+import { AwaitingAuthRegistry } from "../handlers/message/awaiting-auth-registry"
+import { VoiceHandler } from "../handlers/voice-handler"
+import { VoiceLoop } from "../handlers/voice-loop"
+import { WebSocketHandler } from "../handlers/websocket-handler"
+import { auditLogger } from "../lib/audit-logger"
+import { extractClientIp } from "../lib/http-security"
+import { createLogger } from "../lib/logger"
+import { killForeignPortHolders } from "../lib/port-ownership"
+import { setMcaActionDeps } from "../mca-actions"
+import { runMigrations } from "../migrations/runner"
+import { AutomateModel } from "../models/automate"
+import { MongoRemoteDeviceBindingRegistry } from "../models/remote-device-bindings"
+import { MongoRemoteDeviceRegistry } from "../models/remote-devices"
+import { createAdminRoutes } from "../routes/admin-routes"
+import { createAgentAppsStorageRoutes } from "../routes/agent-apps-storage-routes"
+import { createAutomateRoutes } from "../routes/automate-routes"
+import { createBoardRoutes } from "../routes/board-routes"
+import { createCostsRoutes } from "../routes/costs-routes"
+import { createG2Routes } from "../routes/g2-routes"
+import { createMcaCallbackRoutes } from "../routes/mca-callback-routes"
+import { createMcpTasksRoutes, MCP_TASKS_PATH } from "../routes/mcp-tasks-routes"
+import { createMetricsRoute } from "../routes/metrics-routes"
+import { createProviderOAuthRoutes } from "../routes/provider-oauth-routes"
+import { createTerminalRoutes, feedChannelEvent } from "../routes/terminal-routes"
+import type { SecretsManager } from "../secrets/secrets-manager"
+import { AgentProvisioningService } from "../services/agent-provisioning-service"
+import { AgentUsageSentryAlerts } from "../services/agent-usage-sentry-alerts"
+import { wireAutomateQuota } from "../services/automate-quota"
+import { AutomateRunner } from "../services/automate-runner"
+import { createCachedGlobalFlag } from "../services/cached-global-flag"
+import { costsAccessLogger, resolveCostsApiKeyFrom, resolveCostsEnv } from "../services/costs-auth"
+import { maybeAutoSeedDevUser } from "../services/dev-seed"
 import {
   mongoDevmodeRemotePairings,
   readDevmodeRemoteKey,
   startDevmodeRemotePairing,
-} from '../services/devmode/remote-pairing'
-import { MongoRemoteDeviceRegistry } from '../models/remote-devices'
+} from "../services/devmode/remote-pairing"
+import { getEmailService, isEmailConfigured, rememberEmailDb } from "../services/email-service"
+import { FeedbackService } from "../services/feedback-service"
+import { FlowEventService } from "../services/flow-event-service"
+import { FlowWebhookService } from "../services/flow-webhook-service"
+import { InstanceRegistry } from "../services/instance-registry"
+import { runMcaBootSync } from "../services/mca-boot-sync"
+import { McaConnectionManager } from "../services/mca-connection-manager"
+import { McaStreamRelay } from "../services/mca-stream-relay"
+import { RateLimiter } from "../services/rate-limiter"
+import { RemoteDeviceGateway } from "../services/remote-device-gateway"
+import { createAuthManagerKeyResolver } from "../services/remote-device-key-resolver"
+import { RemoteKeepaliveService } from "../services/remote-keepalive-service"
+import { RemoteOfflineNotifier } from "../services/remote-offline-notifier"
+import { RemoteTransferService } from "../services/remote-transfer-service"
+import { ResumeService } from "../services/resume-service"
+import { ClaudeCodeRunner } from "../services/terminal/claude-code-runner"
+import { TerminalStreamServer } from "../services/terminal/stream-server"
+import { TermHostManager } from "../services/terminal/term-host"
+import { TerosGuardService } from "../services/teros-guard-service"
+import { TodoAutoArchiveService } from "../services/todo-auto-archive-service"
+import { setTodoBusDispatch, setTodoEventRecorder } from "../services/todo-event-emitters"
+import { TodoEventRecorder } from "../services/todo-event-recorder"
 import { ActionBridgeManager } from "../services/workflow-action-bridge"
 import { WorkflowToolExecutor } from "../services/workflow-tool-executor"
-import { ensureWorkflowIndexes } from "@teros/workflows/models"
-import { ResumeService } from '../services/resume-service'
-import { InstanceRegistry } from '../services/instance-registry'
-import { FlowWebhookService } from '../services/flow-webhook-service'
-import { FlowEventService } from '../services/flow-event-service'
-import { FlowWebhookHandler } from '../handlers/flow-webhook-handler'
-import { getEmailService, isEmailConfigured, rememberEmailDb } from '../services/email-service'
-import { setTodoBusDispatch, setTodoEventRecorder } from '../services/todo-event-emitters'
-import { TodoEventRecorder } from '../services/todo-event-recorder'
-import { TodoAutoArchiveService } from '../services/todo-auto-archive-service'
-import { runMcaBootSync } from '../services/mca-boot-sync'
-import { runMigrations } from '../migrations/runner'
-import { ensureAllIndexes } from '../db/indexes'
-import { createHttpHandler } from './http-server'
-import { registerDependencies } from './container-setup'
-import { notifyProcessManagerReady } from './process-manager'
-import { killForeignPortHolders } from '../lib/port-ownership'
-import { type BackfillMarker, runCoreAppsBackfillOnce } from './core-apps-backfill'
-import { AgentUsageSentryAlerts } from '../services/agent-usage-sentry-alerts'
-import { createMetricsRoute } from '../routes/metrics-routes'
-import { createAgentAppsStorageRoutes } from '../routes/agent-apps-storage-routes'
 import {
   billingMetricsSources,
   billingWsDeps,
@@ -114,8 +108,11 @@ import {
   drainBillingJobs,
   seedBillingAtBoot,
   startBillingJobs,
-} from './billing-runtime'
-import { resolveApiToken } from '../auth/api-tokens'
+} from "./billing-runtime"
+import { registerDependencies } from "./container-setup"
+import { type BackfillMarker, runCoreAppsBackfillOnce } from "./core-apps-backfill"
+import { createHttpHandler } from "./http-server"
+import { notifyProcessManagerReady } from "./process-manager"
 
 export interface BootstrapInput {
   container: Container
@@ -141,7 +138,7 @@ export async function bootstrapServer({
   // Register all dependencies in the DI container
   registerDependencies(container, db, secretsManager, authManager, mcaOAuth)
   await container.init()
-  console.log('Container initialized')
+  console.log("Container initialized")
 
   // -------------------------------------------------------------------------
   // EMAIL SERVICE
@@ -157,18 +154,18 @@ export async function bootstrapServer({
   // -------------------------------------------------------------------------
 
   const authService = initAuthService(db)
-  console.log('AuthService initialized')
+  console.log("AuthService initialized")
 
   // Dev auto-login (local only): resolved once here, logs loudly when on or refused
   initDevAutologin()
 
   // Security audit logger (Req 6.5.1)
   auditLogger.init(db)
-  console.log('AuditLogger initialized')
+  console.log("AuditLogger initialized")
 
   applySocialSignIn(db, secretsManager, config.server.port)
 
-  console.log('MCA OAuth initialized')
+  console.log("MCA OAuth initialized")
 
   // -------------------------------------------------------------------------
   // GET SERVICES FROM CONTAINER
@@ -197,11 +194,15 @@ export async function bootstrapServer({
   // Provision system apps when a workspace is created. Finds the owner's
   // superagents (workspaceId=null) and ensures they have access to system
   // apps in the new workspace. Idempotent — safe on every creation.
-  const navbarPinsService = new NavbarPinsService(container.get(Tokens.Db), workspaceService, container.get(Tokens.PubSubService))
+  const navbarPinsService = new NavbarPinsService(
+    container.get(Tokens.Db),
+    workspaceService,
+    container.get(Tokens.PubSubService),
+  )
   workspaceService.setOnWorkspaceCreated(async (workspace) => {
     // NAV-REQ-24: a new workspace starts with its factory navbar pins.
     await navbarPinsService.seedFactoryPins(workspace.workspaceId, workspace.ownerId)
-    const agentsCollection = container.get(Tokens.Db).collection('agents')
+    const agentsCollection = container.get(Tokens.Db).collection("agents")
     const superagents = await agentsCollection
       .find({ ownerId: workspace.ownerId, workspaceId: { $in: [null, undefined] as any } })
       .toArray()
@@ -235,7 +236,7 @@ export async function bootstrapServer({
   await pubSubService.init()
 
   const feedbackService = new FeedbackService(db, pubSubService)
-  console.log('FeedbackService initialized')
+  console.log("FeedbackService initialized")
 
   pubSubService.setEventHandler(eventHandler.handleScheduledEvent.bind(eventHandler))
   pubSubService.setSessionManager(sessionManager)
@@ -250,8 +251,10 @@ export async function bootstrapServer({
   // Terminal sessions live in per-workspace terminal hosts (tmux) that outlive
   // this process: re-attach to the ones still running before serving terminals.
   // TERMINAL_HOSTS=0 keeps the legacy one-docker-exec-per-session PTYs.
-  if (process.env.TERMINAL_HOSTS !== '0') {
-    ptyManager.useTermHosts(new TermHostManager({ stackId: process.env.TERMINAL_STACK_ID ?? db.databaseName }))
+  if (process.env.TERMINAL_HOSTS !== "0") {
+    ptyManager.useTermHosts(
+      new TermHostManager({ stackId: process.env.TERMINAL_STACK_ID ?? db.databaseName }),
+    )
     void ptyManager.adoptTermHosts()
   }
   const terminalStream = new TerminalStreamServer(db, ptyManager)
@@ -263,14 +266,12 @@ export async function bootstrapServer({
   const mcaEventSubscriptionService = container.get(Tokens.MCAEventSubscriptionService)
   await mcaEventSubscriptionService.init()
   mcaEventSubscriptionService.setPubSubService(pubSubService)
-  mcaEventSubscriptionService.setEventInjector(
-    eventHandler.handleScheduledEvent.bind(eventHandler),
-  )
-  mcaEventSubscriptionService.setCreateChannelFn(
-    async (userId, agentId, metadata) => channelManager.createChannel(userId, agentId, metadata),
+  mcaEventSubscriptionService.setEventInjector(eventHandler.handleScheduledEvent.bind(eventHandler))
+  mcaEventSubscriptionService.setCreateChannelFn(async (userId, agentId, metadata) =>
+    channelManager.createChannel(userId, agentId, metadata),
   )
   mcaEventSubscriptionService.setGetAgentUserIdFn(async (agentId) => {
-    const agent = await db.collection('agents').findOne({ agentId })
+    const agent = await db.collection("agents").findOne({ agentId })
     return agent?.ownerId ?? null
   })
   // Layer 4 — channel owner resolver for defense-in-depth (TER-358).
@@ -287,15 +288,15 @@ export async function bootstrapServer({
   // workspace in the envelope) so Automate starters, flows and generic
   // channel subscriptions can react to it.
   const todoSubscriptionService = container.get(Tokens.TodoSubscriptionService)
-  todoSubscriptionService.setEventInjector(
-    eventHandler.handleScheduledEvent.bind(eventHandler),
-  )
+  todoSubscriptionService.setEventInjector(eventHandler.handleScheduledEvent.bind(eventHandler))
   setTodoBusDispatch(async (event) => {
     await mcaEventSubscriptionService.dispatch({ topic: event.topic, payload: event.payload })
   })
   // Events and daily statistics of the tasks of the tree (UTT-REQ-14).
   const todoEventRecorder = new TodoEventRecorder(db)
-  setTodoEventRecorder((workspaceId, eventType, payload) => todoEventRecorder.record(workspaceId, eventType, payload))
+  setTodoEventRecorder((workspaceId, eventType, payload) =>
+    todoEventRecorder.record(workspaceId, eventType, payload),
+  )
 
   const featureFlagService = container.get(Tokens.FeatureFlagService)
   await featureFlagService.syncRegistry()
@@ -311,40 +312,50 @@ export async function bootstrapServer({
 
   const todoAutoplayService = container.get(Tokens.TodoAutoplayService)
 
-  await seedBillingAtBoot(db, secretsManager.system<{ apiKey: string }>('fireworks')?.apiKey)
+  await seedBillingAtBoot(db, secretsManager.system<{ apiKey: string }>("fireworks")?.apiKey)
 
   const mcaManager = container.has(Tokens.McaManager) ? container.get(Tokens.McaManager) : null
   if (mcaManager) {
     if (config.agentApps.enabled) {
       const stationCount = Object.keys(config.agentApps.stations).length
-      const defaultUrl = config.agentApps.defaultStationUrl ?? 'none'
-      console.log(`Agent Apps Bridge initialized (${stationCount} stations, default: ${defaultUrl})`)
+      const defaultUrl = config.agentApps.defaultStationUrl ?? "none"
+      console.log(
+        `Agent Apps Bridge initialized (${stationCount} stations, default: ${defaultUrl})`,
+      )
 
       // Fire-and-forget catalog discovery from all stations
       const bridge = mcaManager as any
-      if (typeof bridge.discoverApps === 'function') {
+      if (typeof bridge.discoverApps === "function") {
         setImmediate(async () => {
           try {
             const result = await bridge.discoverApps()
-            console.log(`[AgentApps] Catalog discovery: ${result.discovered.length} apps found, ${result.errors.length} errors`)
+            console.log(
+              `[AgentApps] Catalog discovery: ${result.discovered.length} apps found, ${result.errors.length} errors`,
+            )
 
             // Persist discovered apps to mca_catalog
             for (const app of result.discovered) {
               const now = new Date().toISOString()
-              await db.collection('mca_catalog').updateOne(
+              await db.collection("mca_catalog").updateOne(
                 { mcaId: app.appId },
                 {
                   $set: {
                     name: app.name,
                     description: `Agent App: ${app.name}`,
                     tools: app.tools.map((t: any) => t.name),
-                    status: 'active',
+                    status: "active",
                     updatedAt: now,
-                    'runtime.transport': 'agent-apps',
-                    'runtime.stationUrl': app.stationUrl,
-                    'runtime.stationId': app.stationId,
-                    'runtime.version': app.version,
-                    availability: { enabled: true, hidden: false, system: false, multi: true, role: 'user' },
+                    "runtime.transport": "agent-apps",
+                    "runtime.stationUrl": app.stationUrl,
+                    "runtime.stationId": app.stationId,
+                    "runtime.version": app.version,
+                    availability: {
+                      enabled: true,
+                      hidden: false,
+                      system: false,
+                      multi: true,
+                      role: "user",
+                    },
                   },
                   $setOnInsert: { mcaId: app.appId, createdAt: now },
                 },
@@ -352,21 +363,24 @@ export async function bootstrapServer({
               )
 
               // Populate static tools cache on the bridge
-              if (typeof bridge.setStaticToolsForMca === 'function') {
-                bridge.setStaticToolsForMca(app.appId, app.tools.map((t: any) => ({
-                  name: t.name,
-                  description: t.description,
-                  inputSchema: {
-                    type: 'object',
-                    properties: t.parameters?.properties ?? {},
-                    required: t.parameters?.required,
-                  },
-                  ...(t.annotations ? { annotations: t.annotations } : {}),
-                })))
+              if (typeof bridge.setStaticToolsForMca === "function") {
+                bridge.setStaticToolsForMca(
+                  app.appId,
+                  app.tools.map((t: any) => ({
+                    name: t.name,
+                    description: t.description,
+                    inputSchema: {
+                      type: "object",
+                      properties: t.parameters?.properties ?? {},
+                      required: t.parameters?.required,
+                    },
+                    ...(t.annotations ? { annotations: t.annotations } : {}),
+                  })),
+                )
               }
             }
           } catch (err) {
-            console.error('[AgentApps] Catalog discovery failed:', err)
+            console.error("[AgentApps] Catalog discovery failed:", err)
           }
         })
       }
@@ -376,11 +390,11 @@ export async function bootstrapServer({
     }
   }
 
-  console.log('Session store initialized')
-  if (secretsManager.hasSystem('anthropic')) {
-    console.log('LLM support: Anthropic API key configured (system secret)')
+  console.log("Session store initialized")
+  if (secretsManager.hasSystem("anthropic")) {
+    console.log("LLM support: Anthropic API key configured (system secret)")
   } else {
-    console.log('LLM support: No system Anthropic key — users must configure their own provider')
+    console.log("LLM support: No system Anthropic key — users must configure their own provider")
   }
 
   // -------------------------------------------------------------------------
@@ -392,7 +406,7 @@ export async function bootstrapServer({
     db,
     authManager,
     mcaOAuth,
-    db.collection('mca_catalog'),
+    db.collection("mca_catalog"),
   )
   const githubWebhookHandler = new GitHubWebhookHandler(githubAppService, secretsManager)
   // F4·C1 — Latitude signal webhook. Present only when the HMAC secret is set;
@@ -403,7 +417,7 @@ export async function bootstrapServer({
         container.get(Tokens.LatitudeSignalIndex),
         latitudeWebhookSecret,
         process.env.LATITUDE_BASE_URL,
-        createLogger('LatitudeWebhookHandler'),
+        createLogger("LatitudeWebhookHandler"),
       )
     : undefined
   const appWebhookHandler = new AppWebhookHandler(
@@ -422,13 +436,14 @@ export async function bootstrapServer({
   )
   const httpUploadHandler = new HttpUploadHandler(db, authService, pubSubService)
   const httpMediaHandler = new HttpMediaHandler(authService, mcaManager?.getContainerManager())
-  const httpFileHandler = new HttpFileHandler(db, authService, volumeService, workspaceService, channelManager)
-  const httpShareHandler = new HttpShareHandler(
+  const httpFileHandler = new HttpFileHandler(
     db,
+    authService,
     volumeService,
     workspaceService,
-    shareService,
+    channelManager,
   )
+  const httpShareHandler = new HttpShareHandler(db, volumeService, workspaceService, shareService)
 
   const adminRoutes = createAdminRoutes({ db, secretsManager, pubSubService, sessionManager })
   const boardRoutes = createBoardRoutes({ db, workspaceService, sessionManager })
@@ -497,18 +512,21 @@ export async function bootstrapServer({
   mcaOAuth?.setOnAppAuthReady((userId: string, appId: string) => {
     const entry = awaitingAuth.consume(userId, appId)
     if (!entry) return
-    const authLog = createLogger('AppAuthReady')
-    authLog.info({ channelId: entry.channelId, appId, userId }, 'Auth ready — waking awaiting channel')
+    const authLog = createLogger("AppAuthReady")
+    authLog.info(
+      { channelId: entry.channelId, appId, userId },
+      "Auth ready — waking awaiting channel",
+    )
     void (async () => {
       try {
         if (!wsHandlerRef) {
-          authLog.warn({ channelId: entry.channelId }, 'Auth-ready wake: wsHandler not ready yet')
+          authLog.warn({ channelId: entry.channelId }, "Auth-ready wake: wsHandler not ready yet")
           return
         }
         const messageHandler = wsHandlerRef.getMessageHandler()
         await messageHandler.handleAuthReadyWake(entry.channelId, appId)
       } catch (err) {
-        authLog.error({ err, channelId: entry.channelId, appId }, 'Auth-ready wake failed')
+        authLog.error({ err, channelId: entry.channelId, appId }, "Auth-ready wake failed")
       }
     })()
   })
@@ -519,7 +537,7 @@ export async function bootstrapServer({
     providerService,
     pubSubService,
     getWakeUpCallback: () => {
-      if (!wsHandlerRef) throw new Error('[G2] wsHandler not yet initialized')
+      if (!wsHandlerRef) throw new Error("[G2] wsHandler not yet initialized")
       return wsHandlerRef.getAgentWakeUpCallback()
     },
   })
@@ -533,7 +551,7 @@ export async function bootstrapServer({
     db,
     channelManager,
     getWakeUpCallback: () => {
-      if (!wsHandlerRef) throw new Error('[Terminal] wsHandler not yet initialized')
+      if (!wsHandlerRef) throw new Error("[Terminal] wsHandler not yet initialized")
       return wsHandlerRef.getAgentWakeUpCallback()
     },
     // Wire permission resolution to the in-memory PermissionManager so that
@@ -589,13 +607,19 @@ export async function bootstrapServer({
   // Mongo-backed rate limiter — shared by the HTTP edge and the /ws handshake.
   // Null (disabled) only when RATE_LIMIT_ENABLED=false.
   const rateLimiter = config.security.rateLimit.enabled
-    ? new RateLimiter(db, createLogger('RateLimiter'))
+    ? new RateLimiter(db, createLogger("RateLimiter"))
     : null
 
   // Agent Apps routes (station → host push announcements)
-  let agentAppsRoutes: ((req: import('http').IncomingMessage, res: import('http').ServerResponse, url: string) => Promise<boolean>) | undefined
+  let agentAppsRoutes:
+    | ((
+        req: import("http").IncomingMessage,
+        res: import("http").ServerResponse,
+        url: string,
+      ) => Promise<boolean>)
+    | undefined
   if (config.agentApps.enabled && mcaManager) {
-    const { createAgentAppsRoutes } = await import('../routes/agent-apps-routes')
+    const { createAgentAppsRoutes } = await import("../routes/agent-apps-routes")
     agentAppsRoutes = createAgentAppsRoutes({
       db,
       bridge: mcaManager as any,
@@ -604,7 +628,7 @@ export async function bootstrapServer({
       onCatalogUpdated: () => {
         // Broadcast to all connected WebSocket clients that the catalog changed.
         // Clients will refetch app.list-catalog on receiving this.
-        const msg = JSON.stringify({ type: 'event', event: 'catalog:updated' })
+        const msg = JSON.stringify({ type: "event", event: "catalog:updated" })
         for (const client of wss.clients) {
           if (client.readyState === 1) client.send(msg)
         }
@@ -632,7 +656,7 @@ export async function bootstrapServer({
   // 20260920_001_agent_apps_storage_indexes (registered in the migration runner).
   // Dynamic collection indexes are still ensured at runtime by CallbackHandlers
   // on the first storage_put to each agent_app_storage_* collection.
-  console.log('AgentApps storage routes initialized')
+  console.log("AgentApps storage routes initialized")
 
   // -------------------------------------------------------------------------
   // FLOW WEBHOOK SERVICE (Phase 4)
@@ -689,10 +713,10 @@ export async function bootstrapServer({
   // constructed AFTER the WebSocketHandler (it needs the messageHandler the
   // wsHandler owns), so the admin-api voice-telemetry actions resolve it
   // lazily through this holder — null until the loop exists, then the loop.
-  let voiceLoopRef: import('../handlers/voice-loop').VoiceLoop | null = null
+  let voiceLoopRef: import("../handlers/voice-loop").VoiceLoop | null = null
 
   const wss = new WebSocketServer({ noServer: true })
-  console.log('WebSocket server created (noServer mode)')
+  console.log("WebSocket server created (noServer mode)")
 
   const wsHandler = new WebSocketHandler(wss, sessionManager, channelManager, db, sessionStore, {
     clock: container.get(Tokens.Clock),
@@ -752,7 +776,10 @@ export async function bootstrapServer({
   // and the todo actions reach the service through the MCA action deps.
   todoAutoplayService.setWakeUpCallback(wsHandler.getAgentWakeUpCallback())
   wsHandler.getMessageHandler().setTodoAutoplayService(todoAutoplayService)
-  setMcaActionDeps({ todoAutoplay: todoAutoplayService, todoSubscriptions: todoSubscriptionService })
+  setMcaActionDeps({
+    todoAutoplay: todoAutoplayService,
+    todoSubscriptions: todoSubscriptionService,
+  })
   // Claude Code runner (CCR): tasks of `runner: 'claude-code'` agents are worked
   // by a Claude Code session in the workspace's terminal host. The session
   // reaches the tasks MCP endpoint the way MCA containers reach the backend
@@ -762,8 +789,9 @@ export async function bootstrapServer({
     wsRouter: wsHandler.getWsRouter(),
     mcpUrl:
       process.env.TEROS_TASKS_MCP_URL ||
-      `http://${process.env.MCA_CALLBACK_HOST || 'host.docker.internal'}:${config.server.callbackPort}${MCP_TASKS_PATH}`,
-    broadcast: (workspaceId, node, action) => todoAutoplayService.broadcastNodeChanged(workspaceId, node, action),
+      `http://${process.env.MCA_CALLBACK_HOST || "host.docker.internal"}:${config.server.callbackPort}${MCP_TASKS_PATH}`,
+    broadcast: (workspaceId, node, action) =>
+      todoAutoplayService.broadcastNodeChanged(workspaceId, node, action),
   })
   todoAutoplayService.setClaudeCodeRunner(claudeCodeRunner)
   setMcaActionDeps({ claudeCodeRunner })
@@ -786,15 +814,19 @@ export async function bootstrapServer({
 
   mcaEventSubscriptionService.setInjectTextAndWakeFn(async ({ channelId, text, senderAgentId }) => {
     const wakeUpCallback = wsHandler.getAgentWakeUpCallback()
-    await wakeUpCallback(channelId, senderAgentId ?? 'system', text)
+    await wakeUpCallback(channelId, senderAgentId ?? "system", text)
   })
 
   // Flow Event Service (Phase 4) — hook into event dispatch so flows
   // with event triggers are executed when matching events occur.
-  mcaEventSubscriptionService.setFlowEventCallback(async (event) => flowEventService.onEventDispatched(event))
+  mcaEventSubscriptionService.setFlowEventCallback(async (event) =>
+    flowEventService.onEventDispatched(event),
+  )
 
   // AutomateRunner — fires automate starters with event triggers on dispatch.
-  mcaEventSubscriptionService.setAutomateEventCallback(async (event) => automateRunner.onEventDispatched(event))
+  mcaEventSubscriptionService.setAutomateEventCallback(async (event) =>
+    automateRunner.onEventDispatched(event),
+  )
 
   // -------------------------------------------------------------------------
   // VOICE HANDLER
@@ -845,7 +877,7 @@ export async function bootstrapServer({
   // set_mode/get_mode/pause_listening built-ins (the agent's own door to the
   // mode axis — "cállate media hora que tengo una reunión", AC-7).
   wsHandler.getMessageHandler().setVoiceLoop(voiceLoop)
-  console.log('VoiceLoop initialized (voice.engine flag: elevenlabs=native dispatch at connect)')
+  console.log("VoiceLoop initialized (voice.engine flag: elevenlabs=native dispatch at connect)")
   // Wire VoiceHandler → MessageHandler so the text engine can check whether
   // a voice session is active before processing a text message. This prevents
   // duplicate responses when voice mode is active (ElevenLabs + text engine)
@@ -856,15 +888,13 @@ export async function bootstrapServer({
   // cached global flag (`tools.teros-guard`, fail-safe OFF). The flag refreshes
   // on a 30 s cadence — a rollout flip takes effect on the next executor use,
   // no restart. Guard OFF by default (Phase 1 = core only).
-  wsHandler
-    .getMessageHandler()
-    .setTerosGuard(
-      new TerosGuardService(db, providerService),
-      createCachedGlobalFlag(featureFlagService, 'tools.teros-guard', {
-        onError: (err) => console.warn('[TerosGuard] flag resolve failed:', err),
-      }),
-    )
-  console.log('VoiceHandler initialized')
+  wsHandler.getMessageHandler().setTerosGuard(
+    new TerosGuardService(db, providerService),
+    createCachedGlobalFlag(featureFlagService, "tools.teros-guard", {
+      onError: (err) => console.warn("[TerosGuard] flag resolve failed:", err),
+    }),
+  )
+  console.log("VoiceHandler initialized")
 
   // -------------------------------------------------------------------------
   // MCA CONNECTION MANAGER
@@ -873,7 +903,7 @@ export async function bootstrapServer({
   let mcaConnectionManager: McaConnectionManager | undefined
   let remoteDeviceGateway: RemoteDeviceGateway | undefined
   if (mcaManager) {
-    const wsTokenExpiryMs = process.env.CONTAINER_PROVIDER === 'kubernetes' ? 120000 : 30000
+    const wsTokenExpiryMs = process.env.CONTAINER_PROVIDER === "kubernetes" ? 120000 : 30000
     const actionBridgeManager = new ActionBridgeManager(
       db,
       pubSubService,
@@ -891,7 +921,13 @@ export async function bootstrapServer({
     // the `todo` capability reads `path`-delivered input/output files from the
     // calling workspace's volume via volumeService.
     // The callback router was created earlier, so inject the dependencies here.
-    setMcaActionDeps({ actionBridgeManager, automateModel, workspaceService, secretsManager, volumeService })
+    setMcaActionDeps({
+      actionBridgeManager,
+      automateModel,
+      workspaceService,
+      secretsManager,
+      volumeService,
+    })
     mcaConnectionManager = new McaConnectionManager(db, {
       secretsManager,
       authManager,
@@ -913,7 +949,7 @@ export async function bootstrapServer({
         declaresStreams: (appId) => cm.declaresStreams(appId),
       })
       cm.setStreamRelay(streamRelay)
-      console.log('📡 MCA streams relay ready (/ws/stream)')
+      console.log("📡 MCA streams relay ready (/ws/stream)")
     }
     mcaManager.setConnectionManager(mcaConnectionManager)
     mcaOAuth.setConnectionManager(mcaConnectionManager)
@@ -953,7 +989,7 @@ export async function bootstrapServer({
     remoteDeviceGateway.initWebSocketServer()
     mcaManager.setRemoteGateway(remoteDeviceGateway)
     mcaManager.setTransferService(remoteTransferService)
-    console.log('RemoteDeviceGateway initialized (/ws/remote)')
+    console.log("RemoteDeviceGateway initialized (/ws/remote)")
 
     // Keep-alive / inactivity TTL (v1.1.0, Pablo 2026-10-30): renew live
     // tunnels with a daily `keepalive` while the user is active; after 72h
@@ -978,7 +1014,7 @@ export async function bootstrapServer({
       credentials: authManager,
       readKey: () => readDevmodeRemoteKey(),
     })
-    console.log('RemoteKeepaliveService started (daily keepalive, 72h inactivity TTL)')
+    console.log("RemoteKeepaliveService started (daily keepalive, 72h inactivity TTL)")
 
     // T-REM-7: notify the user in-channel when a remote machine is unreachable
     // (and when it comes back). The notifier owns the 5-min per-device rate
@@ -998,9 +1034,9 @@ export async function bootstrapServer({
         if (!result.success) {
           console.warn(
             { channelId: n.channelId, kind: n.kind, error: result.error },
-            '[Remote] channel notification failed',
+            "[Remote] channel notification failed",
           )
-          throw new Error(`channel notification failed: ${result.error ?? 'unknown'}`)
+          throw new Error(`channel notification failed: ${result.error ?? "unknown"}`)
         }
       },
     })
@@ -1008,7 +1044,7 @@ export async function bootstrapServer({
     // "Back online": the gateway fires device:online without any channel
     // context; the notifier remembers which channel last heard about the
     // device and posts the resolution there.
-    remoteDeviceGateway.on('device:online', (device) => {
+    remoteDeviceGateway.on("device:online", (device) => {
       const channelId = remoteOfflineNotifier.lastChannelFor(device.deviceId)
       if (!channelId) return
       void remoteOfflineNotifier
@@ -1018,39 +1054,44 @@ export async function bootstrapServer({
           hostname: device.hostname,
           appId: device.appId,
         })
-        .catch((err) => console.warn('[Remote] back-online notification failed:', err))
+        .catch((err) => console.warn("[Remote] back-online notification failed:", err))
     })
 
-    mcaConnectionManager.on('mca:event', async (event) => {
-      console.log(`[Main] MCA event received: topic=${event.topic ?? event.eventType} from ${event.appId}`)
-      const topic = event.topic ?? event.eventType ?? 'unknown'
+    mcaConnectionManager.on("mca:event", async (event) => {
+      console.log(
+        `[Main] MCA event received: topic=${event.topic ?? event.eventType} from ${event.appId}`,
+      )
+      const topic = event.topic ?? event.eventType ?? "unknown"
       const { appId, topic: _t, eventType: _e, ...payload } = event
       // Envelope: the workspace comes from the app record, never from the payload.
-      const app = appId ? await db.collection('apps').findOne({ appId }, { projection: { ownerId: 1 } }) : null
+      const app = appId
+        ? await db.collection("apps").findOne({ appId }, { projection: { ownerId: 1 } })
+        : null
       const ownerId = (app as { ownerId?: string } | null)?.ownerId
-      const workspaceId = ownerId && (ownerId.startsWith('work_') || ownerId.startsWith('ws_')) ? ownerId : undefined
+      const workspaceId =
+        ownerId && (ownerId.startsWith("work_") || ownerId.startsWith("ws_")) ? ownerId : undefined
       await mcaEventSubscriptionService.dispatch({
         topic,
         payload: { ...payload, appId, workspaceId, occurredAt: new Date().toISOString() },
       })
     })
 
-    mcaConnectionManager.on('mca:health', (appId, update) => {
+    mcaConnectionManager.on("mca:health", (appId, update) => {
       console.log(`[Main] MCA health update: ${appId} -> ${update.status}`)
       mcaManager.updateHealthFromWebSocket(appId, update.status, update.issues)
     })
 
-    mcaConnectionManager.on('mca:send_message', async ({ channelId, agentId, message }) => {
+    mcaConnectionManager.on("mca:send_message", async ({ channelId, agentId, message }) => {
       console.log(`[Main] MCA send_message: channelId=${channelId}, agentId=${agentId}`)
       try {
         const wakeUpCallback = wsHandler.getAgentWakeUpCallback()
         await wakeUpCallback(channelId, agentId, message)
       } catch (error) {
-        console.error('[Main] Error processing MCA send_message:', error)
+        console.error("[Main] Error processing MCA send_message:", error)
       }
     })
 
-    mcaConnectionManager.on('mca:credentials_expired', async (appId, reason) => {
+    mcaConnectionManager.on("mca:credentials_expired", async (appId, reason) => {
       console.log(`[Main] MCA credentials expired: ${appId} - ${reason}`)
       try {
         const app = await mcaService.getApp(appId)
@@ -1068,7 +1109,7 @@ export async function bootstrapServer({
                 }
               }
               mcaConnectionManager?.sendCredentialsUpdate(appId, credentialsRecord)
-              mcaManager.updateHealthFromWebSocket(appId, 'ready', [])
+              mcaManager.updateHealthFromWebSocket(appId, "ready", [])
               return
             }
           } else {
@@ -1078,34 +1119,40 @@ export async function bootstrapServer({
       } catch (error) {
         console.error(`[Main] Error refreshing token for ${appId}:`, error)
       }
-      mcaManager.updateHealthFromWebSocket(appId, 'not_ready', [
-        { code: 'AUTH_EXPIRED', message: reason },
+      mcaManager.updateHealthFromWebSocket(appId, "not_ready", [
+        { code: "AUTH_EXPIRED", message: reason },
       ])
     })
 
-    console.log('🔌 MCA Connection Manager initialized (WebSocket on /mca)')
+    console.log("🔌 MCA Connection Manager initialized (WebSocket on /mca)")
   }
 
   // -------------------------------------------------------------------------
   // WEBSOCKET UPGRADE HANDLER
   // -------------------------------------------------------------------------
 
-  httpServer.on('upgrade', (request, socket, head) => {
-    const pathname = new URL(request.url || '', `http://${request.headers.host}`).pathname
-    const url = new URL(request.url || '', `http://${request.headers.host}`)
+  httpServer.on("upgrade", (request, socket, head) => {
+    const pathname = new URL(request.url || "", `http://${request.headers.host}`).pathname
+    const url = new URL(request.url || "", `http://${request.headers.host}`)
 
-    if (pathname === '/ws') {
+    if (pathname === "/ws") {
       const doUpgrade = () =>
         wss.handleUpgrade(request, socket, head, (ws) => {
-          wss.emit('connection', ws, request)
+          wss.emit("connection", ws, request)
         })
       if (rateLimiter) {
         // Per-IP connect throttle — reject the handshake before it completes.
         void (async () => {
           const ip = extractClientIp(request, config.security.trustProxy)
-          const decision = await rateLimiter.consume('ws-connect', ip, config.security.rateLimit.perIp)
+          const decision = await rateLimiter.consume(
+            "ws-connect",
+            ip,
+            config.security.rateLimit.perIp,
+          )
           if (!decision.allowed) {
-            socket.write(`HTTP/1.1 429 Too Many Requests\r\nRetry-After: ${decision.retryAfterSeconds}\r\n\r\n`)
+            socket.write(
+              `HTTP/1.1 429 Too Many Requests\r\nRetry-After: ${decision.retryAfterSeconds}\r\n\r\n`,
+            )
             socket.destroy()
             return
           }
@@ -1114,24 +1161,25 @@ export async function bootstrapServer({
       } else {
         doUpgrade()
       }
-    } else if (pathname === '/voice') {
-      const sessionId = url.searchParams.get('sessionId')
-      const apiToken = url.searchParams.get('apiToken') || undefined
-      const agentId = url.searchParams.get('agentId')
-      const existingChannelId = url.searchParams.get('channelId') || undefined
-      const chatChannelId = url.searchParams.get('chatChannelId') || undefined
+    } else if (pathname === "/voice") {
+      const sessionId = url.searchParams.get("sessionId")
+      const apiToken = url.searchParams.get("apiToken") || undefined
+      const agentId = url.searchParams.get("agentId")
+      const existingChannelId = url.searchParams.get("channelId") || undefined
+      const chatChannelId = url.searchParams.get("chatChannelId") || undefined
       // PoC 2026-10-31 (Pablo): the door that opens the session may ask for its
       // starting mode (the navbar presence starts in 'available'). Native loop only.
-      const requestedMode = url.searchParams.get('mode') || undefined
+      const requestedMode = url.searchParams.get("mode") || undefined
 
       // Auth: either sessionId (user session) or apiToken (API token for tablets/devices)
       if (!agentId || (!sessionId && !apiToken)) {
-        console.warn('[WebSocket] Voice connection missing auth (sessionId or apiToken) and agentId')
-        socket.write('HTTP/1.1 400 Bad Request\r\n\r\n')
+        console.warn(
+          "[WebSocket] Voice connection missing auth (sessionId or apiToken) and agentId",
+        )
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n")
         socket.destroy()
         return
       }
-
       // Feature flag guard + auth: voice.enabled must be true for this user
       ;(async () => {
         try {
@@ -1141,8 +1189,8 @@ export async function bootstrapServer({
             // API token auth (unknown token or deleted/suspended user → 401)
             const tokenDoc = await resolveApiToken(db, apiToken)
             if (!tokenDoc) {
-              console.warn('[WebSocket] Voice connection: invalid apiToken')
-              socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')
+              console.warn("[WebSocket] Voice connection: invalid apiToken")
+              socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n")
               socket.destroy()
               return
             }
@@ -1151,8 +1199,8 @@ export async function bootstrapServer({
             // Session token auth
             const authResult = await authService.validateSession(sessionId!)
             if (!authResult.success || !authResult.user) {
-              console.warn('[WebSocket] Voice connection: invalid session')
-              socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')
+              console.warn("[WebSocket] Voice connection: invalid session")
+              socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n")
               socket.destroy()
               return
             }
@@ -1163,7 +1211,7 @@ export async function bootstrapServer({
           const userWorkspaces = await workspaceService.listUserWorkspaces(userId)
           const workspaceId = userWorkspaces[0]?.workspaceId
 
-          const isVoiceEnabled = await featureFlagService.resolve('voice.enabled', {
+          const isVoiceEnabled = await featureFlagService.resolve("voice.enabled", {
             userId,
             workspaceId,
           })
@@ -1172,7 +1220,7 @@ export async function bootstrapServer({
             console.warn(
               `[WebSocket] Voice connection rejected: voice.enabled=false for user ${userId}`,
             )
-            socket.write('HTTP/1.1 403 Forbidden\r\n\r\n')
+            socket.write("HTTP/1.1 403 Forbidden\r\n\r\n")
             socket.destroy()
             return
           }
@@ -1186,43 +1234,54 @@ export async function bootstrapServer({
           // flag: 'elevenlabs' = legacy ConvAI proxy (default), 'native' = the
           // native loop). Resolved HERE, at connect time — flipping the flag
           // switches the engine on the next voice connection, no restart needed.
-          const voiceEngine = await featureFlagService.resolve('voice.engine', {
+          const voiceEngine = await featureFlagService.resolve("voice.engine", {
             userId,
             workspaceId,
           })
-          const engineHandler =
-            voiceEngine === 'native'
-              ? voiceLoop
-              : voiceHandler
-          if (voiceEngine === 'native') {
-            console.log(`[WebSocket] Voice connection using NATIVE engine (voice.engine=native) for user ${userId}`)
+          const engineHandler = voiceEngine === "native" ? voiceLoop : voiceHandler
+          if (voiceEngine === "native") {
+            console.log(
+              `[WebSocket] Voice connection using NATIVE engine (voice.engine=native) for user ${userId}`,
+            )
           }
 
           const wssVoice = new WebSocketServer({ noServer: true })
           wssVoice.handleUpgrade(request, socket, head, (ws) => {
             const connecting =
-              voiceEngine === 'native'
-                ? voiceLoop.handleConnection(ws, effectiveSessionId, agentId, existingChannelId, chatChannelId, requestedMode)
-                : engineHandler.handleConnection(ws, effectiveSessionId, agentId, existingChannelId, chatChannelId)
-            connecting
-              .catch((error) => {
-                console.error('[WebSocket] Voice connection error:', error)
-                ws.close()
-              })
+              voiceEngine === "native"
+                ? voiceLoop.handleConnection(
+                    ws,
+                    effectiveSessionId,
+                    agentId,
+                    existingChannelId,
+                    chatChannelId,
+                    requestedMode,
+                  )
+                : engineHandler.handleConnection(
+                    ws,
+                    effectiveSessionId,
+                    agentId,
+                    existingChannelId,
+                    chatChannelId,
+                  )
+            connecting.catch((error) => {
+              console.error("[WebSocket] Voice connection error:", error)
+              ws.close()
+            })
           })
         } catch (error) {
-          console.error('[WebSocket] Voice connection: feature flag check failed:', error)
-          socket.write('HTTP/1.1 500 Internal Server Error\r\n\r\n')
+          console.error("[WebSocket] Voice connection: feature flag check failed:", error)
+          socket.write("HTTP/1.1 500 Internal Server Error\r\n\r\n")
           socket.destroy()
         }
       })()
-    } else if (pathname === '/mca' && mcaConnectionManager) {
+    } else if (pathname === "/mca" && mcaConnectionManager) {
       mcaConnectionManager.handleUpgrade(request, socket, head)
-    } else if (pathname === '/ws/remote' && remoteDeviceGateway) {
+    } else if (pathname === "/ws/remote" && remoteDeviceGateway) {
       remoteDeviceGateway.handleUpgrade(request, socket, head)
-    } else if (pathname === '/ws/terminal') {
+    } else if (pathname === "/ws/terminal") {
       terminalStream.handleUpgrade(request, socket, head)
-    } else if (pathname === '/ws/stream' && streamRelay) {
+    } else if (pathname === "/ws/stream" && streamRelay) {
       streamRelay.handleUpgrade(request, socket, head)
     } else {
       console.warn(`[WebSocket] Unknown upgrade path: ${pathname}`)
@@ -1234,22 +1293,24 @@ export async function bootstrapServer({
   // MIGRATIONS + START SERVER
   // -------------------------------------------------------------------------
 
-  if (secretsManager.hasSystem('admin')) {
-    console.log('Admin API: enabled (key from .secrets/system/admin.json)')
+  if (secretsManager.hasSystem("admin")) {
+    console.log("Admin API: enabled (key from .secrets/system/admin.json)")
   } else {
-    console.log('Admin API: disabled (no .secrets/system/admin.json)')
+    console.log("Admin API: disabled (no .secrets/system/admin.json)")
   }
 
   if (config.security.trustProxy) {
-    console.log('TRUST_PROXY: enabled — X-Forwarded-For is trusted for client-IP (rate limiting, /metrics gate)')
+    console.log(
+      "TRUST_PROXY: enabled — X-Forwarded-For is trusted for client-IP (rate limiting, /metrics gate)",
+    )
   } else {
     console.log(
-      'TRUST_PROXY: disabled (default) — client IP is the direct TCP peer. ' +
-        'If this server sits behind a reverse proxy (nginx/Traefik), every request ' +
+      "TRUST_PROXY: disabled (default) — client IP is the direct TCP peer. " +
+        "If this server sits behind a reverse proxy (nginx/Traefik), every request " +
         "appears to come from the proxy's IP: the per-IP rate limiter buckets all " +
         "traffic together, and if the proxy's IP falls in METRICS_ALLOWED_IPS (default " +
-        'loopback + RFC1918), /metrics becomes reachable through the proxy by anyone. ' +
-        'Set TRUST_PROXY=true.',
+        "loopback + RFC1918), /metrics becomes reachable through the proxy by anyone. " +
+        "Set TRUST_PROXY=true.",
     )
   }
 
@@ -1259,9 +1320,22 @@ export async function bootstrapServer({
   // indexes, so later boots are no-ops. The HTTP server starts listening below.
   await runMigrations(db)
   const indexResult = await ensureAllIndexes(db)
-  console.log(`[Indexes] ensured ${indexResult.indexes} indexes on ${indexResult.collections} collections`)
+  console.log(
+    `[Indexes] ensured ${indexResult.indexes} indexes on ${indexResult.collections} collections`,
+  )
   // The workflow engine's collections are owned by @teros/workflows.
   if (mcaManager) await ensureWorkflowIndexes(db)
+
+  // Closed installation: provision the configured administrator after the
+  // migrations and unique indexes. Existing credentials are never rotated here.
+  const bootstrapAdmin = await ensureBootstrapAdmin(authService.users, authService.identities)
+  if (bootstrapAdmin.status === "created") {
+    console.log(`[Auth] Bootstrap administrator created: ${bootstrapAdmin.email}`)
+  } else if (bootstrapAdmin.status === "exists") {
+    console.log(`[Auth] Bootstrap administrator already exists: ${bootstrapAdmin.email}`)
+  } else {
+    console.warn("[Auth] Set TEROS_ADMIN_PASSWORD in .env to provision the initial administrator")
+  }
 
   // Auto-archive of finished tasks (UTT-REQ-23): once now — after the migrations,
   // so tasks that came from a board are in the tree — and once a day.
@@ -1272,23 +1346,30 @@ export async function bootstrapServer({
   try {
     await maybeAutoSeedDevUser(db, getDevAutologin())
   } catch (err) {
-    console.error('⚠ DEV AUTOLOGIN: seeding the dev user failed:', err)
+    console.error("⚠ DEV AUTOLOGIN: seeding the dev user failed:", err)
   }
 
   // Automate runner (scheduler tick + event trigger execution) starts only
   // once migrations have run, so it never sees pre-v2 starter documents.
   automateRunner.setLeaderElection(container.get(Tokens.LeaderElectionService))
-  wireAutomateQuota({ db, automateModel, automateRunner, pubSubService, channelManager, providerService })
+  wireAutomateQuota({
+    db,
+    automateModel,
+    automateRunner,
+    pubSubService,
+    channelManager,
+    providerService,
+  })
   automateRunner.start()
 
   const listenCallback = () => {
     console.log(
       `Server listening on port ${config.server.port}` +
-        (config.server.bindHost ? ` (bound to ${config.server.bindHost})` : ''),
+        (config.server.bindHost ? ` (bound to ${config.server.bindHost})` : ""),
     )
     console.log(`  WebSocket: ws://localhost:${config.server.port}/ws`)
     console.log(`  Health: http://localhost:${config.server.port}/health`)
-    if (secretsManager.hasSystem('admin')) {
+    if (secretsManager.hasSystem("admin")) {
       console.log(`  Admin: http://localhost:${config.server.port}/admin/*`)
     }
     // Signal readiness to PM2 (wait_ready) now that the server accepts connections;
@@ -1314,9 +1395,9 @@ export async function bootstrapServer({
 
   const listenWithSelfHeal = (): void => {
     const onListenError = async (error: NodeJS.ErrnoException) => {
-      if (error.code !== 'EADDRINUSE') {
+      if (error.code !== "EADDRINUSE") {
         // Any other listen error is fatal — crash loudly, pm2 will restart.
-        console.error('❌ Fatal listen error:', error)
+        console.error("❌ Fatal listen error:", error)
         process.exit(1)
       }
 
@@ -1336,11 +1417,11 @@ export async function bootstrapServer({
       try {
         const { killed, ownership } = await killForeignPortHolders({
           port: config.server.port,
-          appName: process.env.name || 'teros-backend',
+          appName: process.env.name || "teros-backend",
         })
         if (killed.length > 0) {
           console.error(
-            `🔪 EADDRINUSE self-heal: killed foreign listener(s) on :${config.server.port}: ${killed.join(', ')} — retrying listen`,
+            `🔪 EADDRINUSE self-heal: killed foreign listener(s) on :${config.server.port}: ${killed.join(", ")} — retrying listen`,
           )
         } else {
           console.error(
@@ -1349,17 +1430,17 @@ export async function bootstrapServer({
           )
         }
       } catch (auditError) {
-        console.error('⚠️  EADDRINUSE self-heal audit failed:', auditError)
+        console.error("⚠️  EADDRINUSE self-heal audit failed:", auditError)
       }
 
       // Brief pause so a SIGTERMed orphan can actually release the socket.
       setTimeout(() => {
-        httpServer.removeListener('error', onListenError)
+        httpServer.removeListener("error", onListenError)
         listenWithSelfHeal()
       }, 2000)
     }
 
-    httpServer.once('error', onListenError)
+    httpServer.once("error", onListenError)
     if (config.server.bindHost) {
       httpServer.listen(config.server.port, config.server.bindHost, listenCallback)
     } else {
@@ -1376,7 +1457,7 @@ export async function bootstrapServer({
   if (config.mca.basePath) {
     const mcasDir = resolve(config.mca.basePath)
     runMcaBootSync(db, mcasDir, mcaService, mcaManager)
-    console.log('🔄 MCA boot sync scheduled (background)')
+    console.log("🔄 MCA boot sync scheduled (background)")
   }
 
   // -------------------------------------------------------------------------
@@ -1390,14 +1471,14 @@ export async function bootstrapServer({
   // marker so it runs only once (single-instance prod — no leader lock needed).
   // -------------------------------------------------------------------------
 
-  const BACKFILL_CORE_APPS = 'agent-core-apps-20260529'
-  const backfillsCol = db.collection<BackfillMarker>('system_backfills')
+  const BACKFILL_CORE_APPS = "agent-core-apps-20260529"
+  const backfillsCol = db.collection<BackfillMarker>("system_backfills")
   // Fire-and-forget: the runner guards itself with the marker and only marks
   // complete on a fully-clean run (a partial/failed run is retried next boot).
   void runCoreAppsBackfillOnce(backfillsCol, provisioningService, BACKFILL_CORE_APPS).catch((err) =>
-    console.error('❌ Backfill agent-core-apps failed (will retry next boot):', err),
+    console.error("❌ Backfill agent-core-apps failed (will retry next boot):", err),
   )
-  console.log('🔄 Backfill agent-core-apps scheduled (background, one-time)')
+  console.log("🔄 Backfill agent-core-apps scheduled (background, one-time)")
 
   // -------------------------------------------------------------------------
   // RESUME SERVICE
@@ -1412,17 +1493,11 @@ export async function bootstrapServer({
   const instanceRegistry = new InstanceRegistry(container.get(Tokens.LeaderElectionService))
   instanceRegistry
     .start()
-    .catch((error) => console.error('[instances] registration failed:', error))
+    .catch((error) => console.error("[instances] registration failed:", error))
 
-  ResumeService.startWithDelay(
-    db,
-    eventHandler,
-    channelManager,
-    sessionStore,
-    instanceRegistry,
-  )
-    .then(() => console.log('🔄 Resume service initialized'))
-    .catch((error) => console.error('🔄 Resume service failed:', error))
+  ResumeService.startWithDelay(db, eventHandler, channelManager, sessionStore, instanceRegistry)
+    .then(() => console.log("🔄 Resume service initialized"))
+    .catch((error) => console.error("🔄 Resume service failed:", error))
 
   // -------------------------------------------------------------------------
   // AGENT USAGE INSTRUMENTATION
@@ -1438,22 +1513,22 @@ export async function bootstrapServer({
 
   const usageEventBuffer = container.get(Tokens.UsageEventBuffer)
   usageEventBuffer.start()
-  console.log('📈 Agent usage event buffer started')
+  console.log("📈 Agent usage event buffer started")
 
   const agentUsageReconciler = container.get(Tokens.AgentUsageReconciler)
   const agentUsageRollupJob = container.get(Tokens.AgentUsageRollupJob)
 
   const backgroundJobsEnabled =
-    (process.env.AGENT_USAGE_BACKGROUND_JOBS_ENABLED ?? 'true') !== 'false'
+    (process.env.AGENT_USAGE_BACKGROUND_JOBS_ENABLED ?? "true") !== "false"
   if (backgroundJobsEnabled) {
     agentUsageReconciler.start()
     agentUsageRollupJob.start()
     const accountJobs = startBillingJobs(container)
     console.log(
-      `📈 Agent usage background jobs started (${['reconciler', 'rollup', ...accountJobs].join(' + ')})`,
+      `📈 Agent usage background jobs started (${["reconciler", "rollup", ...accountJobs].join(" + ")})`,
     )
   } else {
-    console.log('📈 Agent usage background jobs DISABLED via env')
+    console.log("📈 Agent usage background jobs DISABLED via env")
   }
 
   // Sentry alarm bridge: polls buffer/reconciler/rollup metrics and emits
@@ -1515,7 +1590,7 @@ export async function bootstrapServer({
       // complete before PM2's kill_timeout (A1.9).
       await usageEventBuffer.shutdown({ timeoutMs: 10_000 })
     } catch (error) {
-      console.error('📈 Usage buffer shutdown failed:', error)
+      console.error("📈 Usage buffer shutdown failed:", error)
     }
 
     // F3a — flush + shut down the Latitude export AFTER the usage buffer (so the
@@ -1527,7 +1602,7 @@ export async function bootstrapServer({
       try {
         await sessionTraceExporter.shutdown()
       } catch (error) {
-        console.error('📈 Latitude export shutdown failed:', error)
+        console.error("📈 Latitude export shutdown failed:", error)
       }
     }
 
@@ -1538,7 +1613,7 @@ export async function bootstrapServer({
       try {
         await latitudeScoreEmitter.shutdown()
       } catch (error) {
-        console.error('📈 Latitude score emitter shutdown failed:', error)
+        console.error("📈 Latitude score emitter shutdown failed:", error)
       }
     }
 
@@ -1557,7 +1632,7 @@ export async function bootstrapServer({
     // no backoff, no attempt consumed) instead of the exponential backoff a
     // network drop gets. With a blue/green handoff the other color is already
     // serving, so the reconnect lands immediately (DEP-REQ-5).
-    wss.clients.forEach((client) => client.close(1012, 'server-restart'))
+    wss.clients.forEach((client) => client.close(1012, "server-restart"))
     wss.close()
 
     // Terminal viewers reconnect on their own; terminal hosts (tmux) are left
@@ -1586,12 +1661,12 @@ export async function bootstrapServer({
     // Shutdown finished in time — cancel the orphan-guard watchdog.
     clearTimeout(shutdownWatchdog)
     if (watchdogFired) {
-      console.warn('⚠️  Shutdown completed after the watchdog fired — exiting immediately')
+      console.warn("⚠️  Shutdown completed after the watchdog fired — exiting immediately")
     }
-    console.log('Goodbye!')
+    console.log("Goodbye!")
     process.exit(0)
   }
 
-  process.on('SIGINT', () => gracefulShutdown('SIGINT'))
-  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'))
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"))
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"))
 }

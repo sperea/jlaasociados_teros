@@ -5,12 +5,12 @@
 import type React from "react"
 import { useMemo, useState } from "react"
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native"
-import { useUiPreferencesStore } from "../../store/uiPreferencesStore"
 import type { LayoutNode } from "../../store/tilingStore"
-import { useColors } from "../mca/primitives/useColors"
+import { useUiPreferencesStore } from "../../store/uiPreferencesStore"
+import { fx } from "../../styles/fx"
 import { colors as semanticColors } from "../mca/primitives/colors"
 import { FONT_MONO, FONT_SANS, FONT_SERIF } from "../mca/primitives/fonts"
-import { fx } from "../../styles/fx"
+import { useColors } from "../mca/primitives/useColors"
 import { InkToggle, Ph } from "../ui/ds"
 
 export const MOBILE_BREAKPOINT = 768
@@ -193,7 +193,6 @@ export function relTime(iso?: string): string | undefined {
 // STYLES
 // ========================================
 
-
 export const buildStyles = (c: ReturnType<typeof useColors>) =>
   StyleSheet.create({
     container: {
@@ -309,9 +308,9 @@ export const buildStyles = (c: ReturnType<typeof useColors>) =>
       borderRadius: 16,
       // Panel contrast (same 31-oct pass): bgStep is the page colour in dark,
       // so the floating menu's edge died against the page + border is a 4 %
-      // hairline. borderStrong (7.5 % bone in dark / #E5DFEF in light) still
+      // hairline. borderStrong (7.5 % bone in dark / #E6E6E6 in light) still
       // hints; the panel separates by elevRaised — text3 would be too heavy
-      // for a floating panel. Light: #E5DFEF on white, unchanged.
+      // for a floating panel. Light: #E6E6E6 on white, unchanged.
       backgroundColor: c.bgStep,
       borderWidth: 1,
       borderColor: c.borderStrong,

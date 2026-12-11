@@ -24,8 +24,14 @@ export function HtmlPreview({ url, name, full }: { url: string; name: string; fu
     <View
       style={[
         ...page,
-        { aspectRatio: undefined, borderRadius: 12, ...(full ? { flex: 1, height: "100%" } : { height: HTML_PREVIEW_HEIGHT }) },
-        web({ boxShadow: `0 0 0 1px ${td.borderStrong}, 0 1px 2px rgba(32,28,39,.10), 0 18px 36px -18px rgba(32,28,39,.5)` }) as ViewStyle,
+        {
+          aspectRatio: undefined,
+          borderRadius: 12,
+          ...(full ? { flex: 1, height: "100%" } : { height: HTML_PREVIEW_HEIGHT }),
+        },
+        web({
+          boxShadow: `0 0 0 1px ${td.borderStrong}, 0 1px 2px rgba(20,20,20,.10), 0 18px 36px -18px rgba(20,20,20,.5)`,
+        }) as ViewStyle,
       ]}
     >
       {React.createElement("iframe", {

@@ -1,20 +1,20 @@
-import { Ph } from "../../ui/ds"
 import type React from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useTranslation } from "react-i18next"
-// @ts-ignore - react-dom types not available but package is present
+// @ts-expect-error - react-dom types not available but package is present
 import { createPortal } from "react-dom"
+import { useTranslation } from "react-i18next"
 import { Platform, useWindowDimensions } from "react-native"
 import WebView from "react-native-webview"
 import { Button, Text, XStack, YStack } from "tamagui"
-import { useColors, useMcaTheme } from "../../mca/primitives/useColors"
-import { colors as semanticColors } from "../../mca/primitives/colors"
+import { backendUrl as resolveBackendUrl } from "../../../config/runtime"
 import i18n from "../../../i18n"
 import { useAuthStore } from "../../../store/authStore"
 import { useTilingStore } from "../../../store/tilingStore"
+import { colors as semanticColors } from "../../mca/primitives/colors"
+import { useColors, useMcaTheme } from "../../mca/primitives/useColors"
+import { Ph } from "../../ui/ds"
 import { SelectableText } from "./shared"
 import { UniversalFileActions } from "./UniversalFileActions"
-import { backendUrl as resolveBackendUrl } from "../../../config/runtime"
 
 /**
  * Shared floating toolbar for HtmlBubble and HtmlFileBubble.
@@ -272,7 +272,7 @@ ${html}
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: isDark ? "rgba(32, 28, 39, 0.96)" : "rgba(250, 249, 252, 0.98)",
+            backgroundColor: isDark ? "rgba(20, 20, 20, 0.96)" : "rgba(250, 248, 245, 0.98)",
             zIndex: 99999,
             display: "flex",
             flexDirection: "column",
@@ -480,7 +480,6 @@ export function HtmlFileBubble({
   const [fetchError, setFetchError] = useState<string | null>(null)
   const [iframeHeight, setIframeHeight] = useState(300)
 
-
   // Fetch file content from backend
   useEffect(() => {
     // F2: cookieAuth (web reload) has no in-memory token — the httpOnly
@@ -606,7 +605,7 @@ ${htmlContent}
                 chromeless
                 onPress={handleOpenMarkdownViewer}
                 pressStyle={{ opacity: 0.7 }}
-                icon={<Ph name="file-text" size={14} color="rgba(111,39,255,0.8)" />}
+                icon={<Ph name="file-text" size={14} color="rgba(212,33,41,0.8)" />}
               />
             )}
             {channelId && !isMarkdownFile && (
@@ -664,7 +663,6 @@ ${htmlContent}
     )
   }
 
-
   // ─── Web path — same structure as HtmlBubble + file info strip ───────────────
   return (
     <>
@@ -702,7 +700,11 @@ ${htmlContent}
             {/* v1.3.0 - the 2 essential actions. Fullscreen/Share/Copiar
                 live in the viewer window (the old bubble never had Copiar). */}
             <UniversalFileActions
-              url={htmlContent ? `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}` : "#"}
+              url={
+                htmlContent
+                  ? `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`
+                  : "#"
+              }
               filePath={filePath}
               channelId={channelId}
               workspaceId={workspaceId}

@@ -42,7 +42,7 @@ const STROKES: [string, number, number, [number, number, number][], number, numb
     0.09,
   ],
   [
-    "#E7DCFF",
+    "#FCE9E9",
     1.25,
     0.6,
     [

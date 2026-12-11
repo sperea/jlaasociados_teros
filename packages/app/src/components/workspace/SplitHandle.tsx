@@ -13,8 +13,8 @@ import { Platform, type View } from "react-native"
 import { XStack, YStack } from "tamagui"
 import { beginResizeDrag, endResizeDrag } from "../../lib/resizeGuard"
 import type { SplitDirection } from "../../store/tilingStore"
-import { useColors } from "../mca/primitives/useColors"
 import { colors as semanticColors } from "../mca/primitives/colors"
+import { useColors } from "../mca/primitives/useColors"
 
 interface Props {
   direction: SplitDirection
@@ -52,7 +52,10 @@ export function SplitHandle({ direction, onDrag }: Props) {
   const onMoveRef = useRef<(e: PointerEvent) => void>(() => {})
   const onEndRef = useRef<(e: PointerEvent) => void>(() => {})
   // The exact listener functions attached to document for the active drag.
-  const attachedListenersRef = useRef<{ move: (e: PointerEvent) => void; end: (e: PointerEvent) => void } | null>(null)
+  const attachedListenersRef = useRef<{
+    move: (e: PointerEvent) => void
+    end: (e: PointerEvent) => void
+  } | null>(null)
 
   const endDrag = useCallback(() => {
     if (!draggingRef.current) return
@@ -189,7 +192,7 @@ export function SplitHandle({ direction, onDrag }: Props) {
       cursor={isHorizontal ? "col-resize" : "row-resize"}
       justifyContent="center"
       alignItems="center"
-      hoverStyle={{ backgroundColor: "rgba(111,39,255,0.06)" }}
+      hoverStyle={{ backgroundColor: "rgba(212,33,41,0.06)" }}
       style={{ touchAction: "none", userSelect: "none" }}
     >
       <Indicator

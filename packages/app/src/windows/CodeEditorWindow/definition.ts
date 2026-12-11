@@ -9,8 +9,9 @@
  */
 
 import { Code } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const CodeEditorWindowContent = lazyWithRetry(() =>
   import("./CodeEditorWindowContent").then((m) => ({ default: m.CodeEditorWindowContent })),
 )
@@ -30,7 +31,7 @@ export const codeEditorWindowDefinition: WindowTypeDefinition<CodeEditorWindowPr
   displayName: "Code Editor",
   icon: Code,
   phIcon: "code",
-  color: "#6F27FF",
+  color: "#D42129",
 
   component: CodeEditorWindowContent,
 

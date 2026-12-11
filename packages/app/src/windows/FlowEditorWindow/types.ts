@@ -11,11 +11,11 @@
  * - WorkflowEdge uses outputNodeId/outputId/inputNodeId/inputId
  */
 
-import type { Node, Edge } from "@xyflow/react"
-import i18n from "../../i18n"
-import type { WorkflowNode, WorkflowEdge, Gate, Flow, NodeType, Artifact } from "@teros/workflows"
-import { phIcon } from "../../components/ui/ds/phIcon"
+import type { Artifact, Flow, Gate, NodeType, WorkflowEdge, WorkflowNode } from "@teros/workflows"
+import type { Edge, Node } from "@xyflow/react"
 import type { ComponentType } from "react"
+import { phIcon } from "../../components/ui/ds/phIcon"
+import i18n from "../../i18n"
 
 // Phosphor (DS icon family) in place of Lucide, same component shape.
 const Play = phIcon("play")
@@ -29,13 +29,13 @@ const Merge = phIcon("git-merge")
 
 // Re-export types that other components in this directory need
 export type {
-  NodeType,
-  Gate,
-  WorkflowNode,
-  WorkflowEdge,
-  Flow,
   Artifact,
+  Flow,
+  Gate,
+  NodeType,
   Trigger,
+  WorkflowEdge,
+  WorkflowNode,
 } from "@teros/workflows"
 
 // ============================================================================
@@ -253,8 +253,14 @@ export interface NodeTypeMeta {
 export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   start: {
     type: "start",
-    get label() { return i18n.t("flowExecution.nodeType.start", { defaultValue: "Start" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.start", { defaultValue: "Entry point — receives trigger data" }) },
+    get label() {
+      return i18n.t("flowExecution.nodeType.start", { defaultValue: "Start" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.start", {
+        defaultValue: "Entry point — receives trigger data",
+      })
+    },
     color: "#00D1A3",
     bgColor: "#064E3B",
     borderColor: "#00D1A3",
@@ -270,11 +276,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   action: {
     type: "action",
-    get label() { return i18n.t("flowExecution.nodeType.action", { defaultValue: "Action" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.action", { defaultValue: "Creates a task for an agent or human" }) },
-    color: "#6F27FF",
+    get label() {
+      return i18n.t("flowExecution.nodeType.action", { defaultValue: "Action" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.action", {
+        defaultValue: "Creates a task for an agent or human",
+      })
+    },
+    color: "#D42129",
     bgColor: "#1E3A5F",
-    borderColor: "#6F27FF",
+    borderColor: "#D42129",
     icon: Zap,
     phIcon: "lightning",
     defaultInputs: 1,
@@ -287,11 +299,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   end: {
     type: "end",
-    get label() { return i18n.t("flowExecution.nodeType.end", { defaultValue: "End" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.end", { defaultValue: "Terminal node — flow completes here" }) },
-    color: "#968FA7",
+    get label() {
+      return i18n.t("flowExecution.nodeType.end", { defaultValue: "End" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.end", {
+        defaultValue: "Terminal node — flow completes here",
+      })
+    },
+    color: "#666666",
     bgColor: "#5B1D1D",
-    borderColor: "#968FA7",
+    borderColor: "#666666",
     icon: CircleStop,
     phIcon: "stop-circle",
     defaultInputs: 1,
@@ -304,11 +322,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   function: {
     type: "function",
-    get label() { return i18n.t("flowExecution.nodeType.function", { defaultValue: "Function" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.function", { defaultValue: "Programmatic node — executes code automatically" }) },
-    color: "#9C6BFF",
+    get label() {
+      return i18n.t("flowExecution.nodeType.function", { defaultValue: "Function" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.function", {
+        defaultValue: "Programmatic node — executes code automatically",
+      })
+    },
+    color: "#D99726",
     bgColor: "#5B4211",
-    borderColor: "#9C6BFF",
+    borderColor: "#D99726",
     icon: FunctionSquare,
     phIcon: "function",
     defaultInputs: 1,
@@ -321,11 +345,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   pin: {
     type: "pin",
-    get label() { return i18n.t("flowExecution.nodeType.pin", { defaultValue: "Pin" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.pin", { defaultValue: "Proxy/rerouting — passes data through unchanged" }) },
-    color: "#968FA7",
+    get label() {
+      return i18n.t("flowExecution.nodeType.pin", { defaultValue: "Pin" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.pin", {
+        defaultValue: "Proxy/rerouting — passes data through unchanged",
+      })
+    },
+    color: "#666666",
     bgColor: "#3D2D5B",
-    borderColor: "#968FA7",
+    borderColor: "#666666",
     icon: Pin,
     phIcon: "push-pin",
     defaultInputs: 1,
@@ -338,11 +368,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   integration: {
     type: "integration",
-    get label() { return i18n.t("flowExecution.nodeType.integration", { defaultValue: "Integration" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.integration", { defaultValue: "Executes an external integration via MCA" }) },
-    color: "#6F27FF",
+    get label() {
+      return i18n.t("flowExecution.nodeType.integration", { defaultValue: "Integration" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.integration", {
+        defaultValue: "Executes an external integration via MCA",
+      })
+    },
+    color: "#D42129",
     bgColor: "#5B1D3D",
-    borderColor: "#6F27FF",
+    borderColor: "#D42129",
     icon: Plug,
     phIcon: "plugs",
     defaultInputs: 1,
@@ -355,11 +391,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   split: {
     type: "split",
-    get label() { return i18n.t("flowExecution.nodeType.split", { defaultValue: "Split" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.split", { defaultValue: "Fans out one artifact array into parallel branches" }) },
-    color: "#9C6BFF",
+    get label() {
+      return i18n.t("flowExecution.nodeType.split", { defaultValue: "Split" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.split", {
+        defaultValue: "Fans out one artifact array into parallel branches",
+      })
+    },
+    color: "#D99726",
     bgColor: "#5B4211",
-    borderColor: "#9C6BFF",
+    borderColor: "#D99726",
     icon: Split,
     phIcon: "arrows-split",
     defaultInputs: 1,
@@ -372,11 +414,17 @@ export const NODE_TYPE_META: Record<NodeType, NodeTypeMeta> = {
   },
   join: {
     type: "join",
-    get label() { return i18n.t("flowExecution.nodeType.join", { defaultValue: "Join" }) },
-    get description() { return i18n.t("flowEditor.nodeTypeDesc.join", { defaultValue: "Waits for parallel branches and merges their outputs" }) },
-    color: "#9C6BFF",
+    get label() {
+      return i18n.t("flowExecution.nodeType.join", { defaultValue: "Join" })
+    },
+    get description() {
+      return i18n.t("flowEditor.nodeTypeDesc.join", {
+        defaultValue: "Waits for parallel branches and merges their outputs",
+      })
+    },
+    color: "#D99726",
     bgColor: "#2E1065",
-    borderColor: "#9C6BFF",
+    borderColor: "#D99726",
     icon: Merge,
     phIcon: "arrows-merge",
     defaultInputs: 2,

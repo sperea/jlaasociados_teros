@@ -25,18 +25,17 @@
  *   now with the 4 universal actions.
  */
 import { useEffect, useMemo, useRef, useState } from "react"
-import { getDateLocale } from "../../../i18n"
 import { Platform, useWindowDimensions } from "react-native"
 import { View, XStack, YStack } from "tamagui"
-import { useColors } from "../../mca/primitives/useColors"
-import { Ph, T } from "../../ui/ds"
+import { backendUrl as resolveBackendUrl } from "../../../config/runtime"
+import { getDateLocale } from "../../../i18n"
 import { useAuthStore } from "../../../store/authStore"
 import { useTilingStore } from "../../../store/tilingStore"
+import { useColors } from "../../mca/primitives/useColors"
+import { Ph, T } from "../../ui/ds"
 import { QueuedIndicator, QueuedShimmer } from "../queuedDecorations"
-import { SelectableText } from "./shared"
-import { UniversalFileActions } from "./UniversalFileActions"
-import { FileTypeBody } from "./FileTypeBody"
 import { FileFullscreenOverlay } from "./FileFullscreenOverlay"
+import { FileTypeBody } from "./FileTypeBody"
 import {
   formatFileSize,
   getRenderKind,
@@ -46,7 +45,8 @@ import {
   rendersAsFallbackRow,
   WATCHABLE_KINDS,
 } from "./fileRenderers"
-import { backendUrl as resolveBackendUrl } from "../../../config/runtime"
+import { SelectableText } from "./shared"
+import { UniversalFileActions } from "./UniversalFileActions"
 
 export function FileBubble({
   url,
@@ -185,8 +185,8 @@ export function FileBubble({
         alignSelf="stretch"
         borderWidth={1}
         borderColor={c.border}
-        // @ts-ignore web-only lift — v1.3.4: light mode needs the border to
-        // read against the near-identical sheet bg (#FFFFFF on #FAF9FC);
+        // @ts-expect-error web-only lift — v1.3.4: light mode needs the border to
+        // read against the near-identical sheet bg (#FFFFFF on #FAF8F5);
         // dark mode keeps the violet lift only (Pablo: "destaca muy poco").
         style={Platform.OS === "web" ? { boxShadow: c.lift } : undefined}
       >
@@ -200,58 +200,58 @@ export function FileBubble({
             only — PDF shows strip + inline iframe at EVERY width (Pablo
             verified the iPhone iframe works; the old blank was XFO). */}
         {!rendersAsFallbackRow(kind) && (
-        <XStack
-          testID="file-bubble-strip"
-          padding="$2"
-          paddingHorizontal="$2.5"
-          backgroundColor={c.nest}
-          borderBottomWidth={1}
-          borderBottomColor={c.border}
-          alignItems="center"
-          gap="$2"
-        >
-          <View
-            width={32}
-            height={32}
-            borderRadius={8}
-            backgroundColor={c.tile}
+          <XStack
+            testID="file-bubble-strip"
+            padding="$2"
+            paddingHorizontal="$2.5"
+            backgroundColor={c.nest}
+            borderBottomWidth={1}
+            borderBottomColor={c.border}
             alignItems="center"
-            justifyContent="center"
-            flexShrink={0}
+            gap="$2"
           >
-            <Ph name={kindIcon(kind, filename) as any} size={16} color={c.accent} />
-          </View>
+            <View
+              width={32}
+              height={32}
+              borderRadius={8}
+              backgroundColor={c.tile}
+              alignItems="center"
+              justifyContent="center"
+              flexShrink={0}
+            >
+              <Ph name={kindIcon(kind, filename) as any} size={16} color={c.accent} />
+            </View>
 
-          {/* Name truncates FIRST (flex 1, min-width 0); actions never shrink */}
-          <YStack flex={1} gap="$0.5" minWidth={0}>
-            <T step="sm" ellipsis selectable>
-              {filename}
-            </T>
-            {/* Meta line: size · subtype; path line hides on narrow mobile
-                BEFORE touching the actions (ux v1.2 — no kebab, no overflow) */}
-            <T step="codenote" tone="text3" ellipsis>
-              {[formatFileSize(size), kindLabel(kind, filename)].filter(Boolean).join(" · ")}
-            </T>
-            {filePath && !isNarrow && (
-              <T step="codenote" tone="text3" ellipsis style={{ textTransform: "none" }}>
-                {filePath}
+            {/* Name truncates FIRST (flex 1, min-width 0); actions never shrink */}
+            <YStack flex={1} gap="$0.5" minWidth={0}>
+              <T step="sm" ellipsis selectable>
+                {filename}
               </T>
-            )}
-          </YStack>
+              {/* Meta line: size · subtype; path line hides on narrow mobile
+                BEFORE touching the actions (ux v1.2 — no kebab, no overflow) */}
+              <T step="codenote" tone="text3" ellipsis>
+                {[formatFileSize(size), kindLabel(kind, filename)].filter(Boolean).join(" · ")}
+              </T>
+              {filePath && !isNarrow && (
+                <T step="codenote" tone="text3" ellipsis style={{ textTransform: "none" }}>
+                  {filePath}
+                </T>
+              )}
+            </YStack>
 
-          {/* v1.3.0 — the 2 essential actions, top-right INSIDE the strip.
+            {/* v1.3.0 — the 2 essential actions, top-right INSIDE the strip.
               Fullscreen/Share live in the viewer window, not in the chat. */}
-          <UniversalFileActions
-            url={url}
-            filePath={filePath}
-            channelId={channelId}
-            workspaceId={workspaceId}
-            kind={kind}
-            variant="bubble"
-            onOpenViewer={handleOpenViewer}
-            testID="file-bubble-actions"
-          />
-        </XStack>
+            <UniversalFileActions
+              url={url}
+              filePath={filePath}
+              channelId={channelId}
+              workspaceId={workspaceId}
+              kind={kind}
+              variant="bubble"
+              onOpenViewer={handleOpenViewer}
+              testID="file-bubble-actions"
+            />
+          </XStack>
         )}
 
         {/* ── Body: the only variable part (render table) ── */}

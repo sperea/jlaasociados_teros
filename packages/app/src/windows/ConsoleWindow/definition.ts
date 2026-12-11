@@ -4,8 +4,9 @@
 
 import { Terminal } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const ConsoleWindowContent = lazyWithRetry(() =>
   import("./ConsoleWindowContent").then((m) => ({ default: m.ConsoleWindowContent })),
 )
@@ -18,7 +19,7 @@ export const consoleWindowDefinition: WindowTypeDefinition<ConsoleWindowProps> =
   displayName: "Console",
   icon: Terminal,
   phIcon: "terminal-window",
-  color: "#6F27FF",
+  color: "#D42129",
   component: ConsoleWindowContent,
 
   defaultSize: { width: 600, height: 400 },

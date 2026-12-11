@@ -12,12 +12,12 @@
  * `create-artifact` or `update-artifact` MCA tool.
  */
 
-import { useState, useEffect, useCallback } from "react"
-import { useTranslation } from "react-i18next"
-import i18n from "../../i18n"
-import { Btn, IconBtn, Ph, T, Tile } from "../../components/ui/ds"
 import type { Artifact, ArtifactProperty, ArtifactSchema } from "@teros/workflows"
-import { useFlowEditorTheme, useFlowEditorStyles } from "./useFlowEditorTheme"
+import { useCallback, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { Btn, IconBtn, Ph, T, Tile } from "../../components/ui/ds"
+import i18n from "../../i18n"
+import { useFlowEditorStyles, useFlowEditorTheme } from "./useFlowEditorTheme"
 
 // ============================================================================
 // TYPES
@@ -67,7 +67,7 @@ const formatOptions = () => [
 ]
 
 const DEFAULT_COLORS = [
-  "#5E6AD2",
+  "#D42129",
   "#FF5733",
   "#10B981",
   "#F59E0B",
@@ -98,7 +98,7 @@ export function ArtifactEditor({
   const [name, setName] = useState("")
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
-  const [color, setColor] = useState("#5E6AD2")
+  const [color, setColor] = useState("#D42129")
   const [icon, setIcon] = useState("📦")
   const [properties, setProperties] = useState<EditableProperty[]>([])
   const [schemaName, setSchemaName] = useState("")
@@ -114,7 +114,7 @@ export function ArtifactEditor({
       setName(artifact.name)
       setTitle(artifact.title)
       setDescription(artifact.description)
-      setColor(artifact.color || "#5E6AD2")
+      setColor(artifact.color || "#D42129")
       setIcon(artifact.icon || "📦")
       const schema = artifact.schema
       setSchemaName(schema.name || artifact.name)
@@ -141,7 +141,7 @@ export function ArtifactEditor({
       setName("")
       setTitle("")
       setDescription("")
-      setColor("#5E6AD2")
+      setColor("#D42129")
       setIcon("📦")
       setSchemaName("")
       setSchemaTitle("")

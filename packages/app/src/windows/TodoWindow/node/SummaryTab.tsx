@@ -6,9 +6,9 @@
  */
 import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, TextInput, View, type TextStyle, type ViewStyle } from "react-native"
+import { Pressable, TextInput, type TextStyle, View, type ViewStyle } from "react-native"
 import { Ph } from "../../../components/ui/ds"
-import { parseInstructions, type InstrItem } from "../model/instructions"
+import { type InstrItem, parseInstructions } from "../model/instructions"
 import type { NodeDetail, NodeIO, TreeNode } from "../model/types"
 import { Btn, Dot, Eyebrow, Lnk, Tx } from "../ui/kit"
 import { tdx, web } from "../ui/todoFx"
@@ -39,11 +39,27 @@ export function SummaryTab(p: Props) {
   const { t } = useTranslation()
   return (
     <View>
-      <Description value={p.node.description} onSave={(description) => p.onUpdate({ description })} editSignal={p.descriptionSignal} />
+      <Description
+        value={p.node.description}
+        onSave={(description) => p.onUpdate({ description })}
+        editSignal={p.descriptionSignal}
+      />
       {!p.isGroup ? (
-        <Instructions node={p.node} onSave={(instructions) => p.onUpdate({ instructions })} onTick={p.onTick} onSendToReview={p.onSendToReview} />
+        <Instructions
+          node={p.node}
+          onSave={(instructions) => p.onUpdate({ instructions })}
+          onTick={p.onTick}
+          onSendToReview={p.onSendToReview}
+        />
       ) : null}
-      <InputFold io={p.node.input} open={p.inputOpen} setOpen={p.setInputOpen} onInput={p.onInput} writeSignal={p.inputWriteSignal} onOpen={p.onOpenInput} />
+      <InputFold
+        io={p.node.input}
+        open={p.inputOpen}
+        setOpen={p.setInputOpen}
+        onInput={p.onInput}
+        writeSignal={p.inputWriteSignal}
+        onOpen={p.onOpenInput}
+      />
       <Children
         kids={p.kids}
         title={p.isGroup ? t("todo.section.content") : t("todo.section.children")}
@@ -56,7 +72,15 @@ export function SummaryTab(p: Props) {
   )
 }
 
-export function Description({ value, onSave, editSignal = 0 }: { value: string; onSave: (v: string) => void; editSignal?: number }) {
+export function Description({
+  value,
+  onSave,
+  editSignal = 0,
+}: {
+  value: string
+  onSave: (v: string) => void
+  editSignal?: number
+}) {
   const td = useTd()
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
@@ -87,12 +111,26 @@ export function Description({ value, onSave, editSignal = 0 }: { value: string; 
           placeholder={t("todo.descriptionPlaceholder")}
           placeholderTextColor={td.text3}
           style={[
-            { fontFamily: F.sans, fontSize: 14, lineHeight: 21, color: td.text, minHeight: 64, borderRadius: 12, backgroundColor: td.card, paddingVertical: 8, paddingHorizontal: 10, maxWidth: 620 },
-            web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(111,39,255,.35)" }) as TextStyle,
+            {
+              fontFamily: F.sans,
+              fontSize: 14,
+              lineHeight: 21,
+              color: td.text,
+              minHeight: 64,
+              borderRadius: 12,
+              backgroundColor: td.card,
+              paddingVertical: 8,
+              paddingHorizontal: 10,
+              maxWidth: 620,
+            },
+            web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(212,33,41,.35)" }) as TextStyle,
           ]}
         />
       ) : (
-        <Pressable onPress={() => (setDraft(value), setEditing(true))} style={[{ maxWidth: 620, borderRadius: 8 }, web({ cursor: "text" }) as ViewStyle]}>
+        <Pressable
+          onPress={() => (setDraft(value), setEditing(true))}
+          style={[{ maxWidth: 620, borderRadius: 8 }, web({ cursor: "text" }) as ViewStyle]}
+        >
           <Tx s={14} lh={21} c={td.text2}>
             {value}
           </Tx>
@@ -102,7 +140,13 @@ export function Description({ value, onSave, editSignal = 0 }: { value: string; 
   )
 }
 
-function CheckRow({ item, onTick }: { item: Extract<InstrItem, { kind: "check" }>; onTick: (i: number) => void }) {
+function CheckRow({
+  item,
+  onTick,
+}: {
+  item: Extract<InstrItem, { kind: "check" }>
+  onTick: (i: number) => void
+}) {
   const td = useTd()
   return (
     <Pressable
@@ -111,14 +155,35 @@ function CheckRow({ item, onTick }: { item: Extract<InstrItem, { kind: "check" }
       accessibilityLabel={item.text}
       onPress={() => onTick(item.index)}
       style={({ hovered }: any) => [
-        { flexDirection: "row", alignItems: "flex-start", gap: 10, minHeight: 30, paddingVertical: 5, paddingHorizontal: 6, marginLeft: -6, borderRadius: 8, backgroundColor: hovered ? td.wash : "transparent" },
+        {
+          flexDirection: "row",
+          alignItems: "flex-start",
+          gap: 10,
+          minHeight: 30,
+          paddingVertical: 5,
+          paddingHorizontal: 6,
+          marginLeft: -6,
+          borderRadius: 8,
+          backgroundColor: hovered ? td.wash : "transparent",
+        },
         web({ cursor: "pointer" }) as ViewStyle,
       ]}
     >
       <View
         style={[
-          { width: 16, height: 16, marginTop: 2, borderRadius: 5, alignItems: "center", justifyContent: "center", backgroundColor: item.checked ? td.iBg : "transparent" },
-          web({ boxShadow: item.checked ? "none" : `inset 0 0 0 1.25px ${td.text3}`, transition: "background .2s, box-shadow .2s" }) as ViewStyle,
+          {
+            width: 16,
+            height: 16,
+            marginTop: 2,
+            borderRadius: 5,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: item.checked ? td.iBg : "transparent",
+          },
+          web({
+            boxShadow: item.checked ? "none" : `inset 0 0 0 1.25px ${td.text3}`,
+            transition: "background .2s, box-shadow .2s",
+          }) as ViewStyle,
         ]}
       >
         {item.checked ? <Ph name="check" size={10} color={td.accent} weight="bold" /> : null}
@@ -127,7 +192,12 @@ function CheckRow({ item, onTick }: { item: Extract<InstrItem, { kind: "check" }
         s={13.5}
         lh={20}
         c={item.checked ? td.txs : td.text}
-        style={[{ flex: 1 }, item.checked ? ({ textDecorationLine: "line-through", textDecorationColor: td.text3 } as TextStyle) : null]}
+        style={[
+          { flex: 1 },
+          item.checked
+            ? ({ textDecorationLine: "line-through", textDecorationColor: td.text3 } as TextStyle)
+            : null,
+        ]}
       >
         {item.text}
       </Tx>
@@ -143,7 +213,15 @@ function ItemsList({ items, onTick }: { items: InstrItem[]; onTick: (i: number) 
         it.kind === "check" ? (
           <CheckRow key={`c${it.index}`} item={it} onTick={onTick} />
         ) : it.kind === "heading" ? (
-          <Tx key={`h${k}`} s={10} lh={12} c={td.txs} ls={1.6} upper style={{ marginTop: 14, marginBottom: 4 }}>
+          <Tx
+            key={`h${k}`}
+            s={10}
+            lh={12}
+            c={td.txs}
+            ls={1.6}
+            upper
+            style={{ marginTop: 14, marginBottom: 4 }}
+          >
             {it.text}
           </Tx>
         ) : (
@@ -201,8 +279,22 @@ function Instructions({
           placeholderTextColor={td.text3}
           accessibilityLabel={t("todo.section.instructions")}
           style={[
-            { minHeight: 180, borderRadius: 12, backgroundColor: td.card, paddingVertical: 10, paddingHorizontal: 12, fontFamily: F.mono, fontSize: 12, lineHeight: 19, color: td.text },
-            web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(111,39,255,.45)", resize: "vertical" }) as TextStyle,
+            {
+              minHeight: 180,
+              borderRadius: 12,
+              backgroundColor: td.card,
+              paddingVertical: 10,
+              paddingHorizontal: 12,
+              fontFamily: F.mono,
+              fontSize: 12,
+              lineHeight: 19,
+              color: td.text,
+            },
+            web({
+              outlineStyle: "none",
+              boxShadow: "0 0 0 1px rgba(212,33,41,.45)",
+              resize: "vertical",
+            }) as TextStyle,
           ]}
         />
       </View>
@@ -210,7 +302,13 @@ function Instructions({
   if (!node.instructions.trim())
     return (
       <View>
-        <Eyebrow right={<Lnk icon="pencil-simple" onPress={() => (setDraft(""), setEditing(true))}>{t("todo.write")}</Lnk>}>
+        <Eyebrow
+          right={
+            <Lnk icon="pencil-simple" onPress={() => (setDraft(""), setEditing(true))}>
+              {t("todo.write")}
+            </Lnk>
+          }
+        >
           {t("todo.section.instructions")}
         </Eyebrow>
         <Tx s={14} lh={21} c={td.text3} style={{ maxWidth: 620 }}>
@@ -218,19 +316,42 @@ function Instructions({
         </Tx>
       </View>
     )
-  const allDone = parsed.doneChecks.total > 0 && parsed.doneChecks.checked === parsed.doneChecks.total
+  const allDone =
+    parsed.doneChecks.total > 0 && parsed.doneChecks.checked === parsed.doneChecks.total
   return (
     <View>
       <Eyebrow
         count={parsed.checks.total ? `${parsed.checks.checked}/${parsed.checks.total}` : null}
-        right={<Lnk icon="pencil-simple" onPress={() => (setDraft(node.instructions), setEditing(true))}>{t("todo.edit")}</Lnk>}
+        right={
+          <Lnk icon="pencil-simple" onPress={() => (setDraft(node.instructions), setEditing(true))}>
+            {t("todo.edit")}
+          </Lnk>
+        }
       >
         {t("todo.section.instructions")}
       </Eyebrow>
       <ItemsList items={parsed.steps} onTick={onTick} />
       {parsed.hasDoneWhen ? (
-        <View style={{ marginTop: 10, borderRadius: 14, backgroundColor: td.step, paddingTop: 2, paddingRight: 12, paddingBottom: 8, paddingLeft: 14 }}>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 10, marginBottom: 4 }}>
+        <View
+          style={{
+            marginTop: 10,
+            borderRadius: 14,
+            backgroundColor: td.step,
+            paddingTop: 2,
+            paddingRight: 12,
+            paddingBottom: 8,
+            paddingLeft: 14,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 8,
+              alignItems: "center",
+              marginTop: 10,
+              marginBottom: 4,
+            }}
+          >
             <Tx s={10} lh={12} c={td.txs} ls={1.6} upper>
               {t("todo.section.doneWhen")}
             </Tx>
@@ -284,7 +405,12 @@ export function InputFold({
   if (!io && writing === null) return null
   return (
     <View style={{ borderRadius: 14, backgroundColor: td.step, marginTop: 20 }}>
-      <FoldHeader open={open || writing !== null} label={t("todo.section.input")} right={io ? ioLabel(io, t) : undefined} onPress={() => setOpen(!open)} />
+      <FoldHeader
+        open={open || writing !== null}
+        label={t("todo.section.input")}
+        right={io ? ioLabel(io, t) : undefined}
+        onPress={() => setOpen(!open)}
+      />
       {open || writing !== null ? (
         <View style={{ paddingHorizontal: 14, paddingBottom: 12, gap: 10 }}>
           {writing !== null ? (
@@ -310,7 +436,10 @@ export function InputFold({
               <Lnk icon="upload-simple" onPress={() => onInput("file")}>
                 {t("todo.io.upload")}
               </Lnk>
-              <Lnk icon="pencil-simple" onPress={() => setWriting(io?.format === "markdown" ? io.markdown : "")}>
+              <Lnk
+                icon="pencil-simple"
+                onPress={() => setWriting(io?.format === "markdown" ? io.markdown : "")}
+              >
                 {t("todo.io.writeMarkdown")}
               </Lnk>
               {io ? (
@@ -349,8 +478,22 @@ export function MarkdownEditor({
         placeholder={t("todo.io.markdownPlaceholder")}
         placeholderTextColor={td.text3}
         style={[
-          { minHeight: 160, borderRadius: 12, backgroundColor: td.card, paddingVertical: 10, paddingHorizontal: 12, fontFamily: F.mono, fontSize: 12, lineHeight: 19, color: td.text },
-          web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(111,39,255,.45)", resize: "vertical" }) as TextStyle,
+          {
+            minHeight: 160,
+            borderRadius: 12,
+            backgroundColor: td.card,
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            fontFamily: F.mono,
+            fontSize: 12,
+            lineHeight: 19,
+            color: td.text,
+          },
+          web({
+            outlineStyle: "none",
+            boxShadow: "0 0 0 1px rgba(212,33,41,.45)",
+            resize: "vertical",
+          }) as TextStyle,
         ]}
       />
       <View style={{ flexDirection: "row", gap: 6, justifyContent: "flex-end" }}>
@@ -396,7 +539,13 @@ export function Children({
   }
   return (
     <View>
-      <Eyebrow count={tasks.length ? `${tasks.filter((k) => k.state === "done").length}/${tasks.length}` : null}>{title}</Eyebrow>
+      <Eyebrow
+        count={
+          tasks.length ? `${tasks.filter((k) => k.state === "done").length}/${tasks.length}` : null
+        }
+      >
+        {title}
+      </Eyebrow>
       <View style={{ gap: 1 }}>
         {kids.map((k) => {
           const isTask = k.kind === "task"
@@ -435,14 +584,31 @@ export function Children({
                     top: 0,
                     bottom: 0,
                     width: full ? "100%" : `${p}%`,
-                    backgroundColor: k.state === "review" ? td.progRev : working ? td.progWorking : k.state === "pending" ? td.progPending : td.progBg,
+                    backgroundColor:
+                      k.state === "review"
+                        ? td.progRev
+                        : working
+                          ? td.progWorking
+                          : k.state === "pending"
+                            ? td.progPending
+                            : td.progBg,
                     borderRadius: 10,
                     zIndex: -1,
                   }}
                 />
               ) : null}
-              {isTask ? <Dot state={k.state} running={k.running} reviewing={k.reviewRunning} /> : <Ph name="folder-simple" size={14} color={td.text3} />}
-              <Tx s={13} lh={18} c={k.state === "done" || k.state === "cancelled" ? td.doneTx : td.text} lines={1} style={{ flex: 1, minWidth: 0 }}>
+              {isTask ? (
+                <Dot state={k.state} running={k.running} reviewing={k.reviewRunning} />
+              ) : (
+                <Ph name="folder-simple" size={14} color={td.text3} />
+              )}
+              <Tx
+                s={13}
+                lh={18}
+                c={k.state === "done" || k.state === "cancelled" ? td.doneTx : td.text}
+                lines={1}
+                style={{ flex: 1, minWidth: 0 }}
+              >
                 {k.text}
               </Tx>
               {isTask && k.state ? (
@@ -450,7 +616,13 @@ export function Children({
                   <Tx f="mono" s={10} lh={12} c={td.txs}>
                     {t(`todo.state.${k.state}`).toLowerCase()}
                   </Tx>
-                  <Tx f="mono" s={10} lh={12} c={td.txs} style={{ minWidth: 30, textAlign: "right" }}>
+                  <Tx
+                    f="mono"
+                    s={10}
+                    lh={12}
+                    c={td.txs}
+                    style={{ minWidth: 30, textAlign: "right" }}
+                  >
                     {`${p} %`}
                   </Tx>
                 </>
@@ -467,12 +639,23 @@ export function Children({
             onChangeText={setDraft}
             onSubmitEditing={commit}
             onBlur={() => !draft.trim() && setAdding(false)}
-            onKeyPress={(e: any) => e.nativeEvent.key === "Escape" && (setAdding(false), setDraft(""))}
+            onKeyPress={(e: any) =>
+              e.nativeEvent.key === "Escape" && (setAdding(false), setDraft(""))
+            }
             placeholder={isGroup ? t("todo.add.placeholder") : t("todo.add.child")}
             placeholderTextColor={td.text3}
             style={[
-              { height: 30, borderRadius: 100, backgroundColor: td.card, paddingHorizontal: 12, fontFamily: F.sans, fontSize: 12.5, color: td.text, marginVertical: 2 },
-              web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(111,39,255,.3)" }) as TextStyle,
+              {
+                height: 30,
+                borderRadius: 100,
+                backgroundColor: td.card,
+                paddingHorizontal: 12,
+                fontFamily: F.sans,
+                fontSize: 12.5,
+                color: td.text,
+                marginVertical: 2,
+              },
+              web({ outlineStyle: "none", boxShadow: "0 0 0 1px rgba(212,33,41,.3)" }) as TextStyle,
             ]}
           />
         ) : (

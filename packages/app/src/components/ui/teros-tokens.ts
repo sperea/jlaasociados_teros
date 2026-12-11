@@ -3,6 +3,7 @@
 // Regenerate: node design-system/scripts/export-tokens-ts.mjs   (DS repo)
 //             node scripts/regen-teros-tokens.mjs                 (monorepo)
 //
+// JLA Asociados overrides are applied by scripts/apply-jla-token-overrides.mjs.
 // The token bridge the Teros app reads: palette, theme roles, control
 // scale, radius, motion, interface text steps, fonts, and the ink rule
 // (inkFor) — ported verbatim from tokens.js, comments included.
@@ -12,286 +13,286 @@
 // components (TerosButton and friends) read.
 
 // ─── Provenance ─────────────────────────────────────────────────────────────
-export const DS_VERSION = "0.2.6" as const;
-export const DS_RELEASE = "August 2026" as const;
+export const DS_VERSION = "0.2.6" as const
+export const DS_RELEASE = "August 2026" as const
 
 // ─── Palette (DS.colors.<family>[step]) ─────────────────────────────────────
 // The glow sits on its family like in the DS: purple.glow, mint.glow.
 export const palette = {
-  "main": {
-    "100": "#FAF9FC",
-    "200": "#F2F0F7",
-    "300": "#E5DFEF",
-    "400": "#CFC5E2",
-    "500": "#968FA7",
-    "600": "#797386",
-    "700": "#575263",
-    "800": "#342F3D",
-    "900": "#201C27"
+  main: {
+    "100": "#FAF8F5",
+    "200": "#F5F5F7",
+    "300": "#E6E6E6",
+    "400": "#C9C9CE",
+    "500": "#666666",
+    "600": "#666666",
+    "700": "#2F2F41",
+    "800": "#2F2F41",
+    "900": "#141414",
   },
-  "purple": {
-    "100": "#E7DCFF",
-    "200": "#9C6BFF",
-    "300": "#6F27FF",
-    "500": "#1C0252",
-    "glow": "rgba(111,39,255,0.15)"
+  purple: {
+    "100": "#FCE9E9",
+    "200": "#D99726",
+    "300": "#D42129",
+    "500": "#BB1B36",
+    glow: "rgba(212,33,41,0.15)",
   },
-  "mint": {
+  mint: {
     "100": "#B9FFF0",
     "200": "#1EFFCE",
     "300": "#00D1A3",
     "400": "#096A55",
     "500": "#003E31",
-    "glow": "rgba(30,255,206,0.15)"
+    glow: "rgba(30,255,206,0.15)",
   },
-  "yellow": {
+  yellow: {
     "200": "#FFFFB0",
     "300": "#E8E863",
-    "400": "#747449"
+    "400": "#747449",
   },
-  "pink": {
+  pink: {
     "200": "#FFD2D2",
     "300": "#FF8181",
-    "400": "#944343"
+    "400": "#944343",
   },
-  "white": "#FFFFFF"
-} as const;
-export type PaletteFamily = keyof typeof palette;
+  white: "#FFFFFF",
+} as const
+export type PaletteFamily = keyof typeof palette
 
 // The five ramp families - white is a single string, not a ramp; inkFor borrows Main for it.
-export type RampFamily = "main" | "purple" | "mint" | "yellow" | "pink";
+export type RampFamily = "main" | "purple" | "mint" | "yellow" | "pink"
 
 // ─── Status ramps (off-palette on purpose — see tokens.js) ───────────────────
 export const status = {
-  "borderAlpha": 0.2,
-  "green": {
+  borderAlpha: 0.2,
+  green: {
     "100": "#DCFCE7",
     "300": "#1CA24D",
-    "border": "rgba(28,162,77,0.2)"
+    border: "rgba(28,162,77,0.2)",
   },
-  "amber": {
+  amber: {
     "100": "#FEF3C7",
     "300": "#F59E0B",
-    "border": "rgba(245,158,11,0.35)"
+    border: "rgba(245,158,11,0.35)",
   },
-  "red": {
+  red: {
     "100": "#FEE2E2",
     "300": "#EF4444",
-    "border": "rgba(239,68,68,0.2)"
+    border: "rgba(239,68,68,0.2)",
   },
-  "info": {
-    "100": "#E7DCFF",
-    "300": "#6F27FF",
-    "border": "rgba(111,39,255,0.2)",
-    "dark": "#9C6BFF"
-  }
-} as const;
+  info: {
+    "100": "#FCE9E9",
+    "300": "#D42129",
+    border: "rgba(212,33,41,0.2)",
+    dark: "#D99726",
+  },
+} as const
 
 // ─── Surface roles per theme (DS.light / DS.dark) ────────────────────────────
 export const themes = {
   light: {
-  "bgPage": "#F2F0F7",
-  "bgSurface": "#FAF9FC",
-  "bgCard": "#FFFFFF",
-  "bgCardHover": "#FAF9FC",
-  "bgElevated": "#FFFFFF",
-  "bgItem": "#F2F0F7",
-  "border": "#E5DFEF",
-  "borderStrong": "#CFC5E2",
-  "text": "#342F3D",
-  "text2": "#575263",
-  "text3": "#968FA7",
-  "accent": "#6F27FF"
-},
+    bgPage: "#F5F5F7",
+    bgSurface: "#FAF8F5",
+    bgCard: "#FFFFFF",
+    bgCardHover: "#FAF8F5",
+    bgElevated: "#FFFFFF",
+    bgItem: "#F5F5F7",
+    border: "#E6E6E6",
+    borderStrong: "#C9C9CE",
+    text: "#2F2F41",
+    text2: "#666666",
+    text3: "#666666",
+    accent: "#D42129",
+  },
   dark: {
-  "bgPage": "#201C27",
-  "bgSurface": "#342F3D",
-  "bgCard": "#342F3D",
-  "bgCardHover": "#575263",
-  "bgElevated": "#575263",
-  "bgItem": "#3E3849",
-  "border": "#575263",
-  "borderStrong": "#797386",
-  "text": "#FAF9FC",
-  "text2": "#CFC5E2",
-  "text3": "#968FA7",
-  "accent": "#9C6BFF"
-},
-} as const;
-export type DsTheme = keyof typeof themes;
-export type SurfaceRole = keyof typeof themes.light;
+    bgPage: "#141414",
+    bgSurface: "#2F2F41",
+    bgCard: "#2F2F41",
+    bgCardHover: "#2F2F41",
+    bgElevated: "#2F2F41",
+    bgItem: "#2F2F41",
+    border: "#2F2F41",
+    borderStrong: "#666666",
+    text: "#FAF8F5",
+    text2: "#C9C9CE",
+    text3: "#666666",
+    accent: "#D99726",
+  },
+} as const
+export type DsTheme = keyof typeof themes
+export type SurfaceRole = keyof typeof themes.light
 
 // ─── Control scale (DS.control) — h and padX per step ────────────────────────
 // HEIGHT IS THE TOKEN: declared, never grown from padding. padX = h / 2,
 // which IS the pill radius, so the label starts where the pill stops curving.
 export const control = {
-  "xs": {
-    "h": 28,
-    "padX": 14
+  xs: {
+    h: 28,
+    padX: 14,
   },
-  "sm": {
-    "h": 36,
-    "padX": 18
+  sm: {
+    h: 36,
+    padX: 18,
   },
-  "md": {
-    "h": 44,
-    "padX": 22
+  md: {
+    h: 44,
+    padX: 22,
   },
-  "lg": {
-    "h": 48,
-    "padX": 25
-  }
-} as const;
-export type ControlStep = keyof typeof control;
+  lg: {
+    h: 48,
+    padX: 25,
+  },
+} as const
+export type ControlStep = keyof typeof control
 
 // ─── Radius ramp (DS.radius) ────────────────────────────────────────────────
 export const radius = {
-  "sm": "4px",
-  "md": "8px",
-  "lg": "16px",
-  "xl": "24px",
-  "full": "100px"
-} as const;
+  sm: "4px",
+  md: "8px",
+  lg: "16px",
+  xl: "24px",
+  full: "100px",
+} as const
 
 // ─── Motion (DS.motion) ─────────────────────────────────────────────────────
 export const motion = {
-  "durationFast": "120ms",
-  "durationBase": "200ms",
-  "durationSlow": "400ms",
-  "durationLazy": "600ms",
-  "easingDefault": "cubic-bezier(0.4, 0, 0.2, 1)",
-  "easingEmphasized": "cubic-bezier(0.2, 0, 0, 1)",
-  "easingSpring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-  "durationDot": "900ms",
-  "durationBreathe": "3200ms",
-  "durationSpin": "2400ms"
-} as const;
+  durationFast: "120ms",
+  durationBase: "200ms",
+  durationSlow: "400ms",
+  durationLazy: "600ms",
+  easingDefault: "cubic-bezier(0.4, 0, 0.2, 1)",
+  easingEmphasized: "cubic-bezier(0.2, 0, 0, 1)",
+  easingSpring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  durationDot: "900ms",
+  durationBreathe: "3200ms",
+  durationSpin: "2400ms",
+} as const
 
 // ─── Interface text steps (DS.ui) ───────────────────────────────────────────
 // A step is size + leading + tracking + transform TOGETHER; cherry-picking
 // size documents a style the system does not have.
 export const ui = {
   "4xl": {
-    "font": "serif",
-    "size": "60px",
-    "leading": 1.05,
-    "tracking": "-0.02em",
-    "tag": "h2",
-    "mirrors": "land-h2"
+    font: "serif",
+    size: "60px",
+    leading: 1.05,
+    tracking: "-0.02em",
+    tag: "h2",
+    mirrors: "land-h2",
   },
   "3xl": {
-    "font": "serif",
-    "size": "48px",
-    "leading": 1.1,
-    "tracking": "-0.02em",
-    "tag": "h3",
-    "mirrors": "land-h3 (40px)"
+    font: "serif",
+    size: "48px",
+    leading: 1.1,
+    tracking: "-0.02em",
+    tag: "h3",
+    mirrors: "land-h3 (40px)",
   },
   "2xl": {
-    "font": "serif",
-    "size": "36px",
-    "leading": 1.1,
-    "tracking": "-0.02em",
-    "tag": "h3",
-    "mirrors": "land-h3 (40px)"
+    font: "serif",
+    size: "36px",
+    leading: 1.1,
+    tracking: "-0.02em",
+    tag: "h3",
+    mirrors: "land-h3 (40px)",
   },
-  "xl": {
-    "font": "serif",
-    "size": "22px",
-    "leading": 1.15,
-    "tracking": "0.01em",
-    "tag": "h4",
-    "mirrors": "land-h4"
+  xl: {
+    font: "serif",
+    size: "22px",
+    leading: 1.15,
+    tracking: "0.01em",
+    tag: "h4",
+    mirrors: "land-h4",
   },
   "heading-sm": {
-    "font": "serif",
-    "size": "18px",
-    "leading": 1.4,
-    "tracking": "0.01em",
-    "tag": "h5",
-    "mirrors": "land-h5"
+    font: "serif",
+    size: "18px",
+    leading: 1.4,
+    tracking: "0.01em",
+    tag: "h5",
+    mirrors: "land-h5",
   },
   "body-serif": {
-    "font": "serif",
-    "size": "16px",
-    "leading": 1.5,
-    "tracking": "0",
-    "tag": "p",
-    "mirrors": "land-h6 (leading differs: 1.2)"
+    font: "serif",
+    size: "16px",
+    leading: 1.5,
+    tracking: "0",
+    tag: "p",
+    mirrors: "land-h6 (leading differs: 1.2)",
   },
-  "lg": {
-    "font": "sans",
-    "size": "18px",
-    "leading": 1.4,
-    "tracking": "0",
-    "tag": "p"
+  lg: {
+    font: "sans",
+    size: "18px",
+    leading: 1.4,
+    tracking: "0",
+    tag: "p",
   },
-  "base": {
-    "font": "sans",
-    "size": "16px",
-    "leading": 1.5,
-    "tracking": "0",
-    "tag": "p",
-    "mirrors": "land-body (leading differs: 1.4)"
+  base: {
+    font: "sans",
+    size: "16px",
+    leading: 1.5,
+    tracking: "0",
+    tag: "p",
+    mirrors: "land-body (leading differs: 1.4)",
   },
-  "sm": {
-    "font": "sans",
-    "size": "13px",
-    "leading": 1.4,
-    "tracking": "0",
-    "tag": "p",
-    "mirrors": "land-bodysmall"
+  sm: {
+    font: "sans",
+    size: "13px",
+    leading: 1.4,
+    tracking: "0",
+    tag: "p",
+    mirrors: "land-bodysmall",
   },
-  "xs": {
-    "font": "sans",
-    "size": "10px",
-    "leading": 1.2,
-    "tracking": "0.18em",
-    "tag": "p",
-    "transform": "uppercase",
-    "mirrors": "land-smallnote"
+  xs: {
+    font: "sans",
+    size: "10px",
+    leading: 1.2,
+    tracking: "0.18em",
+    tag: "p",
+    transform: "uppercase",
+    mirrors: "land-smallnote",
   },
-  "xxs": {
-    "font": "sans",
-    "size": "9px",
-    "leading": 1,
-    "tracking": "0.1em",
-    "tag": "p",
-    "transform": "uppercase",
-    "mirrors": "land-tagchips"
+  xxs: {
+    font: "sans",
+    size: "9px",
+    leading: 1,
+    tracking: "0.1em",
+    tag: "p",
+    transform: "uppercase",
+    mirrors: "land-tagchips",
   },
-  "codenote": {
-    "font": "mono",
-    "size": "10px",
-    "leading": 1.2,
-    "tracking": "0.05em",
-    "tag": "p",
-    "transform": "uppercase",
-    "mirrors": "land-codenote"
+  codenote: {
+    font: "mono",
+    size: "10px",
+    leading: 1.2,
+    tracking: "0.05em",
+    tag: "p",
+    transform: "uppercase",
+    mirrors: "land-codenote",
   },
-  "bodycode": {
-    "font": "mono",
-    "size": "13px",
-    "leading": 1.2,
-    "tracking": "0",
-    "tag": "p",
-    "mirrors": "land-bodycode"
-  }
-} as const;
-export type UiStep = keyof typeof ui;
+  bodycode: {
+    font: "mono",
+    size: "13px",
+    leading: 1.2,
+    tracking: "0",
+    tag: "p",
+    mirrors: "land-bodycode",
+  },
+} as const
+export type UiStep = keyof typeof ui
 
 // ─── Font stacks (DS.fonts) ─────────────────────────────────────────────────
 export const fonts = {
-  "sans": "'Geist', system-ui, sans-serif",
-  "serif": "'Goudy Bookletter', Georgia, serif",
-  "mono": "'Geist Mono', ui-monospace, monospace"
-} as const;
+  sans: "'Geist', system-ui, sans-serif",
+  serif: "'Goudy Bookletter', Georgia, serif",
+  mono: "'Geist Mono', ui-monospace, monospace",
+} as const
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 // A palette colour at a given alpha. Always feed it a token, never a literal.
 export function alpha(hex: string, a: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  const n = parseInt(hex.slice(1), 16)
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"
 }
 
 // Is this colour light or dark? — the DS own test, verbatim.
@@ -301,11 +302,11 @@ export function alpha(hex: string, a: number): string {
 export function lum(h: string): number {
   return [1, 3, 5]
     .map((i) => parseInt(h.substr(i, 2), 16) / 255)
-    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0)
 }
 
 export function isLight(h: string): boolean {
-  return typeof h === "string" && h[0] === "#" && lum(h) > 0.5;
+  return typeof h === "string" && h[0] === "#" && lum(h) > 0.5
 }
 
 // ─── inkFor — the ink a palette colour takes ─────────────────────────────────
@@ -333,44 +334,46 @@ export function inkFor(hex: string, group?: RampFamily): string {
     mint: palette.mint,
     yellow: palette.yellow,
     pink: palette.pink,
-  };
+  }
   // Numeric steps only — a ramp may carry non-step keys (glow, border, ink).
   const stepsOf = (ramp: Record<string, string>) =>
     Object.entries(ramp)
       .filter(([k]) => /^\d+$/.test(k))
-      .map(([, v]) => v);
+      .map(([, v]) => v)
 
-  const G: Record<string, { n: number; light: string; dark: string }> = {};
-  (Object.keys(RAMPS) as RampFamily[]).forEach((name) => {
-    const steps = stepsOf(RAMPS[name]);
+  const G: Record<string, { n: number; light: string; dark: string }> = {}
+  ;(Object.keys(RAMPS) as RampFamily[]).forEach((name) => {
+    const steps = stepsOf(RAMPS[name])
     G[name] = {
       n: steps.length,
       light: steps.reduce((a, b) => (lum(b) > lum(a) ? b : a)),
       dark: steps.reduce((a, b) => (lum(b) < lum(a) ? b : a)),
-    };
-  });
-  G.main.dark = palette.main["800"];
-  G.purple.dark = palette.purple["300"];
+    }
+  })
+  G.main.dark = palette.main["800"]
+  G.purple.dark = palette.purple["300"]
   const OVERRIDE: Record<string, string> = {
-    [palette.purple["200"].toUpperCase()]: palette.purple["100"],
-  };
+    [palette.purple["200"].toUpperCase()]: "#141414",
+    [palette.purple["300"].toUpperCase()]: "#FFFFFF",
+    [palette.purple["500"].toUpperCase()]: "#FFFFFF",
+  }
   // Which ramp a hex belongs to. Reverse lookup so the rule is asked with the
   // colour alone — the way a component holds it.
-  const OWNER: Record<string, RampFamily> = {};
-  (Object.keys(RAMPS) as RampFamily[]).forEach((name) => {
+  const OWNER: Record<string, RampFamily> = {}
+  ;(Object.keys(RAMPS) as RampFamily[]).forEach((name) => {
     stepsOf(RAMPS[name]).forEach((hex0) => {
-      OWNER[hex0.toUpperCase()] = name;
-    });
-  });
+      OWNER[hex0.toUpperCase()] = name
+    })
+  })
 
-  const key = String(hex).toUpperCase();
-  if (OVERRIDE[key]) return OVERRIDE[key];
-  const fam = group || OWNER[key];
-  const src = G[fam] && G[fam].n > 1 ? G[fam] : G.main;
-  const isL = isLight(hex);
-  let ink = isL ? src.dark : src.light;
-  if (ink.toUpperCase() === key) ink = isL ? G.main.dark : G.main.light;
-  return ink;
+  const key = String(hex).toUpperCase()
+  if (OVERRIDE[key]) return OVERRIDE[key]
+  const fam = group || OWNER[key]
+  const src = G[fam] && G[fam].n > 1 ? G[fam] : G.main
+  const isL = isLight(hex)
+  let ink = isL ? src.dark : src.light
+  if (ink.toUpperCase() === key) ink = isL ? G.main.dark : G.main.light
+  return ink
 }
 
 // ─── TerosButton engine constants (components/TerosButton.jsx) ───────────────
@@ -381,7 +384,16 @@ export function inkFor(hex: string, group?: RampFamily): string {
 export const buttonEngine = {
   // fx defaults; blurPeak/blobSize are the FALLBACK — the live values come
   // from the size step (sizes[size].blob / .blur).
-  fx: { N: 7, IDLE: 0.002, blurPeak: 20, blobSize: 120, driftSpeed: 1, fillSpeed: 0.7, drainSpeed: 0.25, REF_W: 167 },
+  fx: {
+    N: 7,
+    IDLE: 0.002,
+    blurPeak: 20,
+    blobSize: 120,
+    driftSpeed: 1,
+    fillSpeed: 0.7,
+    drainSpeed: 0.25,
+    REF_W: 167,
+  },
   // Per step: text recipe key (ui), icon size key, blob, blur, iconWeight.
   sizes: {
     xs: { text: "xs", icon: "sm", blob: 76, blur: 13, iconWeight: "bold" },
@@ -392,9 +404,8 @@ export const buttonEngine = {
   // The disabled state pill and ink — the one place the pair rule is wrong
   // (read me, do not reach for me). Pill ONE STEP OFF THE SURFACE, per theme.
   disabled: {
-    light: { pill: "#E5DFEF", ink: "#968FA7" },
-    dark:  { pill: "#575263", ink: "#968FA7" },
+    light: { pill: "#E6E6E6", ink: "#666666" },
+    dark: { pill: "#2F2F41", ink: "#666666" },
   },
-} as const;
-export type ButtonSize = keyof typeof buttonEngine.sizes;
-
+} as const
+export type ButtonSize = keyof typeof buttonEngine.sizes

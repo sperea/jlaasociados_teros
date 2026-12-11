@@ -7,8 +7,9 @@
  */
 
 import { Store } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const CatalogDetailWindowContent = lazyWithRetry(() =>
   import("./CatalogDetailWindowContent").then((m) => ({ default: m.CatalogDetailWindowContent })),
 )
@@ -44,7 +45,7 @@ export const catalogDetailWindowDefinition: WindowTypeDefinition<CatalogDetailWi
   displayName: "Agent App Detail",
   icon: Store,
   phIcon: "storefront",
-  color: "#5E6AD2",
+  color: "#D42129",
   component: CatalogDetailWindowContent,
 
   defaultSize: { width: 760, height: 800 },

@@ -10,7 +10,7 @@ describe("VoiceWave — the recorder's live line (motion piece «Nota de voz»)"
     expect(Array.from(paths).map((p) => p.getAttribute("stroke"))).toEqual([
       "#FFFFFF",
       "#1EFFCE",
-      "#E7DCFF",
+      "#FCE9E9",
     ])
     // The window function pins both ends to the middle line.
     for (const p of Array.from(paths)) {

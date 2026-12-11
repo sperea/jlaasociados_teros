@@ -5,12 +5,13 @@
  *   <PTabs value={tab} onChange={setTab} items={[{ key:'general', label:'General', icon:'identification-card' }, { key:'apps', label:'Apps', count: 6 }]} />
  *   <PTabs sm …/>   28px tabs (filters)
  */
+
+import i18n from "i18next"
 import React from "react"
 import { Platform, Pressable, ScrollView, View, type ViewStyle } from "react-native"
 import { useColors } from "../../mca/primitives/useColors"
 import { Ph } from "./Icon"
 import { T } from "./Text"
-import i18n from "i18next"
 
 export interface PTabItem<K extends string = string> {
   key: K
@@ -346,7 +347,7 @@ export function Segmented<K extends string = string>({
                 ? ({
                     cursor: "pointer",
                     transition: "background 0.25s",
-                    boxShadow: on ? `0 0 0 1px ${c.border}, 0 1px 3px rgba(52,47,61,0.1)` : "none",
+                    boxShadow: on ? `0 0 0 1px ${c.border}, 0 1px 3px rgba(47,47,65,0.1)` : "none",
                   } as any)
                 : null,
             ]}

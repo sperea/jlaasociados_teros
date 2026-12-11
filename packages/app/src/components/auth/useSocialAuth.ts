@@ -12,6 +12,7 @@ import { getTerosClient } from "../../services/terosClientSingleton"
 import { normalizeAuthUser, useAuthStore } from "../../store/authStore"
 import { useToast } from "../Toast"
 import { wsUrl } from "../../config/runtime"
+import { authErrorMessage } from "../../i18n/authErrors"
 
 export type SocialProvider = "google" | "microsoft" | "github"
 
@@ -88,7 +89,10 @@ export function useSocialAuth(options?: {
             }
             router.replace("/")
           } else {
-            toast.error(t("auth.signInFailed"), event.data.error || t(FAIL_KEY[provider]))
+            toast.error(
+              t("auth.signInFailed"),
+              authErrorMessage(event.data.error, t(FAIL_KEY[provider])),
+            )
           }
         }
         window.addEventListener("message", handleMessage)

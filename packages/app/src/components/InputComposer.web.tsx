@@ -1,27 +1,34 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import type React from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useTranslation } from "react-i18next"
+import { Pressable, View as RNView, ScrollView, TextInput } from "react-native"
 import RecordRTC, { StereoAudioRecorder } from "recordrtc"
-import { Pressable, ScrollView, TextInput, View as RNView } from "react-native"
 import { Image, Text, View, XStack, YStack } from "tamagui"
-import { useColors } from "./mca/primitives/useColors"
-import { colors as semanticColors, surface } from "./mca/primitives/colors"
-import { FONT_SANS } from "./mca/primitives/fonts"
+import { useEdition } from "../config/edition"
+import { backendUrl } from "../config/runtime"
+import { type MentionResource, useAtMention } from "../hooks/useAtMention"
 import { type UploadedFile, useFileUpload } from "../hooks/useFileUpload"
 import { transcriptionFailureText } from "../hooks/voice/transcriptionFailure"
-import { useEdition } from "../config/edition"
-import { StopButton } from "./chat/StopButton"
-import { STORAGE_KEYS, storage } from "../services/storage"
-import { useAudioStore, getPendingAudio } from "../store/audioStore"
-import { useRecordingSessionStore, getRecordingEngine, startEngineTimer, stopEngineTimer, cleanupEngine, destroyRecordingSession } from "../store/recordingSessionStore"
-import { useTilingStore } from "../store/tilingStore"
-import { TerosLoading } from "./TerosLoading"
-import { useToast } from "./Toast"
-import { getTerosClient } from "../services/terosClientSingleton"
 import type { AgentAppData } from "../services/AgentApi"
-import { ChipBtn, DisabledReason, IconBtn, Ph, T } from "./ui/ds"
-import { Halo } from "./ui/ds/Halo"
+import { STORAGE_KEYS, storage } from "../services/storage"
+import { getTerosClient } from "../services/terosClientSingleton"
+import { getPendingAudio, useAudioStore } from "../store/audioStore"
+import { useNavbarStore } from "../store/navbarStore"
+import {
+  cleanupEngine,
+  destroyRecordingSession,
+  getRecordingEngine,
+  startEngineTimer,
+  stopEngineTimer,
+  useRecordingSessionStore,
+} from "../store/recordingSessionStore"
+import { useSetupGuidance } from "../store/setupStore"
+import { useTilingStore } from "../store/tilingStore"
+import { fx } from "../styles/fx"
+import { Avatar } from "./Avatar"
 import { THREAD_MAX_WIDTH, useChatPane } from "./chat/bubbles"
+import { StopButton } from "./chat/StopButton"
 import {
   assembleBlob,
   blobToBase64,
@@ -33,15 +40,16 @@ import {
 } from "./InputComposer.audio"
 import { createFileDropHandlers } from "./InputComposer.dnd"
 import { createPasteHandler } from "./InputComposer.paste"
-import { useAtMention, type MentionResource } from "../hooks/useAtMention"
-import { MentionDropdown } from "./mention/MentionDropdown"
+import { colors as semanticColors, surface } from "./mca/primitives/colors"
+import { FONT_SANS } from "./mca/primitives/fonts"
+import { useColors } from "./mca/primitives/useColors"
 import { MentionChip } from "./mention/MentionChip"
+import { MentionDropdown } from "./mention/MentionDropdown"
+import { TerosLoading } from "./TerosLoading"
+import { useToast } from "./Toast"
+import { ChipBtn, DisabledReason, IconBtn, Ph, T } from "./ui/ds"
+import { Halo } from "./ui/ds/Halo"
 import { VoiceWave } from "./voice/VoiceWave"
-import { Avatar } from "./Avatar"
-import { useNavbarStore } from "../store/navbarStore"
-import { fx } from "../styles/fx"
-import { backendUrl } from "../config/runtime"
-import { useSetupGuidance } from "../store/setupStore"
 
 type WebRecordingState = "idle" | "recording" | "paused"
 
@@ -117,7 +125,7 @@ function installComposeCss(text3: string) {
   }
   el.textContent = `
     [data-compose="field"] input::placeholder, [data-compose="field"] textarea::placeholder { font-size: 13px; color: ${text3}; opacity: 1; }
-    [data-compose="field"] input, [data-compose="field"] textarea { caret-color: #6F27FF; }
+    [data-compose="field"] input, [data-compose="field"] textarea { caret-color: #D42129; }
     @keyframes teros-mic-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
     [data-compose="meta"]::-webkit-scrollbar { display: none; }
   `
@@ -349,7 +357,9 @@ export function InputComposer({
   const c = useColors()
   const pane = useChatPane()
   // The agent's portrait for the voice pill («Para Iria»), from the navbar's agents cache.
-  const agentAvatarUrl = useNavbarStore((st) => st.agents.find((ag) => ag.agentId === agentId)?.avatarUrl)
+  const agentAvatarUrl = useNavbarStore(
+    (st) => st.agents.find((ag) => ag.agentId === agentId)?.avatarUrl,
+  )
   const openWindow = useTilingStore((s) => s.openWindow)
   const toast = useToast()
   const resolvedPlaceholder = placeholder ?? t("conversation.typeMessage")
@@ -649,10 +659,10 @@ export function InputComposer({
 
     // Only re-hydrate if the session belongs to this channel
     if (sessionState.channelId !== channelId) return
-    if (sessionState.recordingState === 'idle') return
+    if (sessionState.recordingState === "idle") return
 
     // Engine has live resources → recording survived a remount
-    if (engine.recorder && sessionState.recordingState === 'recording') {
+    if (engine.recorder && sessionState.recordingState === "recording") {
       // Restore refs to point at the surviving engine resources
       recorderRef.current = engine.recorder
       chunksRef.current = engine.chunks
@@ -661,7 +671,7 @@ export function InputComposer({
       recordingDurationRef.current = engine.durationSeconds
 
       // Restore UI state
-      setRecordingState('recording')
+      setRecordingState("recording")
       setRecordingDuration(engine.durationSeconds)
       if (engine.analyserNode) setAnalyser(engine.analyserNode)
       if (engine.samples.length > 0) setSamples(engine.samples)
@@ -669,11 +679,11 @@ export function InputComposer({
       // Restart the UI timer (the engine timer is still running, but the
       // component needs its own interval to update local state)
       startTimer()
-    } else if (engine.pausedBlob && sessionState.recordingState === 'paused') {
+    } else if (engine.pausedBlob && sessionState.recordingState === "paused") {
       // Paused recording survived — restore the paused preview
       const url = engine.pausedUrl || URL.createObjectURL(engine.pausedBlob)
       setAudioRecording({ blob: engine.pausedBlob, duration: engine.durationSeconds, url })
-      setRecordingState('paused')
+      setRecordingState("paused")
       setRecordingDuration(engine.durationSeconds)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1026,7 +1036,9 @@ export function InputComposer({
   // Start audio recording with RecordRTC
   const setupGuidance = useSetupGuidance()
   const micUnavailable = setupGuidance.missing("voiceNotes")
-  const micUnavailableLine = t(setupGuidance.isAdmin ? "setup.gate.micAdmin" : "setup.gate.micOther")
+  const micUnavailableLine = t(
+    setupGuidance.isAdmin ? "setup.gate.micAdmin" : "setup.gate.micOther",
+  )
 
   const startRecording = useCallback(async () => {
     setRecordingError(null)
@@ -1362,11 +1374,22 @@ export function InputComposer({
     } catch (error: any) {
       const message = error?.message || "Transcription failed. Please try again."
       setRecordingError({ type: "unknown", details: message })
-      toast.error(cloudEdition ? t("recording.transcribeFailed") : transcriptionFailureText(error, t))
+      toast.error(
+        cloudEdition ? t("recording.transcribeFailed") : transcriptionFailureText(error, t),
+      )
     } finally {
       setIsTranscribing(false)
     }
-  }, [onTranscribe, isTranscribing, audioRecording, recordingState, stopTimer, toast, t, cloudEdition])
+  }, [
+    onTranscribe,
+    isTranscribing,
+    audioRecording,
+    recordingState,
+    stopTimer,
+    toast,
+    t,
+    cloudEdition,
+  ])
 
   // Play/pause audio preview
   const togglePlayback = useCallback(() => {
@@ -1917,7 +1940,10 @@ export function InputComposer({
           opacity: disabled || micUnavailable ? 0.5 : 1,
           transform: pressed && !micUnavailable ? [{ scale: 0.94 }] : undefined,
         },
-        { cursor: disabled || micUnavailable ? "default" : "pointer", transition: "color 0.2s" } as any,
+        {
+          cursor: disabled || micUnavailable ? "default" : "pointer",
+          transition: "color 0.2s",
+        } as any,
       ]}
     >
       {isStartingRecording ? (
@@ -2014,7 +2040,7 @@ export function InputComposer({
             onPress={stopRecording}
             accessibilityRole="button"
             accessibilityLabel={t("recording.pause", { defaultValue: "Pause" })}
-            // @ts-ignore web-only tooltip
+            // @ts-expect-error web-only tooltip
             title={t("recording.pause", { defaultValue: "Pause" })}
             style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
           >
@@ -2028,7 +2054,12 @@ export function InputComposer({
               }}
             />
             <RNView
-              style={{ position: "absolute", inset: 0, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.16)" }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: 18,
+                backgroundColor: "rgba(255,255,255,0.16)",
+              }}
             />
             <Ph name="microphone" weight="fill" size={17} color="#FFFFFF" />
           </Pressable>
@@ -2284,7 +2315,7 @@ export function InputComposer({
             marginBottom={10}
             borderRadius={16}
             backgroundColor={c.bgStep}
-            // @ts-ignore web-only lift
+            // @ts-expect-error web-only lift
             style={{ boxShadow: c.liftSm }}
           >
             {fileUpload.selectedFiles.length > 0 && (
@@ -2559,15 +2590,13 @@ export function InputComposer({
             borderRadius={COMPOSE_PILL_RADIUS}
             backgroundColor={isRecording ? semanticColors.purple300 : c.bgHeader}
             borderWidth={1}
-            borderColor={
-              isFocused && !isRecordingOrPaused ? "rgba(111,39,255,0.30)" : "transparent"
-            }
-            // @ts-ignore web-only focus ring
+            borderColor={isFocused && !isRecordingOrPaused ? "rgba(212,33,41,0.30)" : "transparent"}
+            // @ts-expect-error web-only focus ring
             style={{
               boxShadow: isRecording
                 ? "0 0 0 1px rgba(52,24,110,.08), 0 14px 30px -14px rgba(66,20,170,.45), 0 34px 60px -34px rgba(52,24,110,.35)"
                 : isFocused && !isRecordingOrPaused
-                  ? "0 0 0 3px rgba(111,39,255,0.07), 0 10px 30px -18px rgba(111,39,255,0.4)"
+                  ? "0 0 0 3px rgba(212,33,41,0.07), 0 10px 30px -18px rgba(212,33,41,0.4)"
                   : "none",
               transition: "border-color 0.25s, box-shadow 0.25s, background-color 0.25s",
             }}
@@ -2578,7 +2607,10 @@ export function InputComposer({
           {sendButton}
         </XStack>
         {micUnavailable && !isRecordingOrPaused ? (
-          <DisabledReason testID="composer-mic-reason" style={{ marginTop: 6, paddingLeft: pane.compact ? 0 : 12 }}>
+          <DisabledReason
+            testID="composer-mic-reason"
+            style={{ marginTop: 6, paddingLeft: pane.compact ? 0 : 12 }}
+          >
             {micUnavailableLine}
           </DisabledReason>
         ) : null}

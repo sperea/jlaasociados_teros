@@ -6,9 +6,10 @@
 
 import { MessageCircle } from "@tamagui/lucide-icons"
 import i18n from "../../i18n"
+import { lazyWithRetry } from "../../lib/lazyWithRetry"
 import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { useChatStore } from "../../store/chatStore"
-import { lazyWithRetry } from "../../lib/lazyWithRetry"
+
 const ChatWindowContent = lazyWithRetry(() =>
   import("./ChatWindowContent").then((m) => ({ default: m.ChatWindowContent })),
 )
@@ -40,7 +41,7 @@ export const chatWindowDefinition: WindowTypeDefinition<ChatWindowProps> = {
   displayName: "Chat",
   icon: MessageCircle,
   phIcon: "chat-circle",
-  color: "#5E6AD2",
+  color: "#D42129",
   component: ChatWindowContent,
 
   defaultSize: { width: 500, height: 650 },

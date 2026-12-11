@@ -13,9 +13,9 @@
  */
 
 import { useMemo } from "react"
-import { useColors, useMcaTheme } from "../../components/mca/primitives/useColors"
 import { colors as semantic, type Theme } from "../../components/mca/primitives/colors"
 import { FONT_MONO, FONT_SANS, FONT_SERIF } from "../../components/mca/primitives/fonts"
+import { useColors, useMcaTheme } from "../../components/mca/primitives/useColors"
 
 // ============================================================================
 // THEME INTERFACE
@@ -155,7 +155,7 @@ export function useFlowEditorTheme(): FlowEditorTheme {
   const c = useColors()
   return useMemo<FlowEditorTheme>(() => {
     const isDark = theme === "dark"
-    const overlay = isDark ? "rgba(32,28,39,0.60)" : "rgba(32,28,39,0.40)" // = c.scrim
+    const overlay = isDark ? "rgba(20,20,20,0.60)" : "rgba(20,20,20,0.40)" // = c.scrim
     return {
       theme,
       isDark,
@@ -165,7 +165,7 @@ export function useFlowEditorTheme(): FlowEditorTheme {
       fontMono: FONT_MONO,
 
       containerBg: c.bgSheet,
-      canvasDotColor: isDark ? "rgba(250,249,252,0.10)" : "rgba(52,47,61,0.14)",
+      canvasDotColor: isDark ? "rgba(250,248,245,0.10)" : "rgba(47,47,65,0.14)",
 
       toolbarBg: c.bgSheet,
       toolbarBorder: c.border,
@@ -194,7 +194,7 @@ export function useFlowEditorTheme(): FlowEditorTheme {
 
       inputBg: c.field,
       inputBorder: c.border,
-      inputFocusBorder: "rgba(111,39,255,0.45)",
+      inputFocusBorder: "rgba(212,33,41,0.45)",
       inputText: c.text,
       inputPlaceholder: c.text3,
 
@@ -220,7 +220,7 @@ export function useFlowEditorTheme(): FlowEditorTheme {
 
       miniMapBg: c.bgStep,
       miniMapBorder: "transparent",
-      miniMapMaskColor: isDark ? "rgba(32,28,39,0.72)" : "rgba(250,249,252,0.72)",
+      miniMapMaskColor: isDark ? "rgba(20,20,20,0.72)" : "rgba(250,248,245,0.72)",
 
       modalOverlay: overlay,
       modalBg: c.bgStep,

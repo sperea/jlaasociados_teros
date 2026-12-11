@@ -10,18 +10,22 @@
  *   (in-app confirm, F6), Esc leaves focus/search, "/" searches.
  * - ARIA tree roles (F8) and per-row names (F7).
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import type React from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Platform, Pressable, ScrollView, TextInput, View, type ViewStyle } from "react-native"
 import { Ph } from "../../../components/ui/ds"
-
+import { openConversation } from "../autoplay/Conversation"
+import { openRunnerTerminal } from "../autoplay/Terminal"
 import { mutate, patchNode, pingNode, requestTitleEdit, useAppSlice } from "../data/todoStore"
+import { usePeople } from "../data/usePeople"
 import {
   addTarget,
   ancestors,
   canDrop,
   contains,
   countStates,
+  type DropZone,
   descendants,
   finishedRows,
   groupTarget,
@@ -30,21 +34,28 @@ import {
   keyboardMove,
   kidsOf,
   moveTarget,
-  type DropZone,
   type TreeFilter,
   visibleRows,
 } from "../model/tree"
 import type { TreeNode } from "../model/types"
-import { armHandles, clearMarks, domOf, handleRowOf, hideTip, rowOf, showTip } from "../ui/dnd"
-import { AddMenu, Btn, EmptyBlock, FilterChip, MenuBox, MenuHead, MenuItem, MenuSep, Tx, useDismiss } from "../ui/kit"
-import { usePeople } from "../data/usePeople"
+import { createWrite } from "../scope/taskGestures"
 import { ConfirmDelete } from "../ui/ConfirmDelete"
+import { armHandles, clearMarks, domOf, handleRowOf, hideTip, rowOf, showTip } from "../ui/dnd"
+import {
+  AddMenu,
+  Btn,
+  EmptyBlock,
+  FilterChip,
+  MenuBox,
+  MenuHead,
+  MenuItem,
+  MenuSep,
+  Tx,
+  useDismiss,
+} from "../ui/kit"
 import { boxNone, tdx, web } from "../ui/todoFx"
 import { F, useTd } from "../ui/tokens"
-import { TreeRow, type RowCounts } from "./TreeRow"
-import { createWrite } from "../scope/taskGestures"
-import { openConversation } from "../autoplay/Conversation"
-import { openRunnerTerminal } from "../autoplay/Terminal"
+import { type RowCounts, TreeRow } from "./TreeRow"
 
 // ─── Tree settings (per app, localStorage) ─────────────────────────────
 
@@ -85,7 +96,13 @@ function writeSettings(appId: string, s: TreeSettings): void {
  */
 const uiMemory = new Map<
   string,
-  { query: string; filter: TreeFilter; focusId: string | null; refocus: string | null; lastClick: { id: string; t: number } | null }
+  {
+    query: string
+    filter: TreeFilter
+    focusId: string | null
+    refocus: string | null
+    lastClick: { id: string; t: number } | null
+  }
 >()
 
 interface Props {
@@ -106,7 +123,18 @@ interface Props {
 }
 
 /** @spec TASKW-REQ-7 */
-export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, onError, onOpenNode, onOpenScope, onComplete }: Props) {
+export function TreeView({
+  appId,
+  workspaceId,
+  windowId,
+  rootId,
+  phone,
+  narrow,
+  onError,
+  onOpenNode,
+  onOpenScope,
+  onComplete,
+}: Props) {
   const td = useTd()
   const { t } = useTranslation()
   const nodes = useAppSlice(appId, (s) => s.nodes)
@@ -124,7 +152,13 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
   const [beat, setBeat] = useState<{ id: string; n: number; strong: boolean } | null>(null)
   useEffect(() => {
     const cur = uiMemory.get(memKey)
-    uiMemory.set(memKey, { query, filter, focusId, refocus: cur?.refocus ?? null, lastClick: cur?.lastClick ?? null })
+    uiMemory.set(memKey, {
+      query,
+      filter,
+      focusId,
+      refocus: cur?.refocus ?? null,
+      lastClick: cur?.lastClick ?? null,
+    })
   }, [memKey, query, filter, focusId])
   // Tree settings zone (gear in the header): persisted per app in localStorage.
   const [settings, setSettings] = useState<TreeSettings>(() => readSettings(appId))
@@ -176,7 +210,9 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     const next = new Map(nodes.map((n) => [n.nodeId, n.state] as const))
     prevStates.current = next
     if (!prev) return
-    const fresh = nodes.filter((n) => n.state === "done" && prev.has(n.nodeId) && prev.get(n.nodeId) !== "done")
+    const fresh = nodes.filter(
+      (n) => n.state === "done" && prev.has(n.nodeId) && prev.get(n.nodeId) !== "done",
+    )
     if (fresh.length === 0) return
     setCele((s) => new Set([...s, ...fresh.map((n) => n.nodeId)]))
     const timer = setTimeout(() => {
@@ -218,19 +254,44 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
         showArchived: settings.showArchived,
         collapsed: (n) => n.collapsed && adding !== n.nodeId,
       }),
-    [index, query, filter, focusId, rootId, adding, me, settings.hideFinished, settings.showArchived],
+    [
+      index,
+      query,
+      filter,
+      focusId,
+      rootId,
+      adding,
+      me,
+      settings.hideFinished,
+      settings.showArchived,
+    ],
   )
   // Finished section (Byday pattern): when "Hide finished" is on, the
   // done/cancelled tasks that left the body gather here, pinned at the bottom.
   const finished = useMemo(
-    () => (settings.hideFinished ? finishedRows(index, { query, focusId, rootId, collapsed: (n) => n.collapsed }) : []),
+    () =>
+      settings.hideFinished
+        ? finishedRows(index, { query, focusId, rootId, collapsed: (n) => n.collapsed })
+        : [],
     [settings.hideFinished, index, query, focusId, rootId],
   )
   const [finishedOpen, setFinishedOpen] = useState(false)
   // The filter counts are the scope's (TASKW-REQ-7: the tree rooted at the scope).
-  const scopeNodes = useMemo(() => (rootId ? descendants(index, rootId) : nodes), [index, nodes, rootId])
+  const scopeNodes = useMemo(
+    () => (rootId ? descendants(index, rootId) : nodes),
+    [index, nodes, rootId],
+  )
   const mineCount = useMemo(
-    () => (me ? scopeNodes.filter((n) => isTask(n) && n.state !== "done" && n.assignee?.kind === "user" && n.assignee.id === me).length : 0),
+    () =>
+      me
+        ? scopeNodes.filter(
+            (n) =>
+              isTask(n) &&
+              n.state !== "done" &&
+              n.assignee?.kind === "user" &&
+              n.assignee.id === me,
+          ).length
+        : 0,
     [scopeNodes, me],
   )
 
@@ -250,7 +311,9 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
         right = open ? String(open) : null
       } else {
         const kids = kidsOf(index, n.nodeId).filter(isTask)
-        right = kids.length ? `${kids.filter((k) => k.state === "done").length}/${kids.length}` : null
+        right = kids.length
+          ? `${kids.filter((k) => k.state === "done").length}/${kids.length}`
+          : null
       }
       out.set(n.nodeId, { blocked, review, right })
     }
@@ -259,7 +322,10 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
 
   // ─── Actions ────────────────────────────────────────────────────────────
 
-  const fail = useCallback((err: unknown) => onError(err instanceof Error ? err.message : String(err)), [onError])
+  const fail = useCallback(
+    (err: unknown) => onError(err instanceof Error ? err.message : String(err)),
+    [onError],
+  )
 
   const openNode = useCallback(
     (id: string, pin: boolean) => {
@@ -269,7 +335,10 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     [onOpenNode],
   )
 
-  const openChat = useCallback((channelId: string) => openConversation(channelId, windowId), [windowId])
+  const openChat = useCallback(
+    (channelId: string) => openConversation(channelId, windowId),
+    [windowId],
+  )
   // CCR-REQ-8: the runner terminal bubble — the backend reveals (or recreates
   // with --resume) the session; the Terminal window shows it. A failure
   // surfaces through the window's error toast (fail), never a silent console
@@ -301,7 +370,9 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
       if (Platform.OS === "web") {
         requestAnimationFrame(() => {
           const root = domOf(rowsRef)
-          root?.querySelector<HTMLElement>(`[data-tdid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+          root
+            ?.querySelector<HTMLElement>(`[data-tdid="${CSS.escape(id)}"]`)
+            ?.focus({ preventScroll: true })
         })
       }
     },
@@ -339,24 +410,21 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
   )
 
   /** @spec TASKW-REQ-16 A new task starts in planning, the same write as everywhere. */
-  const commitAdd = useCallback(
-    async () => {
-      const text = draft.trim()
-      const parentId = adding || null
-      setAdding(null)
-      setDraft("")
-      if (!text) return
-      try {
-        const w = createWrite(parentId, text)
-        const res = await mutate<{ node: { nodeId: string } }>(appId, w.tool, w.input)
-        setFlash(res.node.nodeId)
-        openNode(res.node.nodeId, false)
-      } catch (err) {
-        fail(err)
-      }
-    },
-    [adding, appId, draft, fail, openNode],
-  )
+  const commitAdd = useCallback(async () => {
+    const text = draft.trim()
+    const parentId = adding || null
+    setAdding(null)
+    setDraft("")
+    if (!text) return
+    try {
+      const w = createWrite(parentId, text)
+      const res = await mutate<{ node: { nodeId: string } }>(appId, w.tool, w.input)
+      setFlash(res.node.nodeId)
+      openNode(res.node.nodeId, false)
+    } catch (err) {
+      fail(err)
+    }
+  }, [adding, appId, draft, fail, openNode])
 
   /**
    * New group or project under `target` (climbing out of tasks: neither sits
@@ -401,7 +469,12 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     [index, startAdd],
   )
 
-  const addMenuLabels = { task: t("todo.add.menuTask"), group: t("todo.add.menuGroup"), project: t("todo.add.menuProject"), menu: t("todo.newTask") }
+  const addMenuLabels = {
+    task: t("todo.add.menuTask"),
+    group: t("todo.add.menuGroup"),
+    project: t("todo.add.menuProject"),
+    menu: t("todo.newTask"),
+  }
   const menuFor = (target: string | null) => (
     <AddMenu
       labels={addMenuLabels}
@@ -467,7 +540,13 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
 
   // How many finished, unarchived tasks the action would touch (for the confirm).
   const archiveCandidates = useMemo(
-    () => nodes.filter((n) => !n.archived && isFinished(n) && !descendants(index, n.nodeId).some((d) => !d.archived && !isFinished(d))).length,
+    () =>
+      nodes.filter(
+        (n) =>
+          !n.archived &&
+          isFinished(n) &&
+          !descendants(index, n.nodeId).some((d) => !d.archived && !isFinished(d)),
+      ).length,
     [nodes, index],
   )
 
@@ -488,7 +567,12 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     if (!id) return
     const timer = setTimeout(() => {
       const el = domOf(rowsRef)?.querySelector<HTMLElement>(`[data-tdid="${CSS.escape(id)}"]`)
-      if (el && document.activeElement !== el && !(document.activeElement instanceof HTMLInputElement)) el.focus({ preventScroll: true })
+      if (
+        el &&
+        document.activeElement !== el &&
+        !(document.activeElement instanceof HTMLInputElement)
+      )
+        el.focus({ preventScroll: true })
       const cur = uiMemory.get(memKey)
       if (cur) cur.refocus = null
     }, 60)
@@ -537,7 +621,11 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
         if (targetId !== drag.id) row.setAttribute("data-dz", "no")
         if (e.dataTransfer) e.dataTransfer.dropEffect = "none"
         drag.target = undefined
-        showTip(ok.reason === "groupInTask" ? tt("todo.drop.groupInTask") : tt("todo.drop.invalid"), e.clientX, e.clientY)
+        showTip(
+          ok.reason === "groupInTask" ? tt("todo.drop.groupInTask") : tt("todo.drop.invalid"),
+          e.clientX,
+          e.clientY,
+        )
         return
       }
       e.preventDefault()
@@ -573,7 +661,14 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     const onKey = (e: KeyboardEvent) => {
       const row = rowOf(e.target)
       if (!row || (e.target as HTMLElement).tagName === "INPUT") return
-      const { index: idx, rows: rs, move: mv, openNode: open, onToggle: toggle, onFocus: focus } = latest.current
+      const {
+        index: idx,
+        rows: rs,
+        move: mv,
+        openNode: open,
+        onToggle: toggle,
+        onFocus: focus,
+      } = latest.current
       const id = row.dataset.tdid!
       const n = idx.byId.get(id)
       if (!n) return
@@ -587,7 +682,14 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
       }
       if (e.altKey && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault()
-        const key = e.key === "ArrowUp" ? "up" : e.key === "ArrowDown" ? "down" : e.key === "ArrowLeft" ? "left" : "right"
+        const key =
+          e.key === "ArrowUp"
+            ? "up"
+            : e.key === "ArrowDown"
+              ? "down"
+              : e.key === "ArrowLeft"
+                ? "left"
+                : "right"
         const m = keyboardMove(idx, id, key)
         if (m) {
           mv(id, m.targetId, m.zone)
@@ -634,7 +736,13 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
     // Pin on the browser's dblclick: robust even when the first click re-mounts this view.
     const onDblClick = (e: MouseEvent) => {
       const row = rowOf(e.target)
-      if (!row || (e.target instanceof Element && e.target.closest('[role="button"]') !== row && e.target.closest('[role="button"]'))) return
+      if (
+        !row ||
+        (e.target instanceof Element &&
+          e.target.closest('[role="button"]') !== row &&
+          e.target.closest('[role="button"]'))
+      )
+        return
       const id = row.dataset.tdid
       if (id) latest.current.openNode(id, true)
     }
@@ -688,9 +796,18 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
   const focusNode = focusId ? index.byId.get(focusId) : undefined
   // Where the search row's "+" adds: the focus, else the selection's container, kept inside the scope.
   const pickedTarget = addTarget(index, focusId, selectedId)
-  const scopedTarget = pickedTarget && (!rootId || contains(index, rootId, pickedTarget)) ? pickedTarget : rootId
+  const scopedTarget =
+    pickedTarget && (!rootId || contains(index, rootId, pickedTarget)) ? pickedTarget : rootId
   const addInput = (depth: number, parent: TreeNode | null) => (
-    <View key="__add" style={{ paddingTop: 2, paddingBottom: 4, paddingRight: 6, paddingLeft: 26 + Math.min(depth, 7) * 16 }}>
+    <View
+      key="__add"
+      style={{
+        paddingTop: 2,
+        paddingBottom: 4,
+        paddingRight: 6,
+        paddingLeft: 26 + Math.min(depth, 7) * 16,
+      }}
+    >
       <TextInput
         autoFocus
         value={draft}
@@ -706,13 +823,25 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
           if (!draft.trim()) setAdding(null)
         }}
         placeholder={
-          parent ? (parent.kind === "task" ? t("todo.add.child") : t("todo.add.inGroup", { title: parent.text })) : t("todo.add.placeholder")
+          parent
+            ? parent.kind === "task"
+              ? t("todo.add.child")
+              : t("todo.add.inGroup", { title: parent.text })
+            : t("todo.add.placeholder")
         }
         placeholderTextColor={td.text3}
         accessibilityLabel={t("todo.newTask")}
         style={[
-          { height: 30, borderRadius: 100, backgroundColor: td.card, paddingHorizontal: 12, fontFamily: F.sans, fontSize: 12.5, color: td.text },
-          web({ outlineStyle: "none", boxShadow: `0 0 0 1px rgba(111,39,255,.3)` }) as ViewStyle,
+          {
+            height: 30,
+            borderRadius: 100,
+            backgroundColor: td.card,
+            paddingHorizontal: 12,
+            fontFamily: F.sans,
+            fontSize: 12.5,
+            color: td.text,
+          },
+          web({ outlineStyle: "none", boxShadow: `0 0 0 1px rgba(212,33,41,.3)` }) as ViewStyle,
         ]}
       />
     </View>
@@ -752,9 +881,21 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
   }
 
   return (
-    <View ref={shellRef} style={{ flex: 1, minHeight: 0, minWidth: 0, paddingLeft: 10, paddingRight: 8 }}>
+    <View
+      ref={shellRef}
+      style={{ flex: 1, minHeight: 0, minWidth: 0, paddingLeft: 10, paddingRight: 8 }}
+    >
       {/* Search + new */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 2, paddingBottom: 8, zIndex: addMenuFor === "" || settingsOpen ? 50 : undefined }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          paddingTop: 2,
+          paddingBottom: 8,
+          zIndex: addMenuFor === "" || settingsOpen ? 50 : undefined,
+        }}
+      >
         <View
           style={[
             {
@@ -781,7 +922,14 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
             placeholderTextColor={td.text3}
             accessibilityLabel={t("todo.search.placeholder")}
             style={[
-              { flex: 1, minWidth: 0, height: 34, fontFamily: F.sans, fontSize: 12.5, color: td.text },
+              {
+                flex: 1,
+                minWidth: 0,
+                height: 34,
+                fontFamily: F.sans,
+                fontSize: 12.5,
+                color: td.text,
+              },
               web({ outlineStyle: "none" }) as ViewStyle,
             ]}
           />
@@ -792,12 +940,30 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
           </View>
         </View>
         <View style={{ position: "relative", zIndex: addMenuFor === "" ? 50 : undefined }}>
-          <AddCircle label={t("todo.newTask")} onPress={() => setAddMenuFor((cur) => (cur === "" ? null : ""))} />
+          <AddCircle
+            label={t("todo.newTask")}
+            onPress={() => setAddMenuFor((cur) => (cur === "" ? null : ""))}
+          />
           {addMenuFor === "" ? menuFor(scopedTarget) : null}
         </View>
-        <View ref={settingsBtnRef} style={{ position: "relative", zIndex: settingsOpen ? 50 : undefined }}>
-          <AddCircle label={t("todo.settings.label")} icon="gear-six" onPress={() => setSettingsOpen((cur) => !cur)} />
-          {settingsOpen ? <SettingsMenu settings={settings} onChange={changeSettings} onArchiveFinished={() => setConfirmArchive(true)} archiveCandidates={archiveCandidates} menuRef={settingsMenuRef} /> : null}
+        <View
+          ref={settingsBtnRef}
+          style={{ position: "relative", zIndex: settingsOpen ? 50 : undefined }}
+        >
+          <AddCircle
+            label={t("todo.settings.label")}
+            icon="gear-six"
+            onPress={() => setSettingsOpen((cur) => !cur)}
+          />
+          {settingsOpen ? (
+            <SettingsMenu
+              settings={settings}
+              onChange={changeSettings}
+              onArchiveFinished={() => setConfirmArchive(true)}
+              archiveCandidates={archiveCandidates}
+              menuRef={settingsMenuRef}
+            />
+          ) : null}
         </View>
       </View>
 
@@ -809,18 +975,49 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
         contentContainerStyle={{ gap: 2, paddingBottom: 8 }}
         {...tdx("noscroll")}
       >
-        <FilterChip on={filter === "all"} onPress={() => setFilter("all")} label={t("todo.filter.all")} />
-        <FilterChip on={filter === "mine"} onPress={() => setFilter("mine")} label={t("todo.filter.mine")} count={mineCount} />
-        <FilterChip on={filter === "working"} onPress={() => setFilter("working")} label={t("todo.filter.working")} count={stateCounts.working} state="working" />
-        <FilterChip on={filter === "review"} onPress={() => setFilter("review")} label={t("todo.filter.review")} count={stateCounts.review} state="review" />
-        <FilterChip on={filter === "blocked"} onPress={() => setFilter("blocked")} label={t("todo.filter.blocked")} count={stateCounts.blocked} state="blocked" />
+        <FilterChip
+          on={filter === "all"}
+          onPress={() => setFilter("all")}
+          label={t("todo.filter.all")}
+        />
+        <FilterChip
+          on={filter === "mine"}
+          onPress={() => setFilter("mine")}
+          label={t("todo.filter.mine")}
+          count={mineCount}
+        />
+        <FilterChip
+          on={filter === "working"}
+          onPress={() => setFilter("working")}
+          label={t("todo.filter.working")}
+          count={stateCounts.working}
+          state="working"
+        />
+        <FilterChip
+          on={filter === "review"}
+          onPress={() => setFilter("review")}
+          label={t("todo.filter.review")}
+          count={stateCounts.review}
+          state="review"
+        />
+        <FilterChip
+          on={filter === "blocked"}
+          onPress={() => setFilter("blocked")}
+          label={t("todo.filter.blocked")}
+          count={stateCounts.blocked}
+          state="blocked"
+        />
       </ScrollView>
 
       {/* Focus header */}
       {focusNode ? (
         <View style={{ paddingHorizontal: 6, paddingBottom: 10, gap: 6 }}>
           <Tx f="mono" s={10} lh={14} c={td.txs} lines={1}>
-            {`${ancestors(index, focusNode.nodeId).map((a) => a.text).join(" › ") || t("todo.focus.root")} · ${t("todo.focus.suffix")}`}
+            {`${
+              ancestors(index, focusNode.nodeId)
+                .map((a) => a.text)
+                .join(" › ") || t("todo.focus.root")
+            } · ${t("todo.focus.suffix")}`}
           </Tx>
           <Tx f="serif" s={22} lh={26} c={td.text}>
             {focusNode.text}
@@ -839,7 +1036,11 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
       ) : null}
 
       {/* Rows */}
-      <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingHorizontal: 2, paddingTop: 2, paddingBottom: 12 }} {...tdx("scroll")}>
+      <ScrollView
+        style={{ flex: 1, minHeight: 0 }}
+        contentContainerStyle={{ paddingHorizontal: 2, paddingTop: 2, paddingBottom: 12 }}
+        {...tdx("scroll")}
+      >
         {kidsOf(index, rootId).length === 0 && adding === null ? (
           <EmptyBlock title={t("todo.empty.treeTitle")} body={t("todo.empty.treeBody")}>
             <Btn sm tone="pri" icon="plus" onPress={() => startAdd(null)}>
@@ -850,7 +1051,10 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
             </Btn>
           </EmptyBlock>
         ) : (
-          <View ref={rowsRef} {...({ role: "tree", "aria-label": t("todo.a11y.tree") } as Record<string, unknown>)}>
+          <View
+            ref={rowsRef}
+            {...({ role: "tree", "aria-label": t("todo.a11y.tree") } as Record<string, unknown>)}
+          >
             {list}
             {/* Finished section (Byday pattern): done/cancelled gather here when "Hide finished" is on. */}
             {finished.length > 0 ? (
@@ -873,7 +1077,14 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
                     web({ cursor: "pointer" }) as ViewStyle,
                   ]}
                 >
-                  <View style={web({ transform: finishedOpen ? "none" : "rotate(-90deg)", transition: "transform .2s cubic-bezier(.16,1,.3,1)" }) as ViewStyle}>
+                  <View
+                    style={
+                      web({
+                        transform: finishedOpen ? "none" : "rotate(-90deg)",
+                        transition: "transform .2s cubic-bezier(.16,1,.3,1)",
+                      }) as ViewStyle
+                    }
+                  >
                     <Ph name="caret-down" size={10} color={td.text3} />
                   </View>
                   <Tx s={10.5} lh={14} c={td.txs} ls={1.5} upper>
@@ -925,7 +1136,16 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
 
       {/* Hint footer */}
       {!phone && !narrow ? (
-        <View style={{ flexDirection: "row", gap: 8, paddingTop: 8, paddingBottom: 12, paddingHorizontal: 6, overflow: "hidden" }}>
+        <View
+          style={{
+            flexDirection: "row",
+            gap: 8,
+            paddingTop: 8,
+            paddingBottom: 12,
+            paddingHorizontal: 6,
+            overflow: "hidden",
+          }}
+        >
           <Tx f="mono" s={9.5} lh={14} c={td.txs} lines={1}>
             <Tx f="mono" s={9.5} lh={14} c={td.text2}>
               ⠿
@@ -959,15 +1179,41 @@ export function TreeView({ appId, workspaceId, windowId, rootId, phone, narrow, 
       ) : null}
 
       {confirmArchive ? (
-        <ConfirmArchiveFinished count={archiveCandidates} onCancel={() => setConfirmArchive(false)} onConfirm={() => void doArchiveFinished()} />
+        <ConfirmArchiveFinished
+          count={archiveCandidates}
+          onCancel={() => setConfirmArchive(false)}
+          onConfirm={() => void doArchiveFinished()}
+        />
       ) : null}
 
       {toast ? (
-        <View style={[{ position: "absolute", left: 12, right: 12, bottom: 12, alignItems: "center", zIndex: 90 }, boxNone]}>
+        <View
+          style={[
+            {
+              position: "absolute",
+              left: 12,
+              right: 12,
+              bottom: 12,
+              alignItems: "center",
+              zIndex: 90,
+            },
+            boxNone,
+          ]}
+        >
           <View
             accessibilityRole="alert"
             style={[
-              { flexDirection: "row", alignItems: "center", gap: 8, maxWidth: 520, paddingVertical: 8, paddingLeft: 12, paddingRight: 14, borderRadius: 12, backgroundColor: td.card },
+              {
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                maxWidth: 520,
+                paddingVertical: 8,
+                paddingLeft: 12,
+                paddingRight: 14,
+                borderRadius: 12,
+                backgroundColor: td.card,
+              },
               web({ boxShadow: `${td.elevRaised}, 0 0 0 1px ${td.borderStrong}` }) as ViewStyle,
             ]}
           >
@@ -1025,7 +1271,15 @@ function SettingsMenu({
 }
 
 /** In-app confirmation for "Archive finished" (same pattern as ConfirmDelete). */
-function ConfirmArchiveFinished({ count, onCancel, onConfirm }: { count: number; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmArchiveFinished({
+  count,
+  onCancel,
+  onConfirm,
+}: {
+  count: number
+  onCancel: () => void
+  onConfirm: () => void
+}) {
   const td = useTd()
   const { t } = useTranslation()
   useEffect(() => {
@@ -1040,17 +1294,43 @@ function ConfirmArchiveFinished({ count, onCancel, onConfirm }: { count: number;
     return () => document.removeEventListener("keydown", onKey, true)
   }, [onCancel])
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 80, alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <View
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        zIndex: 80,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
+    >
       <Pressable
         accessibilityLabel={t("todo.cancel")}
         onPress={onCancel}
-        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: td.dark ? "rgba(32,28,39,0.60)" : "rgba(32,28,39,0.40)" }}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          backgroundColor: td.dark ? "rgba(20,20,20,0.60)" : "rgba(20,20,20,0.40)",
+        }}
       />
       <View
         accessibilityRole="alert"
         {...tdx("pop")}
         style={[
-          { width: 340, maxWidth: "100%", backgroundColor: td.card, borderRadius: 16, padding: 18, gap: 10 },
+          {
+            width: 340,
+            maxWidth: "100%",
+            backgroundColor: td.card,
+            borderRadius: 16,
+            padding: 18,
+            gap: 10,
+          },
           web({ boxShadow: `${td.elevRaised}, 0 0 0 1px ${td.borderStrong}` }) as ViewStyle,
         ]}
       >
@@ -1073,7 +1353,15 @@ function ConfirmArchiveFinished({ count, onCancel, onConfirm }: { count: number;
   )
 }
 
-function AddCircle({ label, onPress, icon = "plus" }: { label: string; onPress: () => void; icon?: string }) {
+function AddCircle({
+  label,
+  onPress,
+  icon = "plus",
+}: {
+  label: string
+  onPress: () => void
+  icon?: string
+}) {
   const td = useTd()
   return (
     <Pressable

@@ -14,8 +14,8 @@
 import React, { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Platform, Pressable, ScrollView, View } from "react-native"
-import { Btn, Dot, Field, Ph, T } from "../../components/ui/ds"
 import { useColors } from "../../components/mca/primitives/useColors"
+import { Btn, Dot, Field, Ph, T } from "../../components/ui/ds"
 import type { Person } from "../TodoWindow/data/usePeople"
 import type { Assignee } from "../TodoWindow/model/types"
 import { type DependencyHighlight, getColumnColor } from "./board-utils"
@@ -144,8 +144,8 @@ export const KanbanColumn = React.memo(function KanbanColumn({
               ...(dragOver
                 ? {
                     backgroundImage:
-                      "linear-gradient(rgba(111,39,255,0.02) 0%, rgba(111,39,255,0.07) 45%, rgba(111,39,255,0.16) 100%)",
-                    boxShadow: "inset 0 0 24px rgba(111,39,255,0.10)",
+                      "linear-gradient(rgba(212,33,41,0.02) 0%, rgba(212,33,41,0.07) 45%, rgba(212,33,41,0.16) 100%)",
+                    boxShadow: "inset 0 0 24px rgba(212,33,41,0.10)",
                     transform: "translateY(-2px)",
                   }
                 : {}),

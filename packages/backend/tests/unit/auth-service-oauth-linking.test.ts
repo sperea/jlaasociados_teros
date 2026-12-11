@@ -106,21 +106,28 @@ describe("existing OAuth identity", () => {
 })
 
 describe("new email", () => {
-  it("creates a verified user when the provider vouches for the email", async () => {
+  it("rejects a new user even when the provider vouches for the email", async () => {
     const { auth, stubs } = makeAuthService()
 
     const result = await auth.loginWithOAuth(google)
 
-    expect(result.success).toBe(true)
-    expect(stubs.userService.createUser.mock.calls[0]![0]).toMatchObject({ emailVerified: true })
+    expect(result.success).toBe(false)
+    expect(result.errorCode).toBe("registration_disabled")
+    expect(stubs.userService.createUser).not.toHaveBeenCalled()
+    expect(stubs.sessionService.createSession).not.toHaveBeenCalled()
   })
 
-  it("creates an unverified user for Microsoft", async () => {
+  it("rejects a new Microsoft user too", async () => {
     const { auth, stubs } = makeAuthService()
 
-    await auth.loginWithOAuth({ ...google, provider: "microsoft", emailVerified: false })
+    const result = await auth.loginWithOAuth({
+      ...google,
+      provider: "microsoft",
+      emailVerified: false,
+    })
 
-    expect(stubs.userService.createUser.mock.calls[0]![0]).toMatchObject({ emailVerified: false })
+    expect(result.errorCode).toBe("registration_disabled")
+    expect(stubs.userService.createUser).not.toHaveBeenCalled()
   })
 })
 

@@ -24,7 +24,8 @@ import { web } from "./todoFx"
 import { useTd } from "./tokens"
 
 /** A blocker that no longer holds: it reached done or cancelled (backend isReleased). */
-export const isReleasedBlocker = (b: DependencyRef): boolean => b.state === "done" || b.state === "cancelled"
+export const isReleasedBlocker = (b: DependencyRef): boolean =>
+  b.state === "done" || b.state === "cancelled"
 
 /** What every row/detail needs to decide whether to draw the lock. */
 export interface DepLockProps {
@@ -63,7 +64,13 @@ export function isDependencyBlocked(p: DepLockProps): boolean {
  * The red lock. Renders NOTHING unless a dependency is actually unresolved —
  * rows and cards without a wait look exactly as before.
  */
-export function DepLock({ dependencies, blockers, blockStatus, reasonPrefix, size = 12 }: DepLockProps) {
+export function DepLock({
+  dependencies,
+  blockers,
+  blockStatus,
+  reasonPrefix,
+  size = 12,
+}: DepLockProps) {
   const td = useTd()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -80,7 +87,7 @@ export function DepLock({ dependencies, blockers, blockStatus, reasonPrefix, siz
 
   // One red per theme, tuned for its sheet: light #D92D20 (4.6:1 on the crema
   // sheet and on white cards — never the raw #EF4444, which dies at 3.6:1),
-  // dark #F87171 (6.6:1 on #17131E).
+  // dark #F87171 (6.6:1 on #141414).
   const color = td.depLock
 
   const lock = <Ph name={"lock-key"} size={size} color={color} />

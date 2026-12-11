@@ -1,29 +1,32 @@
 import { marked, Tokenizer } from "marked"
 import { surface } from "../components/mca/primitives/colors"
+import {
+  FONT_MONO,
+  FONT_SANS,
+  FONT_SERIF,
+  FONT_SERIF_TEXT,
+} from "../components/mca/primitives/fonts"
 import { useColors } from "../components/mca/primitives/useColors"
-import { FONT_MONO, FONT_SANS, FONT_SERIF, FONT_SERIF_TEXT } from "../components/mca/primitives/fonts"
 
 // RenderHtml drops any fontFamily it does not know as a "system font" — the
 // brand faces must be registered or every prose paragraph falls back to the
 // platform sans.
 const BRAND_FONTS = [...defaultSystemFonts, FONT_SANS, FONT_SERIF, FONT_SERIF_TEXT, FONT_MONO]
-import { useMemo } from "react"
-import { Platform, useWindowDimensions } from "react-native"
-import RenderHtml, { defaultSystemFonts } from "react-native-render-html"
-import { buildTypeInRenderers, TYPEIN_CSS } from "../components/chat/bubbles/TypeIn"
-import { revealHtml } from "../components/chat/bubbles/typeInReveal"
 
 // Table plugin for native platforms
 import TableRenderer, { tableModel } from "@native-html/table-plugin"
+import { useMemo } from "react"
+import { Platform, useWindowDimensions } from "react-native"
+import RenderHtml, { defaultSystemFonts } from "react-native-render-html"
 import WebView from "react-native-webview"
+import { buildTypeInRenderers, TYPEIN_CSS } from "../components/chat/bubbles/TypeIn"
+import { revealHtml } from "../components/chat/bubbles/typeInReveal"
 
 // Configure marked for safe rendering.
 // @fixme nira - 2026-10-19 : disable strikethrough tokenizer — Pablo doesn't use
 // ~~del~~ and the tilde must render literal (~50ms, aprox~, paths, etc.)
 const _noStrikeTokenizer = new Tokenizer()
-_noStrikeTokenizer.del = function () {
-  return undefined
-}
+_noStrikeTokenizer.del = () => undefined
 marked.setOptions({
   breaks: true,
   gfm: true,
@@ -39,7 +42,7 @@ marked.setOptions({
  */
 export type MarkdownVariant = "prose" | "bubble" | "plain"
 
-const GRAD_MONO = "linear-gradient(135deg, #6F27FF 0%, #9C6BFF 100%)"
+const GRAD_MONO = "linear-gradient(135deg, #D42129 0%, #D99726 100%)"
 
 // Build theme-adaptive HTML styles for react-native-render-html.
 // Called inside the component so it has access to useColors() tokens.

@@ -28,8 +28,8 @@ export const OS_EFFECTS_CSS = `
 /* inherits: the ::before/::after that paint the glow must see the value */
 @property --glow-i { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-html[data-theme="light"] { --ring-rgb: 156, 107, 255; }
-html[data-theme="dark"]  { --ring-rgb: 111, 39, 255; }
+html[data-theme="light"] { --ring-rgb: 212, 33, 41; }
+html[data-theme="dark"]  { --ring-rgb: 217, 151, 38; }
 body { transition: background-color .4s cubic-bezier(.4,0,.2,1), color .4s cubic-bezier(.4,0,.2,1); }
 
 /* ── Hover micro-interactions (no motion gate: they are transitions, not autoplay) */
@@ -41,7 +41,7 @@ body { transition: background-color .4s cubic-bezier(.4,0,.2,1), color .4s cubic
 [data-fx~="toggle"] { transition: transform .5s ${EASE}; }
 [data-fx~="toggle"]:hover { transform: rotate(25deg); }
 [data-fx~="send"] { transition: transform .4s ${EASE}, box-shadow .3s, background .25s; }
-[data-fx~="send"]:hover { box-shadow: 0 6px 18px -8px rgba(111,39,255,.45); }
+[data-fx~="send"]:hover { box-shadow: 0 6px 18px -8px rgba(212,33,41,.45); }
 [data-fx~="send"]:active { transform: scale(.94); }
 [data-fx~="go"] { transition: background .2s, color .2s, transform .35s ${EASE}; }
 [data-fx~="go"]:hover { transform: translate(1px, -1px); }
@@ -79,8 +79,8 @@ body { transition: background-color .4s cubic-bezier(.4,0,.2,1), color .4s cubic
    inside its own stacking context) and brighten on hover; the ::after
    repaints the host's own background over the cloud so the box itself
    stays flat. Put the fx on a wrapper when the box clips (overflow hidden). */
-:root { --cloud-c: #6F27FF; --cloud-blur: 70px; --cloud: .8; --cloud-hover: 1; }
-html[data-theme="light"] { --cloud-c: color-mix(in srgb, #968FA7 70%, #6F27FF); --cloud-blur: 45px; --cloud: .4; --cloud-hover: .55; }
+:root { --cloud-c: #D42129; --cloud-blur: 70px; --cloud: .8; --cloud-hover: 1; }
+html[data-theme="light"] { --cloud-c: color-mix(in srgb, #666666 70%, #D42129); --cloud-blur: 45px; --cloud: .4; --cloud-hover: .55; }
 [data-fx~="cloud"] { position: relative; isolation: isolate; }
 [data-fx~="cloud"]::before {
   content: ""; position: absolute; z-index: -2; pointer-events: none;

@@ -10,9 +10,10 @@
  */
 
 import { Gauge } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import type { ModelHealthWindowProps } from "./ModelHealthWindowContent"
+
 const ModelHealthWindowContent = lazyWithRetry(() =>
   import("./ModelHealthWindowContent").then((m) => ({ default: m.ModelHealthWindowContent })),
 )
@@ -27,7 +28,7 @@ export const modelHealthWindowDefinition: WindowTypeDefinition<ModelHealthWindow
   displayName: "Model Health",
   icon: Gauge,
   phIcon: "heartbeat",
-  color: "#6F27FF",
+  color: "#D42129",
   component: ModelHealthWindowContent,
 
   defaultSize: { width: 1100, height: 760 },

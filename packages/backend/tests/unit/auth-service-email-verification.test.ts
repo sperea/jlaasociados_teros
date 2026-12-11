@@ -68,7 +68,12 @@ function makeAuthService(user: Record<string, unknown> = baseUser) {
       verify: mock(() =>
         Promise.resolve({
           success: true,
-          challenge: { userId: "usr_1", identityId: "idn_1", purpose: "login", email: "dana@example.com" },
+          challenge: {
+            userId: "usr_1",
+            identityId: "idn_1",
+            purpose: "login",
+            email: "dana@example.com",
+          },
         }),
       ),
       resend: mock(() =>
@@ -156,6 +161,24 @@ describe("loginWithPassword", () => {
 })
 
 describe("completeEmailVerification", () => {
+  it("does not complete a pending registration while registration is closed", async () => {
+    const { auth, stubs } = makeAuthService()
+    stubs.emailVerificationService.verify.mockImplementation(
+      () =>
+        Promise.resolve({
+          success: true,
+          challenge: { userId: "usr_1", identityId: "idn_1", purpose: "register" },
+        }) as never,
+    )
+
+    const result = await auth.completeEmailVerification("chl_1", "424242")
+
+    expect(result.success).toBe(false)
+    expect(result.errorCode).toBe("registration_disabled")
+    expect(stubs.userService.markEmailVerified).not.toHaveBeenCalled()
+    expect(stubs.sessionService.createSession).not.toHaveBeenCalled()
+  })
+
   it("marks the email verified and creates a session", async () => {
     const { auth, stubs } = makeAuthService()
 

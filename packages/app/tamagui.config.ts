@@ -106,27 +106,27 @@ const appConfig = createTamagui({
       // OS prototype (design-testing, Oct 2026): Main/900 sheet, Main/850
       // cards one step off it, hairline borders of bone — fills separate
       // surfaces, the line only hints.
-      background: "#201C27",
-      backgroundHover: "#2C2836",
-      backgroundPress: "#342F3D",
-      backgroundFocus: "#2C2836",
-      backgroundSoft: "#2C2836",
-      backgroundStrong: "#342F3D",
-      backgroundTransparent: "rgba(32, 28, 39, 0.85)",
-      color: "#FAF9FC",
-      colorHover: "#F2F0F7",
-      colorPress: "#F2F0F7",
-      colorFocus: "#F2F0F7",
-      borderColor: "rgba(250,249,252,0.04)", // DS v0.3.0 dark.border
-      borderColorHover: "rgba(250,249,252,0.075)", // DS v0.3.0 dark.borderStrong
-      borderColorFocus: "#9C6BFF",
-      placeholderColor: "#968FA7",
+      background: "#141414",
+      backgroundHover: "#2F2F41",
+      backgroundPress: "#2F2F41",
+      backgroundFocus: "#2F2F41",
+      backgroundSoft: "#2F2F41",
+      backgroundStrong: "#2F2F41",
+      backgroundTransparent: "rgba(20, 20, 20, 0.85)",
+      color: "#FAF8F5",
+      colorHover: "#F5F5F7",
+      colorPress: "#F5F5F7",
+      colorFocus: "#F5F5F7",
+      borderColor: "rgba(250,248,245,0.04)", // DS v0.3.0 dark.border
+      borderColorHover: "rgba(250,248,245,0.075)", // DS v0.3.0 dark.borderStrong
+      borderColorFocus: "#D99726",
+      placeholderColor: "#666666",
 
       // Accent — Purple/200 in dark (4.74:1 on Main/900)
-      blue: "#9C6BFF",
-      blue1: "#9C6BFF",
-      blue2: "#6F27FF",
-      blue3: "#6F27FF",
+      blue: "#D99726",
+      blue1: "#D99726",
+      blue2: "#D42129",
+      blue3: "#D42129",
 
       // Errors — status red/300
       red: "#EF4444",
@@ -135,37 +135,37 @@ const appConfig = createTamagui({
       red3: "#DC2626",
 
       // Neutrals — Main ramp mid steps
-      gray: "#968FA7",
-      gray1: "#968FA7",
-      gray2: "#797386",
-      gray3: "#575263",
+      gray: "#666666",
+      gray1: "#666666",
+      gray2: "#666666",
+      gray3: "#2F2F41",
     },
     // ── Light — Main/200 page, White cards, Main/300 edges ──
     light: {
       ...config.themes.light,
       // OS prototype (design-testing, Oct 2026): Main/100 sheet, white cards
       // lifted by a violet-tinted shadow, Main/300 hairline at 55%.
-      background: "#FAF9FC",
+      background: "#FAF8F5",
       backgroundHover: "#FFFFFF",
-      backgroundPress: "#F2F0F7",
+      backgroundPress: "#F5F5F7",
       backgroundFocus: "#FFFFFF",
       backgroundSoft: "#FFFFFF",
-      backgroundStrong: "#F2F0F7",
-      backgroundTransparent: "rgba(250, 249, 252, 0.85)",
-      color: "#342F3D",
-      colorHover: "#201C27",
-      colorPress: "#201C27",
-      colorFocus: "#201C27",
-      borderColor: "rgba(229,223,239,0.55)",
-      borderColorHover: "#E5DFEF",
-      borderColorFocus: "#6F27FF",
-      placeholderColor: "#968FA7",
+      backgroundStrong: "#F5F5F7",
+      backgroundTransparent: "rgba(250, 248, 245, 0.85)",
+      color: "#2F2F41",
+      colorHover: "#141414",
+      colorPress: "#141414",
+      colorFocus: "#141414",
+      borderColor: "rgba(230,230,230,0.55)",
+      borderColorHover: "#E6E6E6",
+      borderColorFocus: "#D42129",
+      placeholderColor: "#666666",
 
       // Accent — Purple/300 in light (6.16:1 on White)
-      blue: "#6F27FF",
-      blue1: "#6F27FF",
-      blue2: "#6F27FF",
-      blue3: "#6F27FF",
+      blue: "#D42129",
+      blue1: "#D42129",
+      blue2: "#D42129",
+      blue3: "#D42129",
 
       // Errors
       red: "#EF4444",
@@ -174,10 +174,10 @@ const appConfig = createTamagui({
       red3: "#B91C1C",
 
       // Neutrals — Main ramp mid steps
-      gray: "#968FA7",
-      gray1: "#968FA7",
-      gray2: "#797386",
-      gray3: "#575263",
+      gray: "#666666",
+      gray1: "#666666",
+      gray2: "#666666",
+      gray3: "#2F2F41",
     },
   },
 })

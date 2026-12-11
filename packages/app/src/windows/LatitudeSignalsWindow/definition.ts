@@ -11,8 +11,9 @@
  */
 
 import { Zap } from "@tamagui/lucide-icons"
-import type { WindowTypeDefinition } from "../../services/windowRegistry"
 import { lazyWithRetry } from "../../lib/lazyWithRetry"
+import type { WindowTypeDefinition } from "../../services/windowRegistry"
+
 const LatitudeSignalsWindowContent = lazyWithRetry(() =>
   import("./LatitudeSignalsWindowContent").then((m) => ({
     default: m.LatitudeSignalsWindowContent,
@@ -26,7 +27,7 @@ export const latitudeSignalsWindowDefinition: WindowTypeDefinition<Record<string
   displayName: "Latitude Signals",
   icon: Zap,
   phIcon: "broadcast",
-  color: "#6F27FF",
+  color: "#D42129",
   isLauncher: true,
   component: LatitudeSignalsWindowContent,
 

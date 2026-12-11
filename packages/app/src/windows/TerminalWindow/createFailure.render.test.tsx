@@ -19,7 +19,7 @@ vi.mock("react-i18next", async (importOriginal) => {
 import { createFailureOf, createFailureReason, emptyViewOf } from "./createFailure"
 import { TerminalCreateFailed } from "./TerminalCreateFailed"
 
-const FILLED = "rgb(111, 39, 255)"
+const FILLED = "rgb(212, 33, 41)"
 const PLAIN = "rgba(0, 0, 0, 0)"
 
 const ui = (screen: ReactElement) =>

@@ -1,11 +1,11 @@
 import { cleanup, render } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
-import { TamaguiProvider, Theme } from "tamagui"
 import type { ReactElement } from "react"
+import { TamaguiProvider, Theme } from "tamagui"
+import { afterEach, describe, expect, it } from "vitest"
 import config from "../../../tamagui.config"
-import { QueuedIndicator, QueuedShimmer } from "./queuedDecorations"
-import { colors as semanticColors, surface } from "../mca/primitives/colors"
 import i18n from "../../i18n"
+import { colors as semanticColors, surface } from "../mca/primitives/colors"
+import { QueuedIndicator, QueuedShimmer } from "./queuedDecorations"
 
 /**
  * Regression test for the light-mode shimmer bug (2026-10-05):
@@ -40,7 +40,7 @@ function getShimmerStyle(container: HTMLElement) {
   return el!.getAttribute("style") ?? ""
 }
 
-/** jsdom normalizes `#9C6BFF` → `rgb(156, 107, 255)` inside the style
+/** jsdom normalizes `#D99726` → `rgb(217, 151, 38)` inside the style
  * attribute — assert either form so the test survives both serializations. */
 function expectColor(style: string, color: string) {
   // The DS hairlines are rgba() strings (bone over the dark page) — jsdom
@@ -65,7 +65,7 @@ describe("QueuedShimmer — wave color per theme (light-mode bug 2026-10-05)", (
     expect(style).toContain("rgba(231, 220, 255, 0.12)")
     expect(style).toContain("message-queue-shimmer")
     // The aggressive violet band is gone from dark too.
-    expect(style).not.toContain("rgb(156, 107, 255)")
+    expect(style).not.toContain("rgb(217, 151, 38)")
   })
 
   it("accent tone rides a translucent WHITE sheen in light — soft, not aggressive (Pablo 2026-10-06)", () => {
@@ -77,7 +77,7 @@ describe("QueuedShimmer — wave color per theme (light-mode bug 2026-10-05)", (
     // The old light value (Purple/100) matched the bubble tint at ~1:1.
     expect(style).not.toContain(semanticColors.purple100.toLowerCase())
     // And the aggressive violet band is gone from light.
-    expect(style).not.toContain("rgb(156, 107, 255)")
+    expect(style).not.toContain("rgb(217, 151, 38)")
   })
 
   it("neutral tone rides the theme strong-border gray in dark", () => {

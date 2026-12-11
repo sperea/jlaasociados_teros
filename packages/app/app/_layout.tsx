@@ -1,37 +1,36 @@
 import { Slot, useRouter } from "expo-router"
-import { windowRegistry } from "../src/services/windowRegistry"
-import { currentWindowViewer } from "../src/hooks/useWindowViewer"
-import { installEditionMemory } from "../src/config/edition"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, useRef } from "react"
+import { I18nextProvider } from "react-i18next"
 import { Platform } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { I18nextProvider } from "react-i18next"
 import { TamaguiProvider, Theme, YStack } from "tamagui"
-import { TerosToastProvider } from "../src/components/Toast"
-import i18n, { SUPPORTED_LOCALES } from "../src/i18n"
 import { installCloudObservability } from "../src/cloud/ObservabilityExtras"
-import { setUser as setReportUser } from "../src/lib/observability"
-import { RootErrorBoundary } from "../src/components/RootErrorBoundary"
 import { surface } from "../src/components/mca/primitives/colors"
-import { getTerosClient } from "../src/services/terosClientSingleton"
-import { useAuthStore } from "../src/store/authStore"
-import { getResolvedFlag, useFeatureFlagsStore } from "../src/store/featureFlagsStore"
-import { useSetupStore } from "../src/store/setupStore"
-import { isAdminRole } from "../src/services/windowRegistry"
-import { useTilingStore } from "../src/store/tilingStore"
-import { useNavbarStore } from "../src/store/navbarStore"
-import { useUiPreferencesStore } from "../src/store/uiPreferencesStore"
-import { useChatStore } from "../src/store/chatStore"
-import { useWorkspaceStore } from "../src/store/workspaceStore"
-import { configurePersistedDriver } from "../src/services/storage"
+import { RootErrorBoundary } from "../src/components/RootErrorBoundary"
+import { TerosToastProvider } from "../src/components/Toast"
+import { installEditionMemory } from "../src/config/edition"
+import { wsUrl } from "../src/config/runtime"
+import { currentWindowViewer } from "../src/hooks/useWindowViewer"
+import i18n, { SUPPORTED_LOCALES } from "../src/i18n"
+import { setUser as setReportUser } from "../src/lib/observability"
+import { subscribeFeatureFlags } from "../src/services/featureFlagsSync"
 import { registerFileOpenHandler } from "../src/services/fileOpener"
+import { configurePersistedDriver } from "../src/services/storage"
+import { getTerosClient } from "../src/services/terosClientSingleton"
+import { isAdminRole, windowRegistry } from "../src/services/windowRegistry"
+import { useAuthStore } from "../src/store/authStore"
+import { useChatStore } from "../src/store/chatStore"
+import { getResolvedFlag, useFeatureFlagsStore } from "../src/store/featureFlagsStore"
+import { useNavbarStore } from "../src/store/navbarStore"
+import { useSetupStore } from "../src/store/setupStore"
+import { useTilingStore } from "../src/store/tilingStore"
+import { useUiPreferencesStore } from "../src/store/uiPreferencesStore"
+import { useWorkspaceStore } from "../src/store/workspaceStore"
+import { installOsEffects } from "../src/styles/osEffects"
 import { registerAllWindowTypes } from "../src/windows"
 import config from "../tamagui.config"
-import { installOsEffects } from "../src/styles/osEffects"
-import { wsUrl } from "../src/config/runtime"
-import { subscribeFeatureFlags } from "../src/services/featureFlagsSync"
 
 // Plug the cloud's error tracking in as early as possible (OBS-REQ-2); nothing on Community
 installCloudObservability()
@@ -129,7 +128,7 @@ export default function RootLayout() {
       "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
     )
 
-    const autofillBg = theme === "dark" ? "#2C2836" : "#FFFFFF"
+    const autofillBg = theme === "dark" ? "#2F2F41" : "#FFFFFF"
     const style = document.createElement("style")
     style.dataset.terosTheme = "1"
     style.textContent = `
@@ -259,7 +258,8 @@ export default function RootLayout() {
       // subscribed on mount by subscribeFeatureFlags, for every session.
       const onAuthenticated = () => {
         const authUser = useAuthStore.getState().user
-        if (authUser?.edition !== "cloud" || isAdminRole(authUser?.role)) void useSetupStore.getState().refresh()
+        if (authUser?.edition !== "cloud" || isAdminRole(authUser?.role))
+          void useSetupStore.getState().refresh()
       }
       const onDisconnected = () => console.log("❌ Disconnected from Teros")
 
@@ -276,7 +276,9 @@ export default function RootLayout() {
       const onClientRefresh = (data: any) => {
         if (Platform.OS !== "web" || typeof window === "undefined") return
         const maxDelayMs =
-          typeof data?.maxDelayMs === "number" && Number.isFinite(data.maxDelayMs) && data.maxDelayMs >= 0
+          typeof data?.maxDelayMs === "number" &&
+          Number.isFinite(data.maxDelayMs) &&
+          data.maxDelayMs >= 0
             ? Math.min(data.maxDelayMs, 300_000)
             : 30_000
         const delay = Math.floor(Math.random() * maxDelayMs)
@@ -399,9 +401,7 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <TamaguiProvider config={config} defaultTheme={theme}>
-            <Theme name={theme}>
-              {appContent}
-            </Theme>
+            <Theme name={theme}>{appContent}</Theme>
           </TamaguiProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

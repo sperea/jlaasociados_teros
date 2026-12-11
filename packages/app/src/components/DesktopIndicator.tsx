@@ -1,10 +1,10 @@
+import i18n from "i18next"
 import React, { useMemo, useRef, useState } from "react"
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native"
-import { useTilingStore, MAX_DESKTOPS } from "../store/tilingStore"
-import { useColors } from "./mca/primitives/useColors"
+import { MAX_DESKTOPS, useTilingStore } from "../store/tilingStore"
 import { colors as semanticColors } from "./mca/primitives/colors"
+import { useColors } from "./mca/primitives/useColors"
 import { Ph } from "./ui/ds/Icon"
-import i18n from "i18next"
 
 interface DesktopIndicatorProps {
   /** Whether to show in collapsed mode (vertical layout) */
@@ -127,9 +127,7 @@ export function DesktopIndicator({ collapsed = false }: DesktopIndicatorProps) {
               }}
               // Native: long-press enters edit mode (the web right-click twin)
               onLongPress={
-                Platform.OS === "web" || !removable
-                  ? undefined
-                  : () => setEditMode(true)
+                Platform.OS === "web" || !removable ? undefined : () => setEditMode(true)
               }
               activeOpacity={0.7}
               // HTML5 drag-and-drop handlers (web only)
@@ -159,7 +157,9 @@ export function DesktopIndicator({ collapsed = false }: DesktopIndicatorProps) {
                 },
               })}
             >
-              {hasWindows && <View style={[styles.innerRect, isActive && styles.innerRectActive]} />}
+              {hasWindows && (
+                <View style={[styles.innerRect, isActive && styles.innerRectActive]} />
+              )}
             </TouchableOpacity>
 
             {/* ── The X ──
@@ -172,7 +172,9 @@ export function DesktopIndicator({ collapsed = false }: DesktopIndicatorProps) {
               <TouchableOpacity
                 testID={`desktop-remove-${index}`}
                 accessibilityRole="button"
-                accessibilityLabel={i18n.t("desktops.removeNamed", { name: desktop.name ?? `Desktop ${index + 1}` })}
+                accessibilityLabel={i18n.t("desktops.removeNamed", {
+                  name: desktop.name ?? `Desktop ${index + 1}`,
+                })}
                 style={[styles.closeBtn, isActive && styles.closeBtnActive]}
                 onPress={() => {
                   removeDesktop(index)
@@ -258,12 +260,12 @@ const buildStyles = (c: ReturnType<typeof useColors>) =>
     // ── Inactive tile contrast (Pablo, 31-oct r2 + r3): r2 made the inactive
     // desktop a filled, recessed dot (bgInner + text3 border) — visible in
     // both themes, but r3 came back "pasadas de contraste": the DARK GRAY was
-    // one notch too strong. The border KEEPS text3 (#968FA7 in both themes —
+    // one notch too strong. The border KEEPS text3 (#666666 in both themes —
     // the contrast carrier; borderStrong was invisible in light and there is
     // no token between the two). The notch comes off the FILL: bgInner (dark
-    // neutral — light rgba(52,47,61,0.05) / dark rgba(0,0,0,0.22)) → wash2, a
-    // soft theme-hued body (light lavender rgba(207,197,226,0.30) / dark bone
-    // rgba(250,249,252,0.07)). The "gris oscuro" is gone in both themes; the
+    // neutral — light rgba(47,47,65,0.05) / dark rgba(0,0,0,0.22)) → wash2, a
+    // soft theme-hued body (light lavender rgba(230,230,230,0.30) / dark bone
+    // rgba(250,248,245,0.07)). The "gris oscuro" is gone in both themes; the
     // pill keeps its body and the border keeps it legible.
     tileInactive: {
       backgroundColor: c.wash2,
@@ -272,9 +274,7 @@ const buildStyles = (c: ReturnType<typeof useColors>) =>
     tileActive: {
       backgroundColor: c.accent,
       borderColor: c.accent,
-      ...(Platform.OS === "web"
-        ? ({ boxShadow: c.liftSm } as any)
-        : null),
+      ...(Platform.OS === "web" ? ({ boxShadow: c.liftSm } as any) : null),
     },
     tileDroppable: {
       backgroundColor: c.navActive,
@@ -326,7 +326,7 @@ const buildStyles = (c: ReturnType<typeof useColors>) =>
     addPlus: {
       fontSize: PLUS_SIZE,
       lineHeight: TILE_HEIGHT,
-      // text2: readable on wash in BOTH themes (dark #CFC5E2 / light #575263)
+      // text2: readable on wash in BOTH themes (dark #C9C9CE / light #2F2F41)
       color: c.text2,
       fontWeight: "600",
     },
@@ -350,9 +350,7 @@ const buildStyles = (c: ReturnType<typeof useColors>) =>
       justifyContent: "center",
       alignItems: "center",
       zIndex: 10,
-      ...(Platform.OS === "web"
-        ? ({ boxShadow: c.liftSm } as any)
-        : null),
+      ...(Platform.OS === "web" ? ({ boxShadow: c.liftSm } as any) : null),
     },
     closeBtnActive: {
       borderColor: c.borderAccentStrong,

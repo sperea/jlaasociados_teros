@@ -3,8 +3,9 @@
  * `phosphor-react-native` (`magnifying-glass` → `MagnifyingGlassIcon`).
  * Web resolves `./Icon.web.tsx` (font glyphs, like the prototype).
  */
-import React from "react"
+
 import * as Phosphor from "phosphor-react-native"
+import type React from "react"
 import { View } from "react-native"
 import type { PhProps } from "./Icon.types"
 
@@ -16,7 +17,7 @@ function toPascal(name: string): string {
     .join("")
 }
 
-export function Ph({ name, size = 16, color = "#968FA7", weight = "regular", style }: PhProps) {
+export function Ph({ name, size = 16, color = "#666666", weight = "regular", style }: PhProps) {
   const pascal = toPascal(name)
   const lib = Phosphor as unknown as Record<string, React.ComponentType<any>>
   const Cmp = lib[`${pascal}Icon`] ?? lib[pascal]

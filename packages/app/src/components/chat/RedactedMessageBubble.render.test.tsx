@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from "vitest"
 import { Text } from "react-native"
+import { describe, expect, it, vi } from "vitest"
 
 // Mock i18n
 vi.mock("../../i18n", () => ({
@@ -22,7 +22,7 @@ vi.mock("../mca/primitives/useColors", async () => {
 
 vi.mock("../mca/primitives/colors", () => ({
   colors: {
-    indigoDark: "#5E6AD2",
+    indigoDark: "#D42129",
   },
 }))
 
@@ -59,9 +59,9 @@ vi.mock("./bubbles", () => ({
   MarkdownContent: ({ text }: { text: string }) => <Text>{text}</Text>,
 }))
 
+import type { Message } from "../../store/chatStore"
 import { renderWithTamagui } from "../../test/renderWithTamagui"
 import { RedactedMessageBubble } from "./RedactedMessageBubble"
-import type { Message } from "../../store/chatStore"
 
 function makeMessage(overrides: Partial<Message> = {}): Message {
   return {

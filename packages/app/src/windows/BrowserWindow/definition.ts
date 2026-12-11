@@ -64,7 +64,7 @@ export const browserWindowDefinition: WindowTypeDefinition<BrowserWindowProps> =
   icon: Globe,
   phIcon: "globe",
   // Purple/200 — the dark-theme accent token (colors.ts `surfaceDark.accent`)
-  color: "#9C6BFF",
+  color: "#D99726",
 
   component: isDesktopShell() ? NativeBrowserContent : BrowserWindowContent,
   capabilities: { canFloat: !isDesktopShell() },

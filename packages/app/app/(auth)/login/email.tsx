@@ -2,20 +2,20 @@ import { useRouter } from "expo-router"
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View } from "react-native"
-import { normalizeAuthUser, useAuthStore } from "../../../src/store/authStore"
-import { setUser as setReportUser } from "../../../src/lib/observability"
-import { getTerosClient } from "../../../src/services/terosClientSingleton"
-import { setPendingEmailVerification } from "../../../src/services/pendingEmailVerification"
-import { Btn, Field, FieldLabel, IconBtn } from "../../../src/components/ui/ds"
 import {
   AuthBanner,
   AuthBrand,
   AuthLink,
   AuthShell,
-  AuthSwitch,
   AuthTitle,
 } from "../../../src/components/auth/AuthShell"
+import { Btn, Field, FieldLabel, IconBtn } from "../../../src/components/ui/ds"
 import { wsUrl } from "../../../src/config/runtime"
+import { authErrorMessage } from "../../../src/i18n/authErrors"
+import { setUser as setReportUser } from "../../../src/lib/observability"
+import { setPendingEmailVerification } from "../../../src/services/pendingEmailVerification"
+import { getTerosClient } from "../../../src/services/terosClientSingleton"
+import { normalizeAuthUser, useAuthStore } from "../../../src/store/authStore"
 
 export default function EmailLogin() {
   const [email, setEmail] = useState("")
@@ -80,7 +80,7 @@ export default function EmailLogin() {
         client.off("authenticated", authSuccessHandler)
         client.off("auth_error", authErrorHandler)
         client.off("email_verification_required", verificationHandler)
-        setError(String(err || "") || t("auth.incorrectCredentials"))
+        setError(authErrorMessage(err, t("auth.incorrectCredentials")))
         setIsLoading(false)
       }
 
@@ -105,7 +105,7 @@ export default function EmailLogin() {
       client.on("email_verification_required", verificationHandler)
       await client.authenticateWithCredentials(email.trim(), password)
     } catch (err: any) {
-      setError(err.message || t("auth.signInFailed"))
+      setError(authErrorMessage(err, t("auth.signInFailed")))
       setIsLoading(false)
     }
   }
@@ -133,8 +133,8 @@ export default function EmailLogin() {
       </View>
 
       <AuthTitle
-        title={t("auth.welcomeBack", { defaultValue: "Welcome back" })}
-        lead={t("auth.emailLead", { defaultValue: "Sign in with the email you registered with." })}
+        title={t("auth.welcomeBack", { defaultValue: "Te damos la bienvenida" })}
+        lead={t("auth.emailLead", { defaultValue: "Inicia sesión con el email de tu cuenta." })}
       />
 
       <View style={{ marginTop: 24 }}>
@@ -188,8 +188,8 @@ export default function EmailLogin() {
                 style={{ marginRight: -6 }}
                 title={
                   showPassword
-                    ? t("auth.hidePassword", { defaultValue: "Hide password" })
-                    : t("auth.showPassword", { defaultValue: "Show password" })
+                    ? t("auth.hidePassword", { defaultValue: "Ocultar contraseña" })
+                    : t("auth.showPassword", { defaultValue: "Mostrar contraseña" })
                 }
               />
             }
@@ -220,13 +220,6 @@ export default function EmailLogin() {
           </AuthLink>
         </View>
       </View>
-
-      <AuthSwitch
-        question={t("auth.dontHaveAccount")}
-        action={t("auth.signUp")}
-        onPress={() => router.push("/(auth)/login/signup")}
-        testID="login-signup-link"
-      />
     </AuthShell>
   )
 }

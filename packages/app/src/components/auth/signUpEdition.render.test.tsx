@@ -16,7 +16,9 @@ const h = vi.hoisted(() => ({
   },
 }))
 
-vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }) }))
+vi.mock("expo-router", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
+}))
 vi.mock("../../services/terosClientSingleton", () => ({ getTerosClient: () => h.client }))
 vi.mock("./useSocialAuth", () => ({
   useSocialAuth: () => ({ google: vi.fn(), github: vi.fn(), microsoft: vi.fn() }),
@@ -44,7 +46,12 @@ async function renderSignUp() {
 beforeEach(() => {
   window.localStorage.clear()
   delete (window as any).__TEROS_CONFIG__
-  useAuthStore.setState({ user: null, sessionToken: null, isAuthenticated: false, isHydrated: true } as any)
+  useAuthStore.setState({
+    user: null,
+    sessionToken: null,
+    isAuthenticated: false,
+    isHydrated: true,
+  } as any)
 })
 
 afterEach(() => {
@@ -52,19 +59,20 @@ afterEach(() => {
   delete (window as any).__TEROS_CONFIG__
 })
 
-describe("sign-up terms per edition", () => {
-  it("self-hosted asks to accept the license, not the hosted Terms of Service", async () => {
+describe("closed registration", () => {
+  it("self-hosted shows the administrator-only notice instead of a form", async () => {
     ;(window as any).__TEROS_CONFIG__ = { backendUrl: "", wsUrl: "", edition: "self-hosted" }
-    const { getByTestId, container } = await renderSignUp()
-    expect(getByTestId("signup-terms").textContent).toContain("I accept the license")
-    expect(container.textContent).not.toMatch(/Terms of Service/)
-    expect(getByTestId("signup-license-link")).toBeTruthy()
+    const { getByTestId, queryByTestId } = await renderSignUp()
+    expect(getByTestId("signup-disabled-notice")).toBeTruthy()
+    expect(getByTestId("signup-signin-link")).toBeTruthy()
+    expect(queryByTestId("signup-submit")).toBeNull()
+    expect(queryByTestId("signup-terms")).toBeNull()
   })
 
-  it("cloud keeps the Terms of Service", async () => {
+  it("cloud closes registration too", async () => {
     ;(window as any).__TEROS_CONFIG__ = { backendUrl: "", wsUrl: "", edition: "cloud" }
     const { getByTestId, queryByTestId } = await renderSignUp()
-    expect(getByTestId("signup-terms").textContent).toContain("Terms of Service")
-    expect(queryByTestId("signup-license-link")).toBeNull()
+    expect(getByTestId("signup-disabled-card")).toBeTruthy()
+    expect(queryByTestId("signup-name-input")).toBeNull()
   })
 })

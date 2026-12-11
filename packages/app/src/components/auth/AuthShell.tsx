@@ -14,27 +14,25 @@
  * screen and the logout interstitial, so the family cannot drift apart.
  */
 import React from "react"
+import { useTranslation } from "react-i18next"
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type ViewStyle,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useTranslation } from "react-i18next"
-import { colors as semantic } from "../mca/primitives/colors"
-import { FONT_SANS } from "../mca/primitives/fonts"
-import { useColors, useMcaTheme } from "../mca/primitives/useColors"
-import { TerosLogo } from "../TerosLogo"
-import { AuthColumns } from "./AuthColumns"
-import { Ph, T } from "../ui/ds"
-import { usePublicEdition } from "../../config/edition"
 import { cloudAuthFooterNote } from "../../cloud/AuthExtras"
+import { usePublicEdition } from "../../config/edition"
+import { JlaLogo } from "../JlaLogo"
 import { AboutTerosDialog } from "../legal/AboutTerosDialog"
+import { colors as semantic } from "../mca/primitives/colors"
+import { useColors, useMcaTheme } from "../mca/primitives/useColors"
+import { Ph, T } from "../ui/ds"
+import { AuthColumns } from "./AuthColumns"
 
 // ─── Welcome background (web) ────────────────────────────────────────────────
 
@@ -97,7 +95,7 @@ export function AuthShell({
           backgroundColor:
             Platform.OS === "web"
               ? theme === "dark"
-                ? "rgba(32,28,39,0.9)"
+                ? "rgba(20,20,20,0.9)"
                 : "rgba(255,255,255,0.9)"
               : c.bgStep,
           paddingTop: pad ?? 36,
@@ -136,7 +134,7 @@ export function AuthShell({
               <T step="12" tone="text3" center testID="auth-footer-note">
                 {(cloudEdition && cloudAuthFooterNote(t)) ||
                   t("auth.footerNoteSelfHosted", {
-                    defaultValue: "Teros · Your session lasts 30 days in this browser",
+                    defaultValue: "JLA Asociados · Tu sesión dura 30 días en este navegador",
                   })}
                 {" · "}
                 {/* LGL-REQ-4: the sign-in footer ends with a link to About Teros */}
@@ -164,33 +162,34 @@ export function AuthShell({
 
 /** Logo + wordmark (`.acc-logo`), the same pair the sidebar brand row draws. */
 export function AuthBrand({ style }: { style?: ViewStyle }) {
-  const c = useColors()
   return (
-    <View
-      style={[{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 28 }, style]}
-    >
-      <TerosLogo size={24} animated={false} />
-      <Text
-        style={{
-          fontFamily: FONT_SANS,
-          fontSize: 20,
-          lineHeight: 22,
-          letterSpacing: 0.2,
-          color: c.text,
-          fontWeight: "400",
-        }}
-      >
-        Teros
-      </Text>
+    <View style={[{ alignSelf: "flex-start", marginBottom: 28 }, style]}>
+      <JlaLogo size={42} />
     </View>
   )
 }
 
 /** Serif title + optional lead (`.acc-t` / `.acc-lead`). */
-export function AuthTitle({ title, lead }: { title: string; lead?: string }) {
+export function AuthTitle({
+  title,
+  lead,
+  titleSize = 32,
+  singleLine = false,
+}: {
+  title: string
+  lead?: string
+  titleSize?: number
+  singleLine?: boolean
+}) {
   return (
     <View>
-      <T step="2xl" style={{ fontSize: 32, lineHeight: 36, letterSpacing: -0.48 }}>
+      <T
+        step="2xl"
+        style={[
+          { fontSize: titleSize, lineHeight: titleSize + 6, letterSpacing: -0.48 },
+          singleLine && Platform.OS === "web" ? ({ whiteSpace: "nowrap" } as any) : null,
+        ]}
+      >
         {title}
       </T>
       {lead ? (
@@ -255,7 +254,7 @@ export function AuthLink({
           ...(Platform.OS === "web"
             ? ({
                 textUnderlineOffset: 3,
-                textDecorationColor: muted ? c.borderStrong : "rgba(111,39,255,0.4)",
+                textDecorationColor: muted ? c.borderStrong : "rgba(212,33,41,0.4)",
               } as any)
             : null),
         }}

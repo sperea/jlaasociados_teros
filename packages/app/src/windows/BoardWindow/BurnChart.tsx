@@ -27,14 +27,15 @@
  * status green/red — all read from `useColors()` + the semantic ramps.
  */
 
-import React, { useState } from "react"
-import { View } from "react-native"
+import type React from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { BurnupPoint } from "./missionModel"
-import { useColors } from "../../components/mca/primitives/useColors"
+import { View } from "react-native"
 import { colors as semantic } from "../../components/mca/primitives/colors"
 import { FONT_MONO } from "../../components/mca/primitives/fonts"
+import { useColors } from "../../components/mca/primitives/useColors"
 import { PTabs, T } from "../../components/ui/ds"
+import type { BurnupPoint } from "./missionModel"
 
 type ChartMode = "up" | "down"
 
@@ -66,10 +67,18 @@ interface Projection {
  */
 /** A short date ("Nov 26") in the app's language, of a UTC day. */
 function dayLabel(ts: number, locale: string): string {
-  return new Date(ts).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" })
+  return new Date(ts).toLocaleDateString(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  })
 }
 
-function computeProjection(points: BurnupPoint[], mode: ChartMode, locale: string): Projection | null {
+function computeProjection(
+  points: BurnupPoint[],
+  mode: ChartMode,
+  locale: string,
+): Projection | null {
   // Projection only makes sense in Burn Down mode
   if (mode !== "down") return null
   if (points.length < 3) return null
@@ -156,7 +165,7 @@ export function BurnChart({ points }: { points: BurnupPoint[] }) {
   const scopeLine = c.text3
   const doneColor = semantic.green
   const blockedColor = semantic.red
-  const remainingFill = "rgba(111,39,255,0.12)"
+  const remainingFill = "rgba(212,33,41,0.12)"
   const blockedFill = "rgba(239,68,68,0.18)"
 
   if (points.length < 2) {
@@ -325,7 +334,11 @@ export function BurnChart({ points }: { points: BurnupPoint[] }) {
       </View>
 
       {/* SVG chart */}
-      <svg data-testid="mission-burn-chart" viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: 200 }}>
+      <svg
+        data-testid="mission-burn-chart"
+        viewBox={`0 0 ${W} ${H}`}
+        style={{ width: "100%", height: 200 }}
+      >
         {/* Grid lines */}
         {yTicks.map((tick, i) => {
           const y = yScale(tick)

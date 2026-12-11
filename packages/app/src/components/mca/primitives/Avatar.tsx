@@ -1,11 +1,10 @@
 import type React from "react"
 import { Platform } from "react-native"
 import { Image, Text, XStack } from "tamagui"
-import { colors } from "./colors"
-import { surface } from "./colors"
-import { useMcaTheme } from "./useColors"
 import { useImageWithFallback } from "../../../hooks/useImageWithFallback"
+import { colors, surface } from "./colors"
 import { FONT_SANS } from "./fonts"
+import { useMcaTheme } from "./useColors"
 
 interface AvatarProps {
   /** Image URL. If missing, the fallback with the initial is painted. */
@@ -57,7 +56,7 @@ export function Avatar({
   // conic-gradient there). Same 2px width for everyone.
   const ringColor = isAgent ? t.accent : colors.mint200
   const solidRing = `0 0 0 ${w}px ${ringColor}`
-  const accentWash = theme === "light" ? "rgba(111,39,255,0.10)" : "rgba(156,107,255,0.10)"
+  const accentWash = theme === "light" ? "rgba(212,33,41,0.10)" : "rgba(217,151,38,0.10)"
 
   if (showImage) {
     const img = (

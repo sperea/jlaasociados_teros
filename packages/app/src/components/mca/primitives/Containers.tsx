@@ -6,19 +6,20 @@
  * once SETTLED (completed / failed) it becomes a quiet nested card (`nest` +
  * `border`). Hover strengthens the hairline and adds the violet lift (web).
  */
-import { AlertCircle, Check } from "./icons"
+
 import type React from "react"
 import { Platform, View } from "react-native"
 import { XStack, YStack } from "tamagui"
 import { fx } from "../../../styles/fx"
 import { T } from "../../ui/ds/Text"
 import { colors, type McaStatusType } from "./colors"
+import { AlertCircle, Check } from "./icons"
 import { useColors } from "./useColors"
 
 /** `color-mix(in srgb, var(--purple-300) 18%, transparent)` — the live hairline. */
-export const APPROVAL_BORDER = "rgba(111,39,255,0.18)"
-export const APPROVAL_BORDER_HOVER = "rgba(111,39,255,0.32)"
-export const APPROVAL_LIFT = "0 8px 28px -18px rgba(111,39,255,0.45)"
+export const APPROVAL_BORDER = "rgba(212,33,41,0.18)"
+export const APPROVAL_BORDER_HOVER = "rgba(212,33,41,0.32)"
+export const APPROVAL_LIFT = "0 8px 28px -18px rgba(212,33,41,0.45)"
 
 /** A call that has not settled yet — still on the violet wash. */
 export function isLiveStatus(status?: McaStatusType): boolean {

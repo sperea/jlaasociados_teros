@@ -19,6 +19,7 @@ import {
 import { getTerosClient } from "../../../src/services/terosClientSingleton"
 import { normalizeAuthUser, useAuthStore } from "../../../src/store/authStore"
 import { wsUrl } from "../../../src/config/runtime"
+import { authErrorMessage } from "../../../src/i18n/authErrors"
 
 const CODE_LENGTH = 6
 const RESEND_COOLDOWN_S = 60
@@ -121,7 +122,7 @@ export default function VerifyEmail() {
     const onStillPending = (data: any) => {
       cleanup()
       setPendingEmailVerification({ ...pending, challengeToken: data.challengeToken })
-      setNotice(t("auth.codeResent", { defaultValue: "We sent you a new code." }))
+      setNotice(t("auth.codeResent", { defaultValue: "Te hemos enviado un código nuevo." }))
       setCooldown(RESEND_COOLDOWN_S)
       setIsLoading(false)
       submitting.current = false
@@ -155,7 +156,9 @@ export default function VerifyEmail() {
       () => client.verifyEmail(pending.challengeToken, digits),
       (err) => {
         setCode("")
-        setError(String(err || "") || t("auth.invalidCode", { defaultValue: "Incorrect code" }))
+        setError(
+          authErrorMessage(err, t("auth.invalidCode", { defaultValue: "Código incorrecto" })),
+        )
       },
     )
   }
@@ -181,8 +184,10 @@ export default function VerifyEmail() {
       () => client.resendEmailVerification(pending.challengeToken),
       (err) =>
         setError(
-          String(err || "") ||
-            t("auth.couldNotResendCode", { defaultValue: "Could not send a new code" }),
+          authErrorMessage(
+            err,
+            t("auth.couldNotResendCode", { defaultValue: "No se pudo enviar un código nuevo" }),
+          ),
         ),
     )
   }
@@ -220,9 +225,10 @@ export default function VerifyEmail() {
       </View>
 
       <AuthTitle
-        title={t("auth.verifyEmailTitle", { defaultValue: "Check your email" })}
+        title={t("auth.verifyEmailTitle", { defaultValue: "Revisa tu correo" })}
         lead={t("auth.verifyEmailLead", {
-          defaultValue: "We sent a 6-digit code to {{email}}. Enter it to continue.",
+          defaultValue:
+            "Hemos enviado un código de 6 dígitos a {{email}}. Introdúcelo para continuar.",
           email: pending.email,
         })}
       />
@@ -241,7 +247,7 @@ export default function VerifyEmail() {
 
         <View style={{ marginBottom: 14 }}>
           <FieldLabel style={{ marginBottom: 6 }}>
-            {t("auth.verificationCode", { defaultValue: "Verification code" })}
+            {t("auth.verificationCode", { defaultValue: "Código de verificación" })}
           </FieldLabel>
           <Field
             lg
@@ -271,20 +277,20 @@ export default function VerifyEmail() {
           style={{ marginTop: 6 }}
           testID="verify-email-submit"
         >
-          {t("auth.verifyAndContinue", { defaultValue: "Verify and continue" })}
+          {t("auth.verifyAndContinue", { defaultValue: "Verificar y continuar" })}
         </Btn>
 
         <View style={{ alignItems: "center", marginTop: 16 }}>
           {cooldown > 0 ? (
             <T step="sm" tone="text2" testID="verify-email-cooldown">
               {t("auth.resendCodeIn", {
-                defaultValue: "Resend code in {{seconds}}s",
+                defaultValue: "Reenviar código en {{seconds}} s",
                 seconds: cooldown,
               })}
             </T>
           ) : (
             <AuthLink onPress={handleResend} testID="verify-email-resend">
-              {t("auth.resendCode", { defaultValue: "Send a new code" })}
+              {t("auth.resendCode", { defaultValue: "Enviar un código nuevo" })}
             </AuthLink>
           )}
         </View>

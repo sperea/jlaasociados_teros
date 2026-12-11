@@ -20,15 +20,17 @@
  * @spec UTTV-REQ-7
  */
 
-import React, { useEffect, useMemo, useRef, useState } from "react"
-import { Platform, Pressable, TouchableOpacity, View } from "react-native"
+import type React from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Platform, Pressable, TouchableOpacity, View } from "react-native"
 import { Avatar } from "../../components/Avatar"
 import { colors as semantic } from "../../components/mca/primitives/colors"
 import { useColors } from "../../components/mca/primitives/useColors"
 import { AppSpinner, FullscreenLoader } from "../../components/ui"
 import {
   Badge,
+  type BadgeTone,
   Card,
   Dot,
   EmptyHint,
@@ -41,9 +43,13 @@ import {
   Stat,
   Stats,
   T,
-  type BadgeTone,
 } from "../../components/ui/ds"
-import { subscribeApp, useAppSlice, watchActivity, type ProjectEvent } from "../TodoWindow/data/todoStore"
+import {
+  type ProjectEvent,
+  subscribeApp,
+  useAppSlice,
+  watchActivity,
+} from "../TodoWindow/data/todoStore"
 import { usePeople } from "../TodoWindow/data/usePeople"
 import { useTodoApp } from "../TodoWindow/data/useTodoApp"
 import type { NodeState } from "../TodoWindow/model/types"
@@ -118,7 +124,8 @@ const VERBS = new Set([
   "dependency_removed",
 ])
 
-const isState = (s: unknown): s is KanbanState => typeof s === "string" && (KANBAN_STATES as readonly string[]).includes(s)
+const isState = (s: unknown): s is KanbanState =>
+  typeof s === "string" && (KANBAN_STATES as readonly string[]).includes(s)
 const isSystemActor = (actor: string) => actor === "system" || actor.startsWith("system:")
 
 /** The state a movement badge names: a state (tree events) or a board column's name (board-era events). */
@@ -151,7 +158,19 @@ function terosLogoUri(color: string): string {
   )
 }
 
-function ActorAvatar({ system, name, avatarUrl, agent, size = 22 }: { system: boolean; name: string; avatarUrl?: string; agent: boolean; size?: number }) {
+function ActorAvatar({
+  system,
+  name,
+  avatarUrl,
+  agent,
+  size = 22,
+}: {
+  system: boolean
+  name: string
+  avatarUrl?: string
+  agent: boolean
+  size?: number
+}) {
   const c = useColors()
   if (system) {
     return (
@@ -167,7 +186,11 @@ function ActorAvatar({ system, name, avatarUrl, agent, size = 22 }: { system: bo
         }}
       >
         {Platform.OS === "web" ? (
-          <img src={terosLogoUri(c.inkPillText)} style={{ width: size * 0.6, height: size * 0.6, objectFit: "contain" }} alt="Teros" />
+          <img
+            src={terosLogoUri(c.inkPillText)}
+            style={{ width: size * 0.6, height: size * 0.6, objectFit: "contain" }}
+            alt="Teros"
+          />
         ) : (
           <Ph name="hexagon" size={size * 0.6} color={c.inkPillText} />
         )}
@@ -230,7 +253,16 @@ function StatusBar({ counts, total }: { counts: Record<KanbanState, number>; tot
   const c = useColors()
   return (
     <View style={{ gap: 10 }} testID="mission-status-bar">
-      <View style={{ flexDirection: "row", height: 8, borderRadius: 100, overflow: "hidden", backgroundColor: c.wash2, gap: 2 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          height: 8,
+          borderRadius: 100,
+          overflow: "hidden",
+          backgroundColor: c.wash2,
+          gap: 2,
+        }}
+      >
         {KANBAN_STATES.map((s) => {
           const pct = total > 0 ? (counts[s] / total) * 100 : 0
           if (pct === 0) return null
@@ -239,7 +271,11 @@ function StatusBar({ counts, total }: { counts: Record<KanbanState, number>; tot
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
         {KANBAN_STATES.map((s) => (
-          <View key={s} style={{ flexDirection: "row", alignItems: "center", gap: 6 }} testID={`mission-count-${s}`}>
+          <View
+            key={s}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+            testID={`mission-count-${s}`}
+          >
             <Dot color={STATE_COLORS[s]} size={6} />
             <T step="codenote" tone="text2">
               {t(`todo.state.${s}`)}
@@ -280,7 +316,9 @@ function TaskRow({
       accessibilityRole="button"
       onPress={onPress}
       testID={testID}
-      {...(Platform.OS === "web" ? { onHoverIn: () => setHover(true), onHoverOut: () => setHover(false) } : {})}
+      {...(Platform.OS === "web"
+        ? { onHoverIn: () => setHover(true), onHoverOut: () => setHover(false) }
+        : {})}
       style={[
         {
           flexDirection: "row",
@@ -292,7 +330,9 @@ function TaskRow({
           borderRadius: 8,
           backgroundColor: hover && onPress ? c.nestHover : "transparent",
         },
-        Platform.OS === "web" && onPress ? ({ cursor: "pointer", transition: "background 0.2s" } as any) : null,
+        Platform.OS === "web" && onPress
+          ? ({ cursor: "pointer", transition: "background 0.2s" } as any)
+          : null,
       ]}
     >
       <Dot color={color} size={6} />
@@ -340,7 +380,13 @@ export interface MissionViewProps {
  * @spec UTTV-REQ-10
  * @spec UTTV-REQ-7
  */
-export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTask, onOpenConversation, header }: MissionViewProps) {
+export function MissionView({
+  projectId,
+  workspaceId: propWorkspaceId,
+  onOpenTask,
+  onOpenConversation,
+  header,
+}: MissionViewProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const c = useColors()
@@ -370,7 +416,10 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
   )
 
   // ── Activity: the recorded events, newest first, grouped by local day ───
-  const events = useMemo(() => (activity ? activity.events.filter((e) => !HIDDEN_EVENTS.has(e.eventType)) : []), [activity])
+  const events = useMemo(
+    () => (activity ? activity.events.filter((e) => !HIDDEN_EVENTS.has(e.eventType)) : []),
+    [activity],
+  )
   const groups = useMemo(() => {
     const out: Array<{ key: string; date: Date; items: ProjectEvent[] }> = []
     for (const e of events) {
@@ -401,20 +450,42 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
   }, [events, activity])
 
   if (app.status === "noWorkspace") {
-    return <EmptyState icon="kanban" title={t("board.selectWorkspace")} text={t("board.selectWorkspaceHint")} />
+    return (
+      <EmptyState
+        icon="kanban"
+        title={t("board.selectWorkspace")}
+        text={t("board.selectWorkspaceHint")}
+      />
+    )
   }
   if (app.status === "notInstalled") {
-    return <EmptyState icon="kanban" title={t("todo.notInstalled")} text={t("todo.notInstalledHint")} />
+    return (
+      <EmptyState icon="kanban" title={t("todo.notInstalled")} text={t("todo.notInstalledHint")} />
+    )
   }
-  if (activityStatus === "missing" || (treeStatus === "ready" && (!project || project.kind !== "project"))) {
-    return <EmptyState icon="kanban" title={t("todo.empty.missingTitle")} text={t("todo.empty.missingBody")} />
+  if (
+    activityStatus === "missing" ||
+    (treeStatus === "ready" && (!project || project.kind !== "project"))
+  ) {
+    return (
+      <EmptyState
+        icon="kanban"
+        title={t("todo.empty.missingTitle")}
+        text={t("todo.empty.missingBody")}
+      />
+    )
   }
-  if (!appId || !project || !activityStatus || activityStatus === "loading") return <FullscreenLoader />
+  if (!appId || !project || !activityStatus || activityStatus === "loading")
+    return <FullscreenLoader />
 
   const personOf = (actor: string) => {
     const kind = actor.startsWith("agent_") ? "agent" : "user"
     const person = find({ kind, id: actor })
-    return { name: person ? person.name : actor, avatarUrl: person?.avatarUrl, agent: kind === "agent" }
+    return {
+      name: person ? person.name : actor,
+      avatarUrl: person?.avatarUrl,
+      agent: kind === "agent",
+    }
   }
   const dayLabel = (d: Date) => {
     const start = new Date()
@@ -429,7 +500,8 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
   }
   const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
   const stateName = (s: NodeState) => t(`todo.state.${s}`)
-  const channelOf = (taskId: string | null) => (taskId ? index.byId.get(taskId)?.channelId : undefined)
+  const channelOf = (taskId: string | null) =>
+    taskId ? index.byId.get(taskId)?.channelId : undefined
 
   const metaLine = [
     t("board.mission.metaTasks", { count: status.total }),
@@ -442,7 +514,12 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
     { key: "working", v: status.counts.working, l: stateName("working") },
     { key: "blocked", v: status.counts.blocked, l: stateName("blocked") },
     { key: "review", v: status.counts.review, l: stateName("review"), accent: true },
-    { key: "doneToday", v: today ? today.tasksCompleted : 0, l: t("board.mission.doneToday"), sub: t("board.mission.doneTodaySub") },
+    {
+      key: "doneToday",
+      v: today ? today.tasksCompleted : 0,
+      l: t("board.mission.doneToday"),
+      sub: t("board.mission.doneTodaySub"),
+    },
   ]
 
   const columnStyle = (grow: number) =>
@@ -472,7 +549,12 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
     <Page fluid testID="mission-view">
       <View
         onLayout={(e) => setPaneWidth(e.nativeEvent.layout.width)}
-        style={{ flexDirection: twoCol ? "row" : "column", alignItems: "flex-start", gap: 16, maxWidth: 1400 }}
+        style={{
+          flexDirection: twoCol ? "row" : "column",
+          alignItems: "flex-start",
+          gap: 16,
+          maxWidth: 1400,
+        }}
       >
         {/* ═══ LEFT COLUMN ═══ */}
         <View style={columnStyle(1.55)}>
@@ -517,7 +599,14 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                 {groups.flatMap((group) => [
                   <View
                     key={`day-${group.key}`}
-                    style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.nest }}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8,
+                      paddingHorizontal: 16,
+                      paddingVertical: 8,
+                      backgroundColor: c.nest,
+                    }}
                   >
                     <T step="xs" tone="text2">
                       {dayLabel(group.date)}
@@ -532,14 +621,22 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                     const prev = idx > 0 ? new Date(group.items[idx - 1].timestamp) : null
                     const showTime = !prev || hhmm(prev) !== hhmm(when)
                     const system = isSystemActor(e.actor)
-                    const actor = system ? { name: t("board.mission.system"), avatarUrl: undefined, agent: false } : personOf(e.actor)
+                    const actor = system
+                      ? { name: t("board.mission.system"), avatarUrl: undefined, agent: false }
+                      : personOf(e.actor)
                     const verbKey = e.eventType.replace(/^(task|board)\./, "")
-                    const verb = VERBS.has(verbKey) ? t(`board.mission.verb.${verbKey}`) : verbKey.replace(/_/g, " ")
+                    const verb = VERBS.has(verbKey)
+                      ? t(`board.mission.verb.${verbKey}`)
+                      : verbKey.replace(/_/g, " ")
                     const move = movement(e)
                     const d = e.details ?? {}
                     const target = (d.assignedAgentId ?? d.agentId) as string | undefined
-                    const targetPerson = target && e.eventType === "task.assigned" ? personOf(target) : null
-                    const note = e.eventType === "task.progress_note" ? (d.note as string | undefined) : undefined
+                    const targetPerson =
+                      target && e.eventType === "task.assigned" ? personOf(target) : null
+                    const note =
+                      e.eventType === "task.progress_note"
+                        ? (d.note as string | undefined)
+                        : undefined
                     const toState = move.to ? stateOfLabel(move.to) : null
                     const channelId = channelOf(e.taskId)
                     return (
@@ -547,36 +644,69 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                         key={e.eventId}
                         padV={10}
                         gap={10}
-                        onPress={onOpenTask && e.taskId && index.byId.has(e.taskId) ? () => onOpenTask(e.taskId!) : undefined}
+                        onPress={
+                          onOpenTask && e.taskId && index.byId.has(e.taskId)
+                            ? () => onOpenTask(e.taskId!)
+                            : undefined
+                        }
                         style={
                           [
                             { alignItems: "flex-start" },
                             Platform.OS === "web" && freshIds.has(e.eventId)
-                              ? ({ animation: "activityItemEnter 0.5s ease-out, activityItemPulse 3.5s ease-out 0.3s" } as any)
+                              ? ({
+                                  animation:
+                                    "activityItemEnter 0.5s ease-out, activityItemPulse 3.5s ease-out 0.3s",
+                                } as any)
                               : null,
                           ] as any
                         }
                       >
-                        <T step="codenote" color={showTime ? c.text3 : "transparent"} style={{ minWidth: 40, paddingTop: 4 }}>
+                        <T
+                          step="codenote"
+                          color={showTime ? c.text3 : "transparent"}
+                          style={{ minWidth: 40, paddingTop: 4 }}
+                        >
                           {hhmm(when)}
                         </T>
-                        <ActorAvatar system={system} name={actor.name} avatarUrl={actor.avatarUrl} agent={actor.agent} />
-                        <View style={{ flex: 1, minWidth: 0, gap: 3 }} testID={`mission-event-${e.eventId}`}>
-                          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <ActorAvatar
+                          system={system}
+                          name={actor.name}
+                          avatarUrl={actor.avatarUrl}
+                          agent={actor.agent}
+                        />
+                        <View
+                          style={{ flex: 1, minWidth: 0, gap: 3 }}
+                          testID={`mission-event-${e.eventId}`}
+                        >
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 6,
+                              flexWrap: "wrap",
+                            }}
+                          >
                             <T step="sm">{actor.name}</T>
                             <T step="sm" tone="text2">
                               {verb}
                             </T>
                             {targetPerson ? (
                               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                                <Avatar name={targetPerson.name} imageUrl={targetPerson.avatarUrl} size={16} isAgent={targetPerson.agent} />
+                                <Avatar
+                                  name={targetPerson.name}
+                                  imageUrl={targetPerson.avatarUrl}
+                                  size={16}
+                                  isAgent={targetPerson.agent}
+                                />
                                 <T step="sm" tone="text2">
                                   {targetPerson.name}
                                 </T>
                               </View>
                             ) : null}
                             {move.from ? badge(move.from) : null}
-                            {move.from && move.to ? <Ph name="arrow-right" size={11} color={c.text3} /> : null}
+                            {move.from && move.to ? (
+                              <Ph name="arrow-right" size={11} color={c.text3} />
+                            ) : null}
                             {move.to ? badge(move.to) : null}
                           </View>
                           {e.taskTitle ? (
@@ -586,18 +716,36 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                           ) : null}
                           {note ? <NoteText text={note} /> : null}
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 4 }}>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 8,
+                            paddingTop: 4,
+                          }}
+                        >
                           {channelId && onOpenConversation ? (
                             <Pressable
                               accessibilityRole="button"
                               onPress={() => onOpenConversation(channelId)}
                               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                              style={Platform.OS === "web" ? ({ cursor: "pointer" } as any) : undefined}
+                              style={
+                                Platform.OS === "web" ? ({ cursor: "pointer" } as any) : undefined
+                              }
                             >
                               <Ph name="chat-circle" size={13} color={c.accent} />
                             </Pressable>
                           ) : null}
-                          <Dot color={toState ? STATE_COLORS[toState] : e.eventType === "task.deleted" ? STATE_COLORS.blocked : MUTED} size={8} />
+                          <Dot
+                            color={
+                              toState
+                                ? STATE_COLORS[toState]
+                                : e.eventType === "task.deleted"
+                                  ? STATE_COLORS.blocked
+                                  : MUTED
+                            }
+                            size={8}
+                          />
                         </View>
                       </LRow>
                     )
@@ -687,22 +835,51 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                   const done = member.tasks.filter((task) => task.state === "done").length
                   const key = `${member.assignee.kind}:${member.assignee.id}`
                   return (
-                    <LRow key={key} padV={12} style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} testID={`mission-member-${member.assignee.id}`}>
-                        <Avatar name={name} imageUrl={person?.avatarUrl} size={28} isAgent={isAgent} status={isAgent ? (working ? "busy" : "live") : "live"} />
-                        <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: 6 }}>
+                    <LRow
+                      key={key}
+                      padV={12}
+                      style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
+                    >
+                      <View
+                        style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+                        testID={`mission-member-${member.assignee.id}`}
+                      >
+                        <Avatar
+                          name={name}
+                          imageUrl={person?.avatarUrl}
+                          size={28}
+                          isAgent={isAgent}
+                          status={isAgent ? (working ? "busy" : "live") : "live"}
+                        />
+                        <View
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            flexDirection: "row",
+                            alignItems: "baseline",
+                            gap: 6,
+                          }}
+                        >
                           <T step="sm" ellipsis style={{ flexShrink: 1 }}>
                             {name}
                           </T>
                           <T step="12" tone="text3">
-                            · {isAgent ? t("board.mission.roleAgent") : t("board.mission.rolePerson")}
+                            ·{" "}
+                            {isAgent ? t("board.mission.roleAgent") : t("board.mission.rolePerson")}
                           </T>
                         </View>
-                        <T step="codenote" tone="text3" testID={`mission-member-open-${member.assignee.id}`}>
+                        <T
+                          step="codenote"
+                          tone="text3"
+                          testID={`mission-member-open-${member.assignee.id}`}
+                        >
                           {t("project.agentOpenTasks", { count: member.open })}
                         </T>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                          <Dot color={working ? STATE_COLORS.working : isAgent ? c.text3 : HUMAN_COLOR} size={6} />
+                          <Dot
+                            color={working ? STATE_COLORS.working : isAgent ? c.text3 : HUMAN_COLOR}
+                            size={6}
+                          />
                           <T step="codenote" tone="text3">
                             {working ? t("board.mission.working") : t("board.mission.idle")}
                           </T>
@@ -721,7 +898,14 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                             />
                           ))}
                           {planning > 0 ? (
-                            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 }}>
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 8,
+                                paddingVertical: 5,
+                              }}
+                            >
                               <Dot color={STATE_COLORS.planning} size={6} />
                               <T step="12" tone="text3">
                                 {t("board.mission.planningCount", { count: planning })}
@@ -729,7 +913,14 @@ export function MissionView({ projectId, workspaceId: propWorkspaceId, onOpenTas
                             </View>
                           ) : null}
                           {done > 0 ? (
-                            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 }}>
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 8,
+                                paddingVertical: 5,
+                              }}
+                            >
                               <Dot color={STATE_COLORS.done} size={6} />
                               <T step="12" tone="text3">
                                 {t("board.mission.doneCount", { count: done })}
@@ -760,8 +951,8 @@ const ACTIVITY_FEED_CSS = `
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes activityItemPulse {
-    0% { background-color: rgba(111, 39, 255, 0); }
-    20% { background-color: rgba(111, 39, 255, 0.14); }
-    100% { background-color: rgba(111, 39, 255, 0); }
+    0% { background-color: rgba(212, 33, 41, 0); }
+    20% { background-color: rgba(212, 33, 41, 0.14); }
+    100% { background-color: rgba(212, 33, 41, 0); }
   }
 `

@@ -29,15 +29,15 @@
 import React, { useEffect, useRef } from "react"
 import type { ThinkingGlowProps } from "./ThinkingGlow"
 
-// colors.essentials: Mint/200, Purple/300, Yellow/200, Purple/200
+// JLA: primary red, garnet and gold.
 const PALETTE: [number, number, number][] = [
-  [0x1e, 0xff, 0xce],
-  [0x6f, 0x27, 0xff],
-  [0xff, 0xff, 0xb0],
-  [0x9c, 0x6b, 0xff],
+  [0xd4, 0x21, 0x29],
+  [0xbb, 0x1b, 0x36],
+  [0xd9, 0x97, 0x26],
+  [0xd4, 0x21, 0x29],
 ]
-/** The resting colour: Purple/200. */
-const REST_RGB: [number, number, number] = [0x9c, 0x6b, 0xff]
+/** The resting colour: JLA gold. */
+const REST_RGB: [number, number, number] = [0xd9, 0x97, 0x26]
 /** Canvas bleed around the avatar, as a fraction of its size. */
 const BLEED = 0.5
 const REST_FRAME_MS = 80
